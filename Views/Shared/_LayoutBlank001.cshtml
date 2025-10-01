@@ -1,0 +1,681 @@
+﻿@using System.Reflection
+@{
+    // Pull the "1.0.3+g5f1d2a" straight from your AssemblyInformationalVersionAttribute
+    var infoVer = Assembly
+        .GetEntryAssembly()?
+        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?
+        .InformationalVersion
+        ?? "0.0.0";
+
+    var version = infoVer.Split('+')[0];
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Self-Service Portal</title>
+    <link rel="shortcut icon" href="~/img/favicon.png" type="image/x-icon">
+
+    <!-- Bootstrap CSS CDN -->
+    <link href="~/DataTables-1.10.21/css/jquery.dataTables.min.css" rel="stylesheet" />
+    <link href="~/css/dataTables.tableTools.css" rel="stylesheet" />
+    <link href="https://cdn.datatables.net/buttons/1.6.2/css/buttons.dataTables.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" />
+
+    @*  <link rel="stylesheet" href="~/css/style5.css">*@
+    <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+    <link rel="stylesheet" href="~/css/loading.css">
+    <script src="~/lib/jquery/dist/jquery.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.js"></script>
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="~/theme/plugins/fontawesome-free/css/all.min.css">
+    <link rel="stylesheet" href="https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css">
+
+    <!-- Theme style -->
+    <link rel="stylesheet" href="~/theme/dist/css/adminlte.min.css">
+
+    <!-- Google Font: Source Sans Pro -->
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700" rel="stylesheet">
+</head>
+
+<body class="hold-transition layout-top-nav">
+    <!-- Site wrapper -->
+    <div class="wrapper">
+
+        <!-- Navbar -->
+        <nav class="main-header navbar navbar-expand-md navbar-light navbar-white">
+            <div class="container">
+                <a asp-controller="Default" asp-action="Index" class="navbar-brand">
+                    <img src="~/img/newlogo.PNG" />
+                    <span class="brand-text font-weight-light d-none d-sm-inline-block"><strong>National Social Security Authority</strong></span>
+                </a>
+
+                <button class="navbar-toggler order-1 ml-auto" type="button" data-toggle="collapse" data-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse order-3" id="navbarCollapse">
+                    <!-- Left navbar links -->
+                    <ul class="navbar-nav ml-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="EmployeeSignup" asp-action="FindPerson">
+                                <i class="fa fa-id-card text-info"></i>
+                                <span class="text-dark text-info text-md">My SSN</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="ComplianceCertificate" asp-action="Verification">
+                                <i class="fas fa-certificate text-info"></i>
+                                <span class="text-dark text-info text-md">Certificate Verification</span>
+                            </a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a id="dropdownSubMenu1" href="#" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" class="nav-link dropdown-toggle  text-dark"><i class="fas fa-user-check text-info"></i> Sign In</a>
+                            <ul aria-labelledby="dropdownSubMenu1" class="dropdown-menu border-0 shadow">
+                                <li><a asp-area="Identity" asp-page="/Account/Login" class="dropdown-item">Employer Representative</a></li>
+                                <li><a asp-controller="EmployeeSignup" asp-action="Login" class="dropdown-item">Member</a></li>
+                                <li><a asp-controller="StaffAuthentication" asp-action="Login" class="dropdown-item">Staff</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a id="dropdownSubMenu1" href="#" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" class="nav-link dropdown-toggle text-dark"><i class="fas fa-edit text-info"></i> Create Account</a>
+                            <ul aria-labelledby="dropdownSubMenu1" class="dropdown-menu border-0 shadow">
+                                <li><a asp-area="Identity" asp-page="/Account/RegisterSelection" class="dropdown-item">Employer Representative</a></li>
+                                <li><a asp-controller="EmployeeSignup" asp-action="Index" class="dropdown-item">Member</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+        </nav>
+
+        <div class="content-wrapper">
+            @RenderBody()
+        </div>
+        <footer class="main-footer position-relative">
+            <!-- Right side stays where it is -->
+            <div class="float-right d-none d-sm-inline">
+                A Life long promise.
+            </div>
+
+            <!-- Centered version badge -->
+            <small class="position-absolute" style="left:50%;transform:translateX(-50%);">
+                Version @version
+            </small>
+
+            <!-- Your normal copyright (left-aligned by default) -->
+            <div>
+                &copy; @DateTime.Now.Year – Self-Service Portal –
+                <a asp-controller="EmployeeSignup" asp-action="PrivacyStatement"
+                   target="_blank" class="otherfont text-sm">
+                    Privacy
+                </a>
+            </div>
+        </footer>
+
+        
+    </div>
+
+
+    <!--Start of Tawk.to Script-->
+    <script type="text/javascript">
+        var Tawk_API = Tawk_API || {}, Tawk_LoadStart = new Date();
+        (function () {
+            var s1 = document.createElement("script"), s0 = document.getElementsByTagName("script")[0];
+            s1.async = true;
+            s1.src = 'https://embed.tawk.to/5fd07c96a1d54c18d8f1d60a/1ep36s4ng';
+            s1.charset = 'UTF-8';
+            s1.setAttribute('crossorigin', '*');
+            s0.parentNode.insertBefore(s1, s0);
+        })();
+    </script>
+    <!--End of Tawk.to Script-->
+    <!--End of Tawk.to Script-->
+
+
+    <script src="https://code.jquery.com/jquery-1.12.4.js"></script>
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+
+    <!-- Bootstrap 4 -->
+    <script src="~/theme/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+
+    <!-- AdminLTE App -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.2/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-ajax-unobtrusive/3.2.6/jquery.unobtrusive-ajax.js"></script>
+    <!-- Popper.JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.0/umd/popper.min.js" integrity="sha384-cs/chFZiN24E4KMATLdqdvsezGxaGsi4hLGOzlXwp5UZB1LY//20VyM2taTB4QvJ" crossorigin="anonymous"></script>
+
+    <!-- Bootstrap JS -->
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.0/js/bootstrap.min.js" integrity="sha384-uefMccjFJAIv6A+rW+L4AHf99KvxDjWSu1z9VI8SKNVmz4sk7buKt/6v9KI65qnm" crossorigin="anonymous"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!--Datatable JS-->
+    <script src="https://cdn.datatables.net/1.10.21/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/1.6.2/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.flash.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
+    <script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.html5.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/1.6.2/js/buttons.print.min.js"></script>
+
+
+
+    <!-- AdminLTE App -->
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/theme/dist/js/adminlte.min.js"></script>
+    <script src="~/theme/dist/js/demo.js"></script>
+
+    @RenderSection("Scripts", required: false)
+
+    <script type="text/javascript">
+        $(".datepicker").datepicker({
+            todayBtn: "linked",
+            language: "it",
+            autoclose: true,
+            todayHighlight: true,
+            changeMonth: true,
+            changeYear: true,
+            dateFormat: 'dd/mm/yy'
+        });
+
+        $('#fillAddr').on('click', function () {
+            $('#PostalAddress1').val($('#Address1').val());
+            $('#PostalAddress2').val($('#Address2').val());
+            $('#PostalAddress3').val($('#Address3').val());
+            $('#PostalAddress4').val($('#Address4').val());
+
+            var e = document.getElementById("selCountry");
+            var phsyCntryCode = e.options[e.selectedIndex].value;
+
+            var c = document.getElementById("selCity");
+            var phsyCityCode = c.options[c.selectedIndex].value;
+
+            document.querySelector('#PostalCountryCode [value="' + phsyCntryCode + '"]').selected = true;
+            document.querySelector('#PostalTownCode [value="' + phsyCityCode + '"]').selected = true;
+        });
+
+
+        $("#btnPersonSearch").click(function () {
+            var values = $("#searchValue").val();
+            var e = document.getElementById("selIDType");
+            var criteria = e.options[e.selectedIndex].value;
+            $.ajax({
+                type: "POST",
+                url: "/EmployeeSignup/GetEmployeeDetails",
+                data: { Criteria: criteria, Value: values },
+                beforeSend: function () {
+                    $("#loadingSearch").css('visibility', 'visible');
+                },
+                success: function (response) {
+                    $("#loadingSearch").css('visibility', 'hidden');
+                    $("#PersonDet").html(response);
+                },
+                error: function () {
+                    // alert('failure');
+                }
+            });
+        });
+
+
+        //function checkDec3(el) {
+        //    var ex = /^([0-9]+[\.]?[0-9]?[0-9]?|[0-9]+)$/g;
+        //    var APWCSEarn = el.value;
+        //    var apwcsRate = $("#wcifRate").text();
+        //    if (ex.test(el.value) == false) {
+        //        el.value = el.value.substring(0, el.value.length - 1);
+        //        APWCSEarn = el.value.substring(0, el.value.length - 1);
+        //    }
+
+        //    if (isNumeric(APWCSEarn) === false) {
+        //        //alert("please enter a valid number of APWCS amount.");
+        //        $("#APWCSPremium").empty();
+        //        $("#APWCSPremium").append('Enter a valid number');
+        //        return false;
+        //    } else {
+        //        APWCS = percentage(apwcsRate, APWCSEarn);
+        //        $("#APWCSPremium").empty();
+        //        $("#APWCSPremium").append(APWCS.toFixed(2));
+
+                
+        //       var ee = $("#EEContribution").text();
+        //       var er = $("#ERContribution").text();
+        //      var total = (parseFloat(ee) + parseFloat(er) + parseFloat(APWCS));
+        //       $("#PBSContribution").empty();
+        //       $("#PBSContribution").append(total.toFixed(2));
+        //    }
+        //}
+
+        //function checkDecVal3(el) {
+        //    var ex = /^([0-9]+[\.]?[0-9]?[0-9]?|[0-9]+)$/g;
+        //    var APWCSEarn = el;
+        //    var apwcsRate = $("#wcifRate").text();
+        //    if (ex.test(el) == false) {
+        //        el = el.substring(0, el.length - 1);
+        //        APWCSEarn = el.substring(0, el.length - 1);
+        //    }
+
+        //    if (isNumeric(APWCSEarn) === false) {
+        //        //alert("please enter a valid number of APWCS amount.");
+        //        $("#APWCSPremium").empty();
+        //        $("#APWCSPremium").append('Enter a valid number');
+        //        return false;
+        //    } else {
+        //        APWCS = percentage(apwcsRate, APWCSEarn);
+
+        //        $("#APWCSPremium").empty();
+        //        $("#APWCSPremium").append(APWCS.toFixed(2));
+
+
+        //       var ee = $("#EEContribution").text();
+        //       var er = $("#ERContribution").text();
+        //       var total = (parseFloat(ee) + parseFloat(er) + parseFloat(APWCS));
+        //       $("#PBSContribution").empty();
+        //       $("#PBSContribution").append(total.toFixed(2));
+        //         //alert(total);
+        //    }
+
+            
+
+        //}
+
+         var tx = $('#tblCeilings').DataTable({
+                "ordering": false
+        });
+
+        //function checkDecVal1(el) {
+        //    var ex = /^([0-9]+[\.]?[0-9]?[0-9]?|[0-9]+)$/g;
+        //    //alert(el);
+        //    var insErning = el;
+        //    var maxAmnt = $("#MaxIns").val();
+        //    var eerate = $("#PobsEERate").val();
+        //    var errate = $("#PobsERRate").val();
+
+        //    var totrate = $("#PobsRate").val();
+        //    var AmountEE = 0;
+        //    var AmountER = 0;
+        //    var POBS = 0;
+
+        //    if (ex.test(el) == false) {
+        //        el = el.substring(0, el.length - 1);
+        //        insErning = el.substring(0, el.length - 1);
+        //    }
+
+        //    if (isNumeric(insErning) === false) {
+        //        //alert("please enter a valid number of APWCS amount.");
+        //        $("#EEContribution").empty();
+        //        $("#EEContribution").append('Enter a valid number');
+        //        $("#ERContribution").empty();
+        //        $("#ERContribution").append('Enter a valid number');
+        //        $("#PBSContribution").empty();
+        //        $("#PBSContribution").append('Enter a valid number');
+        //        return false;
+        //    } else {
+        //        AmountEE = percentage(eerate, insErning);
+        //        AmountER = percentage(errate, insErning);
+        //        POBS = percentage(totrate, insErning);
+
+        //        var totalPremiums = $("#APWCSPremium").text();
+              
+        //        var total = parseFloat(POBS) + parseFloat(totalPremiums);
+        //         // alert(total);
+
+
+        //        $("#EEContribution").empty();
+        //        $("#EEContribution").append(AmountEE.toFixed(2));
+        //        $("#ERContribution").empty();
+        //        $("#ERContribution").append(AmountER.toFixed(2));
+        //        $("#PBSContribution").empty();
+        //        $("#PBSContribution").append(total.toFixed(2));
+        //    }
+
+        //}
+
+        //function checkDec1(el) {
+        //    var ex = /^([0-9]+[\.]?[0-9]?[0-9]?|[0-9]+)$/g;
+        //    //alert(el);
+        //    var insErning = el.value;
+        //    var maxAmnt = $("#MaxIns").val();
+        //    var eerate = $("#PobsEERate").val();
+        //    var errate = $("#PobsERRate").val();
+
+        //    var totrate = $("#PobsRate").val();
+        //    var AmountEE = 0;
+        //    var AmountER = 0;
+        //    var POBS = 0;
+
+        //    if (ex.test(el.value) == false) {
+        //        el.value = el.value.substring(0, el.value.length - 1);
+        //        insErning = el.value.substring(0, el.value.length - 1);
+        //    }
+
+        //    if (isNumeric(insErning) === false) {
+        //        //alert("please enter a valid number of APWCS amount.");
+        //        $("#EEContribution").empty();
+        //        $("#EEContribution").append('Enter a valid number');
+        //        $("#ERContribution").empty();
+        //        $("#ERContribution").append('Enter a valid number');
+        //        $("#PBSContribution").empty();
+        //        $("#PBSContribution").append('Enter a valid number');
+        //        return false;
+        //    } else {
+        //        //if (parseFloat(insErning) >= parseFloat(maxAmnt)) {
+        //        //    insErning = maxAmnt;
+
+        //        //}
+
+        //        AmountEE = percentage(eerate, insErning);
+        //        AmountER = percentage(errate, insErning);
+        //        POBS = percentage(totrate, insErning);
+
+        //        var totalPremiums = $("#APWCSPremium").text();
+              
+        //          var total = parseFloat(POBS) + parseFloat(totalPremiums);
+        //          // alert(total);
+
+        //        $("#EEContribution").empty();
+        //        $("#EEContribution").append(AmountEE.toFixed(2));
+        //        $("#ERContribution").empty();
+        //        $("#ERContribution").append(AmountER.toFixed(2));
+        //        $("#PBSContribution").empty();
+        //        $("#PBSContribution").append(total.toFixed(2));
+        //    }
+
+        //}
+
+
+
+          function checkDec3(el) {
+            var ex = /^([0-9]+[\.]?[0-9]?[0-9]?|[0-9]+)$/g;
+            var APWCSEarn = el.value;
+            var apwcsRate = $("#wcifRate").text();
+            if (ex.test(el.value) == false) {
+                el.value = el.value.substring(0, el.value.length - 1);
+                APWCSEarn = el.value.substring(0, el.value.length - 1);
+            }
+
+            if (isNumeric(APWCSEarn) === false) {
+                //alert("please enter a valid number of APWCS amount.");
+                $("#APWCSPremium").empty();
+                $("#APWCSPremium").append('Enter a valid number');
+                return false;
+            } else {
+                APWCS = percentage(apwcsRate, APWCSEarn);
+                $("#APWCSPremium").empty();
+                $("#APWCSPremium").append(APWCS.toFixed(2));
+
+                $("#APWCSPremiums").empty();
+                $("#APWCSPremiums").append(APWCS.toFixed(2));
+                
+               var ee = $("#EEContribution").text();
+               var er = $("#ERContribution").text();
+               var totalPobs = (parseFloat(ee) + parseFloat(er));
+               var total = (parseFloat(ee) + parseFloat(er) + parseFloat(APWCS));
+               $("#PBSContribution").empty();
+               $("#PBSContribution").append(totalPobs.toFixed(2));
+               $("#TotalPayment").empty();
+               $("#TotalPayment").append(total.toFixed(2));
+            }
+        }
+
+        function checkDecVal3(el) {
+            var ex = /^([0-9]+[\.]?[0-9]?[0-9]?|[0-9]+)$/g;
+            var APWCSEarn = el;
+            var apwcsRate = $("#wcifRate").text();
+            if (ex.test(el) == false) {
+                el = el.substring(0, el.length - 1);
+                APWCSEarn = el.substring(0, el.length - 1);
+            }
+
+            if (isNumeric(APWCSEarn) === false) {
+                //alert("please enter a valid number of APWCS amount.");
+                $("#APWCSPremium").empty();
+                $("#APWCSPremium").append('Enter a valid number');
+                return false;
+            } else {
+                APWCS = percentage(apwcsRate, APWCSEarn);
+
+                $("#APWCSPremium").empty();
+                $("#APWCSPremium").append(APWCS.toFixed(2));
+
+                $("#APWCSPremiums").empty();
+                $("#APWCSPremiums").append(APWCS.toFixed(2));
+
+               var ee = $("#EEContribution").text();
+               var er = $("#ERContribution").text();
+               var totalPobs = (parseFloat(ee) + parseFloat(er));
+               var total = (parseFloat(ee) + parseFloat(er) + parseFloat(APWCS));
+               $("#PBSContribution").empty();
+               $("#PBSContribution").append(totalPobs.toFixed(2));
+               $("#TotalPayment").empty();
+               $("#TotalPayment").append(total.toFixed(2));
+                 //alert(total);
+            }
+        }
+
+         function checkDecVal1(el) {
+            var ex = /^([0-9]+[\.]?[0-9]?[0-9]?|[0-9]+)$/g;
+            //alert(el);
+            var insErning = el;
+            var maxAmnt = $("#MaxIns").val();
+            var eerate = $("#PobsEERate").val();
+            var errate = $("#PobsERRate").val();
+
+            var totrate = $("#PobsRate").val();
+            var AmountEE = 0;
+            var AmountER = 0;
+            var POBS = 0;
+
+            if (ex.test(el) == false) {
+                el = el.substring(0, el.length - 1);
+                insErning = el.substring(0, el.length - 1);
+            }
+
+            if (isNumeric(insErning) === false) {
+                //alert("please enter a valid number of APWCS amount.");
+                $("#EEContribution").empty();
+                $("#EEContribution").append('Enter a valid number');
+                $("#ERContribution").empty();
+                $("#ERContribution").append('Enter a valid number');
+                $("#PBSContribution").empty();
+                $("#PBSContribution").append('Enter a valid number');
+                return false;
+            } else {
+                AmountEE = percentage(eerate, insErning);
+                AmountER = percentage(errate, insErning);
+                var apwcs = $("#APWCSPremiums").text();
+                POBS = percentage(totrate, insErning);
+               
+                var total = (parseFloat(POBS) + parseFloat(apwcs));
+
+                $("#EEContribution").empty();
+                $("#EEContribution").append(AmountEE.toFixed(2));
+                $("#ERContribution").empty();
+                $("#ERContribution").append(AmountER.toFixed(2));
+                $("#PBSContribution").empty();
+                $("#PBSContribution").append(POBS.toFixed(2));
+                $("#TotalPayment").empty();
+                $("#TotalPayment").append(total.toFixed(2));
+
+
+            }
+
+        }
+
+        function checkDec1(el) {
+            var ex = /^([0-9]+[\.]?[0-9]?[0-9]?|[0-9]+)$/g;
+            //alert(el);
+            var insErning = el.value;
+            var maxAmnt = $("#MaxIns").val();
+            var eerate = $("#PobsEERate").val();
+            var errate = $("#PobsERRate").val();
+
+            var totrate = $("#PobsRate").val();
+            var AmountEE = 0;
+            var AmountER = 0;
+            var POBS = 0;
+
+            if (ex.test(el.value) == false) {
+                el.value = el.value.substring(0, el.value.length - 1);
+                insErning = el.value.substring(0, el.value.length - 1);
+            }
+
+            if (isNumeric(insErning) === false) {
+                //alert("please enter a valid number of APWCS amount.");
+                $("#EEContribution").empty();
+                $("#EEContribution").append('Enter a valid number');
+                $("#ERContribution").empty();
+                $("#ERContribution").append('Enter a valid number');
+                $("#PBSContribution").empty();
+                $("#PBSContribution").append('Enter a valid number');
+                return false;
+            } else {
+                //if (parseFloat(insErning) >= parseFloat(maxAmnt)) {
+                //    insErning = maxAmnt;
+
+                //}
+
+                AmountEE = percentage(eerate, insErning);
+                AmountER = percentage(errate, insErning);
+                var apwcs = $("#APWCSPremiums").text();
+                POBS = percentage(totrate, insErning);
+               
+                var total = (parseFloat(POBS) + parseFloat(apwcs));
+
+                $("#EEContribution").empty();
+                $("#EEContribution").append(AmountEE.toFixed(2));
+                $("#ERContribution").empty();
+                $("#ERContribution").append(AmountER.toFixed(2));
+                $("#PBSContribution").empty();
+                $("#PBSContribution").append(POBS.toFixed(2));
+                $("#TotalPayment").empty();
+                $("#TotalPayment").append(total.toFixed(2));
+            }
+
+        }
+
+        function searchBySSR(input)
+        {
+            $("#divDeclarationError").empty();
+            var SSNFormat = /^([0-9]{7})([A-Z-a-z]{1})$/;
+            var ssr = input.value
+            if (ssr == "") 
+            {
+                    $("#divDeclarationError").empty();
+                    $("#divDeclarationError").append('<p>Please input SSR number.</p>');
+                    $("#ssrn").focus();
+                    return false;
+            }
+            if (ssr != "" && !ssr.match(SSNFormat))
+            {
+                    $("#divDeclarationError").empty();
+                    $("#divDeclarationError").append('<p>Please input a valid SSR number.</p>');
+                    $("#ssrn").focus();
+                    return false;
+            }
+
+            if(ssr != ""  && ssr.match(SSNFormat))
+            {
+                       $.ajax({
+                        url: "/EmployerDetails/GetCompanyName",
+                        type: "POST",
+                        data: { ssrnumber: ssr },
+                        traditional: true,
+                        success: function (result) {
+                            if (result.length < 1) {
+                                $("#divDeclarationError").empty();
+                                $("#divDeclarationError").append('<p>Employer with the stated SSR Number not found.</p>');
+                                $("#ssrn").focus();
+                            } else {
+                               // $("#SelLegalName").val(result);
+                            }
+                        },
+                        error: function () {
+                                $("#divDeclarationError").empty();
+                                $("#divDeclarationError").append('<p>Employer with the stated SSR Number not found.</p>');
+                                $("#ssrn").focus();
+                        }
+                    });
+            }
+        }
+
+         $(".calculatorperiodPicker").datepicker({
+                dateFormat: 'mm-yy',
+                minDate: new Date('1994-01-01'),
+                maxDate: '+0m',
+                changeMonth: true,
+                changeYear: true,
+                showButtonPanel: true,
+
+                onClose: function (dateText, inst) 
+                {
+                    var month = $("#ui-datepicker-div .ui-datepicker-month :selected").val();
+                    var year = $("#ui-datepicker-div .ui-datepicker-year :selected").val();
+                    var ssr = $("#ssrn").val();
+                    $("#divDeclarationError").empty();
+                    if(ssr == "")
+                    {
+                         $("#divDeclarationError").empty();
+                         $("#divDeclarationError").append('<p>Please enter SSR number first.</p>');
+                    }else
+                    {
+                        $(this).val($.datepicker.formatDate('M yy', new Date(year, month, 1)));
+                        var dcperiod1 = $.datepicker.formatDate('M yy', new Date(year, month, 1));
+                        $.ajax({
+                            type: "POST",
+                            url: "/Contributions/Calculators",
+                            /* headers: { 'RequestVerificationToken': gettoken() },*/
+                            data: { period: dcperiod1, ssrNumber: ssr },
+                            beforeSend: function () {
+                                $("#loadingMask").css('visibility', 'visible');
+                            },
+                            success: function (response) {
+                                $("#loadingMask").css('visibility', 'hidden');
+                                $("#calculator").html(response);
+                                //console.log($("#txtNPsEarnings").val());
+                                checkDecVal1($("#txtNPsEarnings").val());
+                                checkDecVal3($("#txtBasicWCIF").val());
+                                console.log($("#txtNPsEarnings").val());
+                            }
+                          });
+                     }
+                 }  
+            });
+
+
+            $(".calculatorperiodPicker").focus(function () {
+                $(".ui-datepicker-calendar").hide();
+                $("#ui-datepicker-div").position({
+                    my: "center top",
+                    at: "center bottom",
+                    of: $(this)
+                });
+            });
+
+        //  $("#ssrn").on("mouseleave blur", function () {
+        //    var e = document.getElementById("ssrn");
+        //    var ssr = e.value;
+            
+        //});
+
+
+        function isNumeric(input) {
+        var RE = /^-{0,1}\d*\.{0,1}\d+$/;
+        return (RE.test(input));
+        }
+
+        function percentage(num, per) {
+            return (num / 100) * per;
+        }
+
+        $('#tblDirectorAndContactPerson').DataTable();
+    </script>
+
+    <!--Calling modal for Employer registration-->
+    <script src="~/js/modal.js"></script>
+</body>
+</html>

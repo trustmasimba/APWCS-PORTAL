@@ -1,0 +1,18 @@
+﻿@{
+    ViewData["Title"] = "Employer Registration";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+}
+
+
+<br />
+<br />
+<br />
+
+<h3>@ViewData["Title"]</h3>
+
+
+<div class="alert alert- alert-dismissible" role="alert">
+    <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+    @ViewBag.Result Please <a asp-area="Identity" asp-page="/Account/Login" class="text-info">click here </a> to return to log in page.
+</div>
+

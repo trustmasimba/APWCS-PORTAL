@@ -1,0 +1,93 @@
+﻿@using Portal.ComplianceCertificates.Dtos
+@using Microsoft.AspNetCore.Http
+@using Microsoft.AspNetCore.Mvc.TagHelpers
+@using Portal.Services.GetEmployerClosingBalance.Dtos
+@inject IHttpContextAccessor HttpContextAccessor
+@model Portal.Services.GetEmployerClosingBalance.Dtos.EmployerClosingBalanceResponseDto
+
+@{
+    Layout = "_Layout";
+    ViewBag.Title = "Current Balance";
+
+    string balanceErrorMessage = null;
+    EmployerClosingBalanceResponseDto employerClosingBalanceResponseDto = Model;
+
+    if (employerClosingBalanceResponseDto.Amount > 0)
+    {
+        balanceErrorMessage = "ZIG " + $"{employerClosingBalanceResponseDto.Amount:N}";
+        HttpContextAccessor.HttpContext?.Session.SetString("balanceErrorMessage", balanceErrorMessage);
+    }
+    
+    balanceErrorMessage = @balanceErrorMessage ?? "Your account is paid up";
+}
+
+<!-- Content Header (Page header) -->
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="fas fa-money"></i> @ViewBag.Title</h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item active"> Current Balance</li>
+                </ol>
+            </div>
+        </div>
+    </div><!-- /.container-fluid -->
+</section>
+
+<div class="card">
+    <div class="card-header bg-info text-white">
+        Balance Details
+    </div>
+    <div class="card-body text-sm">
+        <div class="row">
+            <div class="col-sm-2">
+                <label>Balance Currency: <font class="text-danger">*</font></label>
+            </div>
+            <div class="col-sm-4">
+                <select data-width="fit"
+                        id="employerBalanceCurrency"
+                        asp-items="@ViewBag.currency"
+                        class="form-control form-control-sm selectpicker">
+                    <option value="">Select Currency</option>
+                </select>
+                <span id="spCurrency" class="text-danger text-xs"></span>
+            </div>
+        </div>
+        <br/>
+        <div class="row">
+            <div class="col-sm-2">
+                <label>Outstanding Balance:</label>
+            </div>
+            <div class="col-sm-4">
+                <input
+                    readonly
+                    type="text"
+                    id="txtEmployerBalance"
+                    value="@balanceErrorMessage"
+                    class="form-control form-control-sm bg-white txtEmployerBalance"/>
+            </div>
+        </div>
+        <hr/>
+        @* Do you want to pay the balance? Click your option button below *@
+    </div>
+    @* <div class="card-footer text-left bg-white"> *@
+    @*     <button type="submit" style="width: 80px"   *@
+    @*             onclick="location.href='@Url.Action("Index", "Home")'" class="btn btn-warning btn-sm"> *@
+    @*         No *@
+    @*     </button> *@
+    @*     <button type="submit"  *@
+    @*             style="width: 80px" *@
+    @*             class="btn btn-info btn-sm" *@
+    @*             onclick="location.href='@Url.Action("GetPaymentDetails", "DisplayEmployerBalance")'"> *@
+    @*         Yes *@
+    @*     </button> *@
+    @* </div> *@
+    @* <br/> *@
+</div>
+<script>
+</script>
+

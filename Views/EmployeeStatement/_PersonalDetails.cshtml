@@ -1,0 +1,90 @@
+﻿
+@using Portal.Models;
+@using System.Globalization
+@using Microsoft.VisualBasic
+@if (@ViewData["Error"].ToString().Length == 0)
+{
+
+
+    @if (@ViewData["ALL"].ToString().Equals("ALL") == false)
+    {
+        <form asp-controller="EmployeeStatement" asp-action="GetEmployeeP5Contributions" method="post">
+            <div class="row input-sm">
+                <div class="col-md-2">
+                    <!-- text input -->
+                    <div class="form-group">
+                        <label class="col-form-label">Business Partner Number :</label>
+                        <input type="text" class="form-control form-control-sm" placeholder="Business Partner Number" value="@ViewData["BPN"]" id="eeBPN" readonly>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="form-group">
+                        <label class="col-form-label">Social Security Number:</label>
+                        <input type="text" class="form-control form-control-sm" placeholder="Social Security Number" id="SSNNumber" name="SSNNumber" value="@ViewData["SSN"]" readonly>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="form-group">
+                        <label class="col-form-label">National Identity Number:</label>
+                        <input type="text" class="form-control form-control-sm" placeholder="National Identity Number" value="@ViewData["NID"]" readonly>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <label class="col-form-label">Full Name :</label>
+                        <input type="text" class="form-control form-control-sm" id="txtName" name="txtName" placeholder="Names" value="@ViewData["FULLNAME"]" readonly>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="form-group">
+                        <label class="col-form-label">Gender :</label>
+                        <input type="text" class="form-control form-control-sm" placeholder="National Identity Number" value="@ViewData["GENDER"]" readonly>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label class="col-form-label">Year : </label>
+                        <input type="number" class="form-control monthPicker bg-white" placeholder="Year" id="txtStatementYear" name="txtStatementYear">
+                    </div>
+                </div>
+            </div>
+            <div class="row mb-2">
+                <button class="btn btn-info btn-sm text-white" id="btnGenerateStatement"> Generate Statement</button>
+            </div>
+
+        </form>
+     }
+     else
+     {
+        <form asp-controller="EmployeeStatement" asp-action="GetEmployeeContributions" method="post">
+            @*<div class="col-sm-2">
+                <div class="form-group">
+                    <label class="col-form-label">Social Security Number:</label>*@
+            @*<input type="text" class="form-control form-control-sm" placeholder="Social Security Number" id="SSNNumber" name="SSNNumber" value="ALL" readonly hidden>*@
+            @*</div>
+                </div>*@
+            <div class="row">
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label class="col-form-label">Year : </label>
+                        <input type="number" class="form-control monthPicker bg-white" placeholder="Year" id="txtStatementYear" name="txtStatementYear">
+                    </div>
+                </div>
+            </div>
+            <div class="row mb-2">
+                <button class="btn btn-info btn-sm text-white" id="btnGenerateStatement"> Generate Statement</button>
+            </div>
+
+        </form>
+     }
+ }
+ else
+ {
+        <div class="text-danger text-xs">@ViewData["Error"]</div>
+ }
+
+

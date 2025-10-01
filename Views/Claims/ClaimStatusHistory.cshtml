@@ -1,0 +1,90 @@
+﻿@using System.Globalization;
+@model Portal.Services.Documents.PrepareViewDocumentsService.Models.ClaimStatusHistoryResponseDto
+@{
+    ViewData["Title"] = "Claim Status History";
+    Layout = "~/Views/Shared/_LayoutEmployee.cshtml";
+}
+
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="fas fa-user-edit" aria-hidden="true"></i> @ViewData["Title"] </h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item"><a asp-controller="Claims" asp-action="Index">@ViewData["Title"] </a></li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</section>
+
+@if (Model.ClaimStatusHistory != null && Model.ClaimStatusHistory.Count() != 0)
+{
+    <table id="Employmenttables" class="display table-hover table-sm table-borderless" style="width:100%; font-size:12px">
+        <thead>
+            <tr>
+                <th class="text-center"><b>Claim Sequence</b></th>
+                <th class="text-center"><b>Contributor BPNumber</b></th>
+                <th class="text-center"><b>Date Captured </b></th>
+
+
+                <th class="text-center"><b>Scheme Type</b></th>
+                @*<th class="text-center"><b>Rate Type</b></th>*@
+                <th class="text-center"><b>Claim Type</b></th>
+                <th class="text-center"><b>Reason</b></th>
+                <th class="text-center"><b>Claim Status</b></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.ClaimStatusHistory.OrderBy(x => x.Sequence).ToList())
+            {
+                <tr class="text-sm-center">
+                    <td class="text-center">@item.ClaimSequence</td>
+                    <td class="text-center">@item.contributorBpNumber</td>
+                    <td class="text-center">@item.DateCaptured.ToString("dd/MM/yyyy")</td>
+                    <td class="text-center">@item.SchemeType</td>
+                    @*<td class="text-center">@item.RateType</td>*@
+                    <td class="text-center">@item.ClaimTypeDescription</td>
+                    <td class="text-center">@item.Reason</td>
+                   
+                    <td class="text-center">
+                        @if (@item.ClaimStatusCode.Equals("CNC") || @item.ClaimStatusCode.Equals("SUS"))
+                        {
+                            <span class="badge bg-danger">@item.ClaimStatusDescription</span>
+                        }
+                        else if (@item.ClaimStatusCode.Equals("PAY") || @item.ClaimStatusCode.Equals("INP"))
+                        {
+                            <span class="badge bg-success">@item.ClaimStatusDescription</span>
+                        }
+                        else {
+                        <span class="badge bg-info">@item.ClaimStatusDescription</span>
+                        }
+                    </td>
+                    @item.ClaimStatusCode
+                </tr>
+            }
+        </tbody>
+    </table>
+    <br />
+    <button onclick="goBack()" @*style="background-color:#03787C"*@ class="btn btn-info text-white"><i class="fa fa-arrow-left"></i> Back</button>
+    <script>
+        function goBack() {
+            window.history.back();
+        }
+    </script>
+
+}
+else
+{
+    <br />
+    <div class="col-sm-4 col-sm-6 mx-auto text-center">
+        <img class="col-sm-4 col-sm-6 col-sm-8" src="~/img/no_data.svg" />
+        @*<br />*@
+        <h3 class="center"><strong>Ooops!... no results found.</strong></h3>
+        @*<h5 class="center text-black-50"><strong>Please contact your employers to update records.</strong></h5>*@
+    </div>
+    <br />
+}

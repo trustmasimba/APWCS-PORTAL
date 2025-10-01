@@ -1,0 +1,195 @@
+﻿@model Portal.RegisterEmployer.Models.ContactDetails
+@{
+    ViewData["Title"] = "New Company Registration";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+}
+
+<div class="content-wrapper p-sm-5">
+    <h3><i class="fa fa-edit"></i> @ViewData["Title"]</h3>
+    <div class="row">
+        <div class="col-md-3">
+            <ul class="nav nav-pills flex-column">
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" id="profile" href="#">
+                        1. Main Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item"><a class="nav-link mb-1 active text-dark" style="background-color: #ffc107;" id="email">2. Contact Details</a></li>
+                <li class="nav-item"><a class="nav-link mb-1 active" style="background-color: #b5b6b7;" id="change-password">3. Banking Details</a></li>
+                <li class="nav-item"><a class="nav-link mb-1 active" style="background-color: #b5b6b7;" id="two-factor">4. Directors & Contact Person</a></li>
+                <li class="nav-item"><a class="nav-link mb-1 active" style="background-color: #b5b6b7;" id="personal-data">5. Supporting Documents</a></li>
+            </ul>
+        </div>
+        <div class="col-md-9" id="partialBodyContent">
+            <form id="frmContactDetails" asp-controller="RegisterEmployer" asp-action="ContactDetails" method="post">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card card-light">
+                            <div class="card-header">
+                                <h3 class="card-title">Residential Address</h3>
+                            </div>
+                            <div class="form-horizontal">
+                                <div class="card-body">
+                                    <span class="badge bg-light">&nbsp;</span>
+                                    <div class="form-group row">
+                                        <label asp-for="Address1" class="col-sm-2 col-sm-3 col-form-label">Physical Address <font class="text-danger">*</font></label>
+                                        <div class="col-sm-8">
+                                            <input asp-for="Address1" type="text" class="form-control form-control-sm" id="Address1" placeholder="Address Line 1" maxlength="50" />
+                                            <span asp-validation-for="Address2" class="text-danger text-xs"></span>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label asp-for="Address2" class="col-sm-2 col-sm-3 col-form-label">&nbsp;</label>
+                                        <div class="col-sm-8">
+                                            <input asp-for="Address2" type="text" class="form-control form-control-sm" id="Address2" placeholder="Address Line 2" maxlength="50" />
+                                            <span asp-validation-for="Address2" class="text-danger text-xs"></span>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label asp-for="Address3" class="col-sm-2 col-sm-3 col-form-label">&nbsp;</label>
+                                        <div class="col-sm-8">
+                                            <input asp-for="Address3" type="text" class="form-control form-control-sm" id="Address3" placeholder="Adrress Line 3" maxlength="50" />
+                                            <span asp-validation-for="Address3" class="text-danger text-xs"></span>
+                                        </div>
+                                    </div>
+                                    @*<div class="form-group row">
+                                        <label asp-for="Address4" class="col-sm-2 col-sm-3 col-form-label">&nbsp;</label>
+                                        <div class="col-sm-8">
+                                            <input asp-for="Address4" type="text" class="form-control form-control-sm" id="Address4" placeholder="Address Line 4" maxlength="50" />
+                                            <span asp-validation-for="Address4" class="text-danger text-xs"></span>
+                                        </div>
+                                    </div>*@
+
+                                    <div class="form-group row">
+                                        <label asp-for="CountryName" class="col-sm-2 col-sm-3 col-form-label">Country <font class="text-danger">*</font></label>
+                                        <div class="col-sm-8">
+                                            <select asp-for="CountryName" asp-items="@ViewBag.physicalcountrySelectList" class="form-control  form-control-sm select2" id="selCountry">
+                                                <option value="">Please Select</option>
+                                            </select>
+                                            <span asp-validation-for="CountryName" class="text-danger text-xs"></span>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label asp-for="TownCode" class="col-sm-2 col-sm-3 col-form-label">Town/City <font class="text-danger">*</font></label>
+                                        <div class="col-sm-8">
+                                            <select asp-for="TownCode" asp-items="@ViewBag.physicalTownSelectList" class="form-control form-control-sm select2" id="selCity">
+                                                <option value="">Please Select</option>
+                                            </select>
+                                            <span asp-validation-for="TownCode" class="text-danger text-xs"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+
+                        <div class="card card-light">
+                            <div class="card-header">
+                                <h3 class="card-title">Postal Address</h3>
+                            </div>
+                            <div class="form-horizontal">
+                                <div class="card-body">
+                                    <a href="#" class="badge badge-light text-info text-md" id="fillAddr" name="fillAddr"><u>Same as residential address</u></a>
+                                    <div class="form-group row">
+                                        <label asp-for="PostalAddress1" class="col-sm-2 col-sm-3 col-form-label">Postal Address <font class="text-danger">*</font></label>
+                                        <div class="col-sm-8">
+                                            <input asp-for="PostalAddress1" type="text" class="form-control form-control-sm" id="PostalAddress1" placeholder="Address Line 1" maxlength="50" />
+                                            <span asp-validation-for="PostalAddress1" class="text-danger text-xs"></span>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label asp-for="PostalAddress2" class="col-sm-2 col-sm-3 col-form-label">&nbsp;</label>
+                                        <div class="col-sm-8">
+                                            <input asp-for="PostalAddress2" type="text" class="form-control form-control-sm" id="PostalAddress2" placeholder="Address Line 2" maxlength="50" />
+                                            <span asp-validation-for="PostalAddress2" class="text-danger text-xs"></span>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label asp-for="PostalAddress3" class="col-sm-2 col-sm-3 col-form-label">&nbsp;</label>
+                                        <div class="col-sm-8">
+                                            <input asp-for="PostalAddress3" type="text" class="form-control form-control-sm " id="PostalAddress3" placeholder="Address Line 3" maxlength="50" />
+                                            <span asp-validation-for="PostalAddress3" class="text-danger text-xs"></span>
+                                        </div>
+                                    </div>
+                                    @*<div class="form-group row">
+                                        <label asp-for="PostalAddress4" class="col-sm-2 col-sm-3 col-form-label">&nbsp;</label>
+                                        <div class="col-sm-8">
+                                            <input asp-for="PostalAddress4" type="text" class="form-control form-control-sm" id="PostalAddress4" placeholder="Address Line 4" maxlength="50" />
+                                            <span asp-validation-for="PostalAddress4" class="text-danger text-xs"></span>
+                                        </div>
+                                    </div>*@
+
+                                    <div class="form-group row">
+                                        <label asp-for="PostalCountry" class="col-sm-2 col-sm-3 col-form-label">Country <font class="text-danger">*</font></label>
+                                        <div class="col-sm-8">
+                                            <select asp-for="PostalCountry" asp-items="@ViewBag.postalCountrySelectList" class="form-control form-control-sm select2" id="PostalCountryCode">
+                                                <option value="">Please Select</option>
+                                            </select>
+                                            <span asp-validation-for="PostalCountry" class="text-danger text-xs"></span>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label asp-for="PostalTownCode" class="col-sm-2 col-sm-3 col-form-label">Town/City <font class="text-danger">*</font></label>
+                                        <div class="col-sm-8">
+                                            <select asp-for="PostalTownCode" asp-items="@ViewBag.postalTownSelectList" class="form-control form-control-sm select2" id="PostalTownCode">
+                                                <option value="">Please Select</option>
+                                            </select>
+                                            <span asp-validation-for="PostalTownCode" class="text-danger text-xs"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card card-default">
+                    <div class="card-header bg-light">
+                        <h3 class="card-title">Contact Details</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group row">
+                                    <label asp-for="MobilePhone" class="col-sm-2 col-sm-4 col-form-label">Mobile Number <font class="text-danger">*</font></label>
+                                    <div class="col-sm-6">
+                                        <input asp-for="MobilePhone" class="form-control form-control-sm" placeholder="Mobile Number">
+                                        <span asp-validation-for="MobilePhone" class="text-danger text-xs"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label asp-for="TelephoneNumber" class="col-sm-2 col-sm-4 col-form-label"></label>
+                                    <div class="col-sm-6">
+                                        <input asp-for="TelephoneNumber" type="text" class="form-control form-control-sm" id="TelephoneNumber" placeholder="Telephone Number">
+                                        <span asp-validation-for="TelephoneNumber" class="text-danger text-xs"></span>
+                                    </div>
+                                </div>
+
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group row">
+                                    <label asp-for="EmailAddress" class="col-sm-2 col-sm-4 col-form-label">Email <font class="text-danger">*</font></label>
+                                    <div class="col-sm-7">
+                                        <input asp-for="EmailAddress" type="email" class="form-control form-control-sm" id="EmailAddress" placeholder="Email Address">
+                                        <span asp-validation-for="EmailAddress" class="text-danger text-xs"></span>
+                                    </div>
+                                </div>
+                                <input asp-for="Website" type="email" class="form-control form-control-sm" id="Website" placeholder="Website" value="" hidden>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="">
+                    <a asp-controller="RegisterEmployer" asp-action="Close" class="btn btn-warning btn-md">Cancel</a>
+                    <a asp-controller="RegisterEmployer" asp-action="MainDetails" class="btn btn-info btn-md"><i class="fas fa-step-backward"></i> Previous</a>
+                    <button type="submit" class="btn btn-info btn-md" id="btnMainDetailsNext">Next <i class="fas fa-step-forward"></i></button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>

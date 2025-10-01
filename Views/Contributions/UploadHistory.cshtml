@@ -1,0 +1,107 @@
+﻿@using System.Globalization
+@model List<Portal.Contributions.Dtos.ContibutionUploadHistory>
+
+@{
+    ViewData["Title"] = "Upload history";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<!-- Content Header (Page header) -->
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="fa fa-list"></i> Contributions History</h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item active">Contributions History</li>
+                </ol>
+            </div>
+        </div>
+    </div><!-- /.container-fluid -->
+</section>
+
+
+    <table id="contribtable" class="display table-hover table-sm table-striped" style="width:100%; font-size:12px">
+        <thead>
+            <tr>
+                <th class="text-center"><b>SSR Number</b></th>
+                <th class="text-center"><b>Period Being Uploaded</b></th>
+                <th class="text-center"><b>Date Uploaded</b></th>
+                <th class="text-center"><b>Uploaded</b></th>
+                <th class="text-center"><b>Submitted By</b></th>
+            </tr>
+        </thead>
+        <tbody>
+        @if (Model != null && Model.Count() != 0)
+        {
+            @foreach (var item in Model)
+            {
+
+                <tr class="text-sm-center">
+                    <td class="text-center">@item.SSRNumber</td>
+                    <td class="text-center">@String.Concat(getMonthName(@item.Period), " ", getYear(@item.Period))</td>
+                    <td class="text-center">@item.DateUploaded.ToShortDateString()</td>
+                    <td class="text-center">
+                    @if (item.UploadStatus.Equals("Y"))
+                    {
+                            <a class="btn btn-xs btn-success text-white" disabled>
+                                <small>
+                                    <i class="fa fa-check-circle"></i> Yes
+                                </small>
+                            </a>
+                    }
+                    else
+                    {
+                            <a tabindex="0" class="btn btn-xs btn-danger text-white" role="button" data-toggle="popover" data-trigger="focus" title="Error Details" data-content="@item.UploadComment">
+                                <small>
+                                    <i class="fas fa-times-circle"></i> No
+                                </small>
+                            </a>
+                    }
+                    </td>
+                    <td class="text-center">@item.Username</td>
+                </tr>
+            }
+        }
+        </tbody>
+    </table>
+
+
+
+@{
+
+    string getMonthName(string period)
+    {
+        try
+        {
+            return CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(Convert.ToInt32(period.Substring(2, 2)));
+        }
+        catch (Exception)
+        {
+            return period;
+        }
+       
+    }
+
+    string getYear(string period)
+    {
+        try
+        {
+            int yr = Convert.ToInt32(period.Substring(0, 2));
+            if (yr < 94)
+                return string.Concat("20", yr);
+            else
+                return string.Concat("19", yr);
+        }
+        catch (Exception)
+        {
+            return "";
+        }
+
+    }
+
+}

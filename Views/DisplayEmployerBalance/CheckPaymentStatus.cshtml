@@ -1,0 +1,11 @@
+﻿@using Portal.E_Commerce.Dtos
+
+@{
+    Layout = "_Layout";
+    ViewBag.Title = "Payment Status";
+    PaymentStatusResponseDto paymentStatusResponseDto = Model;
+}
+
+<h2>Payment Status</h2>
+@paymentStatusResponseDto.PaymentStatusResultDto.Description
+

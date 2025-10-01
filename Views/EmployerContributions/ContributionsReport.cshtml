@@ -1,0 +1,73 @@
+﻿@using System.Globalization
+@using Portal.Staff.EmployerContributions.Dtos
+@model List<ContributionsDto>
+
+@{
+    ViewData["Title"] = "Contributions Report";
+    Layout = "~/Views/Shared/_LayoutStaff.cshtml";
+}
+
+
+<!-- Content Header (Page header) -->
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="fa fa-fw fa-donate"></i> @ViewData["Title"]</h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                   @* <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item active">Contributions Report</li>*@
+                </ol>
+            </div>
+        </div>
+    </div><!-- /.container-fluid -->
+</section>
+
+
+<table id="contribtable" class="display table-hover table-sm table-striped" style="width:100%; font-size:12px">
+    <thead>
+        <tr>
+            <th class="text-center" hidden><b>SSR Number</b></th>
+            <th class="text-center"><b>BP Number</b></th>
+            <th class="text-center"><b>SSN Number</b></th>
+            <th class="text-center"><b>ID Number</b></th>
+            <th class="text-center"><b>Period</b></th>
+            <th class="text-center" hidden><b>D.O.B</b></th>
+            <th class="text-center"><b>Surname</b></th>
+            <th class="text-center"><b>First Name</b></th>
+            <th class="text-center"><b>Start Date</b></th>
+            @*<th class="text-center"><b>Currency</b></th>*@
+            <th class="text-center"><b>POBS Insurable Earnings</b></th>
+            <th class="text-center"><b>POBS Contributions</b></th>
+            <th class="text-center"><b>Actual Insurable Earnings</b></th>
+        </tr>
+    </thead>
+    <tbody>
+            @if (Model != null && Model.Count() != 0)
+            {
+                @foreach (var item in Model)
+                {
+                    <tr class="text-sm-center">
+                        <td class="text-center" hidden>@item.SsrNumber</td>
+                        <td class="text-center" >@item.BusinessPartnerNumber</td>
+                        <td class="text-center">@item.SsnNumber</td>
+                        <td class="text-center">@item.NationalId</td>
+                        <td class="text-center">@item.Period</td>
+                        <td class="text-center" hidden>@item.BirthDate.ToString("dd/MM/yyyy")</td>
+                        <td class="text-center">@item.Surname</td>
+                        <td class="text-center">@item.FirstName</td>
+                        <td class="text-center">@item.StartDate.ToString("dd/MM/yyyy")</td>
+                        @*<td class="text-center">@item.cu</td>*@
+                        <td class="text-center">@item.NpsInsurableEarning</td>
+                        <td class="text-center">@item.NpsContribution</td>
+                        <td class="text-center">@item.ActualInsurableEarning</td>
+                        @*<td class="text-center">@item.ActualContri</td>*@
+                        @*<td class="text-center">@item.NPSContribVariance</td>
+                        <td class="text-center">@item.InsEarningVariance</td>*@
+                    </tr>
+                }
+            }
+    </tbody>
+</table>

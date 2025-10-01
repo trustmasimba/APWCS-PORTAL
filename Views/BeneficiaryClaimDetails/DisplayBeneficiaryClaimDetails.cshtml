@@ -1,0 +1,219 @@
+﻿@using Portal.Services.Benefits.Dtos
+@using Portal.Services.Beneficiaries.Dtos
+@using Microsoft.AspNetCore.Http
+@model Portal.Controllers.MemberClaims.ViewModels.BeneficiaryClaimDetailsViewModel
+
+@{
+    ViewBag.Title = "Claim Registration";
+    Layout = "~/Views/Shared/_LayoutEmployee.cshtml";
+
+    int benefitTypeCounter = 1;
+
+    List<BenefitDto> benefitTypes = Model.BenefitDtos;
+    BeneficiaryDto beneficiary = Model.PreparedClaimDto.BeneficiaryDto;
+
+    int validBenefitTypes = benefitTypes
+        .FindAll(benefitType => benefitType.StatusCode.Equals(StatusCodes.Status200OK))
+        .Count;
+}
+
+<button id="submitBankDetails" hidden class="btn btn-sm btn-info" data-toggle="modal" data-target="#addBankDetails">
+    Add Bank Details
+</button>
+
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="fas fa-user-edit" aria-hidden="true"></i>Beneficiary</h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item"><a asp-controller="MyProfile" asp-action="Index">Member Details</a></li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</section>
+
+<form name="formUpdateProfile" asp-controller="BeneficiaryBankDetails" asp-action="DisplayBeneficiaryBankDetails" enctype="multipart/form-data" method="post" autocomplete="off">
+
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="main-body">
+        <div class="row gutters-sm">
+            <div class="col-md-12">
+                <div class="card mb-3">
+                    <div class="card-header bg-info">
+                        <span class="text-sm">Personal Details</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <input type="hidden" name="SchemeType" value="POBS">
+                            <div class="col-sm-2">
+                                <h6 class="mb-0  text-sm"><strong>BP Number</strong><font class="text-danger"></font></h6>
+                            </div>
+                            <div class="col-sm-4 text-secondary">
+                                <input name="BpNumber" class="form-control form-control-sm bg-white" value="@beneficiary.DependentBpNumber" id="bpNumber" readonly />
+                                <span asp-validation-for="@beneficiary.DependentBpNumber" class="text-danger text-xs"></span>
+                            </div>
+                            <div class="col-sm-2">
+                                <h6 class="mb-0  text-sm"><strong>SSN Number</strong><font class="text-danger"></font></h6>
+                            </div>
+                            <div class="col-sm-4 text-secondary">
+                                <input value="@beneficiary.SsnNumber" class="form-control form-control-sm bg-white" placeholder="SSN Number" readonly />
+                                <span asp-validation-for="@beneficiary.SsnNumber" class="text-danger text-xs"></span>
+                            </div>
+                        </div>
+                        <br />
+                        <div class="row">
+                            <div class="col-sm-2">
+                                <h6 class="mb-0  text-sm"><strong>Full Name</strong><font class="text-danger"></font></h6>
+                            </div>
+                            <div class="col-sm-4 text-secondary">
+                                <input class="form-control form-control-sm bg-white" value="@beneficiary.FirstName @beneficiary.Surname" placeholder="Full Name" readonly />
+                                <span asp-validation-for="@beneficiary.FirstName" class="text-danger text-xs"></span>
+                            </div>
+                            <div class="col-sm-2">
+                                <h6 class="mb-0  text-sm"><strong>Relationship</strong><font class="text-danger"></font></h6>
+                            </div>
+                            <div class="col-sm-4 text-secondary">
+                                <input type="hidden" value="@beneficiary.RelationshipTypeCode">
+                                <input value="@beneficiary.Relationship" class="form-control form-control-sm bg-white" placeholder="ID Number" readonly />
+                                <span asp-validation-for="@beneficiary.Relationship" class="text-danger text-xs"></span>
+                            </div>
+                        </div>
+                        <br />
+                        <div class="row">
+                            <div class="col-sm-2">
+                                <h6 class="mb-0  text-sm"><strong>Date of Birth</strong><font class="text-danger"></font></h6>
+                            </div>
+                            <div class="col-sm-4 text-secondary">
+                                <input name="DateOfBirth" class="form-control form-control-sm bg-white" value="@beneficiary.BirthDate.ToString("dd-MM-yyyy")" placeholder="Date of Birth" readonly />
+                                <span asp-validation-for="@beneficiary.BirthDate" class="text-danger text-xs"></span>
+                            </div>
+                            <div class="col-sm-2">
+                                <h6 class="mb-0  text-sm"><strong>Sex</strong><font class="text-danger"></font></h6>
+                            </div>
+                            <div class="col-sm-4 text-secondary">
+                                <input value="@(beneficiary.Sex == "M" ? "Male" : "Female")" class="form-control form-control-sm bg-white" placeholder="Age" readonly />
+                                <span asp-validation-for="@beneficiary.Sex" class="text-danger text-xs"></span>
+                            </div>
+                        </div>
+                        <br />
+                        <input type="hidden" value="@Model.PreparedClaimDto.CauseOfClaim">
+                        <div class="row">
+                            <div class="col-sm-2">
+                                <h6 class="mb-0  text-sm"><strong>Cause of Claim</strong><font class="text-danger">*</font></h6>
+                            </div>
+                            <div class="col-sm-4 text-secondary">
+                                <input value="@Model.PreparedClaimDto.CauseOfClaimDescription" id="causeOfClaim" class="form-control form-control-sm bg-white" readonly />
+                                <span asp-validation-for="@Model.PreparedClaimDto.CauseOfClaimDescription" class="text-danger text-xs"></span>
+                            </div>
+                            <div class="col-sm-2">
+                                <h6 class="mb-0 text-sm"><strong id="llb">Date of @Model.PreparedClaimDto.CauseOfClaimDescription</strong><font class="text-danger">*</font></h6>
+                            </div>
+                            <div class="col-sm-4 text-secondary">
+                                <input name="DateOfEvent" class="form-control form-control-sm bg-white" value="@Model.PreparedClaimDto.DateOfEvent.ToString("dd-MM-yyyy")" type="text" readonly />
+                                <span asp-validation-for="@Model.PreparedClaimDto.DateOfEvent" class="text-danger text-xs"></span>
+                            </div>
+                        </div>
+                        <br />
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12" id="benefitsList">
+                <div class="card mb-3">
+                    <div class="card-header bg-info">
+                        <span class="text-sm">Benefits List</span>
+                    </div>
+                    <div class="card-body">
+                        <table id="t01" class="table table-striped table-sm">
+                            <thead>
+                            <th scope="col">#</th>
+                            <th scope="col">BP Number</th>
+                            <th scope="col">Benefit Code</th>
+                            <th scope="col">Benefit Code Description</th>
+                            <th scope="col">Benefit Amount</th>
+                            <th scope="col">Formular</th>
+                            <th scope="col">Status</th>
+                            </thead>
+                            @foreach (BenefitDto benefitType in benefitTypes)
+                            {
+                                <tr>
+                                    <td>@benefitTypeCounter</td>
+                                    <td>@benefitType.BeneficiaryBP</td>
+                                    <td>@benefitType.BenefitCode</td>
+                                    <td>@benefitType.BenefitCodeDescription</td>
+                                    <td>ZWL@($"{benefitType.PensionAmount:#,##0.00;(#,##0.00);0.00}")</td>
+                                    <td>@benefitType.Formula</td>
+                                    <td>
+                                        @if (benefitType.StatusCode.Equals(StatusCodes.Status404NotFound))
+                                        {
+                                            <span class="text-danger">Claim has already been submitted</span>
+                                        }
+                                        else if (benefitType.StatusCode.Equals(StatusCodes.Status200OK))
+                                        {
+                                            <span class="text-success">You are eligible for this benefit</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-warning">An error occurred</span>
+                                        }
+                                    </td>
+                                </tr>
+
+                                ++benefitTypeCounter;
+                            }
+                            @if (benefitTypes.Count == 0)
+                            {
+                                <tr><td colspan="7" class="text-center text-danger">You do not have any benefits</td></tr>
+                            }
+                        </table>
+                        <br />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <button class="btn btn-md btn-info btn-sp btn-sm" type="submit" id="benefitsSubmit">
+        Next &nbsp;<i class="fa fa-chevron-right" aria-hidden="true"></i>
+    </button>
+    <br />
+    <br />
+</form>
+
+@{
+    <script>
+
+        $(document).ready(function () {
+
+            $("#bankDetails").hide();
+        });
+
+        $('#eventType').change( function() {
+
+            let selectedEventType = $('#eventType option:selected').text();
+            selectedEventType = selectedEventType === 'Select Cause of Claim' ? 'Event' : selectedEventType;
+            $('#llb').text('Date of ' +  selectedEventType);
+        });
+
+        function getBeneficiaryValue(beneficiary) {
+
+            let values = [];
+
+            $.each($("input[name='vehicle2']:checked").closest("td").siblings("td"),
+            function () {
+                values.push($(this).text());
+            });
+        }
+
+        $("input.case").click(getBeneficiaryValue);
+
+        if (@validBenefitTypes <= 0) {
+            $('#benefitsSubmit').prop('disabled', true);
+        }
+
+    </script>
+}

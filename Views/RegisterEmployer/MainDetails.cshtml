@@ -1,0 +1,263 @@
+﻿@model Portal.RegisterEmployer.Models.MainDetail
+@{
+    ViewData["Title"] = "New Company Registration";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+}
+
+    <div class="content-wrapper p-sm-5">
+
+        <h3><i class="fa fa-edit"></i> @ViewData["Title"]</h3>
+        <div class="row">
+            <div class="col-md-3">
+                <ul class="nav nav-pills flex-column">
+                    <li class="nav-item"><a class="nav-link mb-1 active text-dark" style="background-color: #ffc107;" id="profile" href="#">1. Main Details</a></li>
+                    <li class="nav-item"><a class="nav-link mb-1 active" style="background-color: #b5b6b7;" id="email">2. Contact Details</a></li>
+                    <li class="nav-item"><a class="nav-link mb-1 active" style="background-color: #b5b6b7;" id="change-password">3. Banking Details</a></li>
+                    <li class="nav-item"><a class="nav-link mb-1 active" style="background-color: #b5b6b7;" id="two-factor">4. Directors & Contact Person</a></li>
+                    <li class="nav-item"><a class="nav-link mb-1 active" style="background-color: #b5b6b7;" id="personal-data">5. Supporting Documents</a></li>
+                </ul>
+            </div>
+            <div class="col-md-9">
+                <form method="post" asp-controller="RegisterEmployer" asp-action="MainDetails">
+                    <div class="row">
+                        <div class="col-md-9">
+                            <div class="card card-light">
+                                <div class="card-header">
+                                    <h3 class="card-title">Main Details</h3>
+                                </div>
+
+                                <div class="form-horizontal">
+                                    <div class="card-body">
+                                    <div class="text-danger" id="divAddEmpError" name="divDeclarationError"></div>
+                                        <input asp-for="EmployerType" type="text" class="form-control form-control-sm" id="selEmployerType" value="ORD" hidden>
+                                        <div class="form-group row">
+                                            <label asp-for="TradeName" class="col-sm-2 col-sm-4 col-form-label">Trade Name <font class="text-danger">*</font></label>
+                                            <div class="col-sm-8">
+                                                <input asp-for="TradeName" type="text" class="form-control form-control-sm" id="txtTradeName" placeholder="Trade Name" maxlength="50">
+                                                <span asp-validation-for="TradeName" class="text-danger text-xs"></span>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <label asp-for="LegalName" class="col-sm-2 col-sm-4 col-form-label">Legal Name <font class="text-danger">*</font></label>
+                                            <div class="col-sm-8">
+                                                <input asp-for="LegalName" type="text" class="form-control form-control-sm" id="txtLegalName" placeholder="Legal Name" maxlength="50">
+                                                <span asp-validation-for="LegalName" class="text-danger text-xs"></span>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <label asp-for="IndustryCode" class="col-sm-2 col-sm-4 col-form-label">Industry Code <font class="text-danger">*</font></label>
+                                            <div class="col-sm-8">
+                                                <select asp-for="IndustryCode" asp-items="@ViewBag.industryCodeSelectList" class="form-control form-control-sm" id="selIndustryCode">
+                                                    <option value="">Please Select</option>
+                                                </select>
+                                                <span asp-validation-for="IndustryCode" class="text-danger text-xs"></span>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <label asp-for="CompanyType" class="col-sm-2 col-sm-4 col-form-label">Company Type <font class="text-danger">*</font></label>
+                                            <div class="col-sm-8">
+                                                <select asp-for="CompanyType" asp-items="@ViewBag.companyTypeSelectList" class="form-control form-control-sm" id="selTypeOfCompany">
+                                                    <option value="">Please Select</option>
+                                                </select>
+                                                <span asp-validation-for="CompanyType" class="text-danger text-xs"></span>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <label asp-for="MainBusinessActivity" class="col-sm-2 col-sm-4 col-form-label">Business Activity <font class="text-danger">*</font></label>
+                                            <div class="col-sm-8">
+                                                <input asp-for="MainBusinessActivity" class="form-control form-control-sm" id="txtActivity" placeholder="Main Activity" maxlength="50" />
+                                                <span asp-validation-for="MainBusinessActivity" class="text-danger text-xs"></span>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <label asp-for="CommencementDate" class="col-sm-2 col-sm-4 col-form-label">Start Date of First Employee(s) <font class="text-danger">*</font></label>
+                                            <div class="col-sm-3">
+                                                <input
+                                                    readonly
+                                                    type="text" 
+                                                    id="txtStartDate"
+                                                    asp-for="CommencementDate"
+                                                    placeholder="Commencement Date"
+                                                    class="form-control form-control-sm datepicker bg-white"/>
+                                                <span asp-validation-for="CommencementDate" class="text-danger text-xs"></span>
+                                            <span id="spCommencementDate" name="spCommencementDate" class="text-danger text-xs"></span>
+                                            <span id="commencementDateErrorMessage" class="text-danger text-xs">
+                                                Commencement date must be in the format (dd/mm/yyyy).
+                                            </span>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <label asp-for="TotalNPSEmployees" class="col-sm-2 col-sm-4 col-form-label">Total No Of Employees <font class="text-danger">*</font> </label>
+                                            <div class="col-sm-8">
+                                                <input asp-for="TotalNPSEmployees" type="number" class="form-control form-control-sm" id="pobsNo" placeholder="Total No. Workers" />
+                                                <span asp-validation-for="TotalNPSEmployees" class="text-danger text-xs"></span>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <label asp-for="NPSInsurableEarnings" class="col-sm-2 col-sm-4 col-form-label">Currency <font class="text-danger">*</font></label>
+                                            <div class="col-sm-8">
+                                                <select asp-for="Currency" asp-items="@ViewBag.currencySelectList" class="form-control form-control-sm" id="selectCurrency">
+                                                    <option value="">Please Select</option>
+                                                </select>
+                                                <span asp-validation-for="CompanyType" class="text-danger text-xs"></span>
+                                            <span id="spCurrency" name="spCurrency" class="text-danger text-xs"></span>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <label asp-for="NPSInsurableEarnings" class="col-sm-2 col-sm-4 col-form-label">Total Wage Bill <font class="text-danger">*</font></label>
+                                            <div class="col-sm-8">
+                                                <input asp-for="NPSInsurableEarnings" type="number" class="form-control form-control-sm" id="insurablePOBS" placeholder="Wage Bill" />
+                                                <span asp-validation-for="NPSInsurableEarnings" class="text-danger text-xs"></span>
+                                                <span id="minimumWageErrorMessage" class="text-danger text-sm">
+                                                    
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <input asp-for="WCIFEmployer" type="text" class="form-control form-control-sm" id="APWCSEmployer" value="No" hidden />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="">
+                        <a asp-controller="RegisterEmployer" asp-action="Close" class="btn btn-warning btn-md">Cancel</a>
+                        <button type="submit" class="btn btn-info btn-md" id="btnMainDetailsNext">
+                            Next <i class="fas fa-step-forward"></i>
+                        </button>
+                        <button type="button" class="btn btn-info btn-md" id="btnMainDetailsNext2">
+                            Next <i class="fas fa-step-forward"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+     </div>
+<script src="https://code.jquery.com/jquery-1.12.4.js"></script>
+<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+<script>
+
+    let hasError = false;
+    let eStartDate = null;
+    let isDateNotFuturistic = false;
+    $("#btnMainDetailsNext").hide();
+    $("#commencementDateErrorMessage").hide();
+    $("#minimumWageErrorMessage").hide();
+    let zigDate = new Date("04/06/2024");
+    let $txtStartDate = $("#txtStartDate");
+    $("#commencementDateErrorMessage").hide();
+
+    $("#btnMainDetailsNext2").on("click", function () {
+        
+        let periodDate = eStartDate;
+        let currency = $("#selectCurrency").val();
+        let numberOfEmployees = $("#pobsNo").val();
+        let totalWageBill = $("#insurablePOBS").val();
+        let industryCategory = $("#selIndustryCode").val();
+    
+        $.ajax({  
+            type: "POST",
+            url: "/RegisterEmployer/ValidateMinimumWage/",
+            data: { 
+                currency: currency,
+                periodDate: periodDate,
+                totalWageBill: totalWageBill,
+                industryCategory: industryCategory,
+                numberOfEmployees: numberOfEmployees,
+            },
+            success: function (formattedIdNumber) {
+                
+                if (formattedIdNumber.errorNumber > 0) {
+                    $("#minimumWageErrorMessage").show();
+                    $("#minimumWageErrorMessage").text(formattedIdNumber.errorMessage);
+                } else {
+                    $("#minimumWageErrorMessage").hide();
+                    $("#btnMainDetailsNext2").hide();
+                    $("#btnMainDetailsNext").show();
+                    
+                    setTimeout(() => {
+                        $('#btnMainDetailsNext').trigger('click');
+                    }, 400);
+                }
+            },
+            failure: function (response) {
+                console.log(response);
+            },
+            error: function (response) {
+                console.log(response);  
+            }
+        });      
+    });
+    
+    $txtStartDate.datepicker({
+        dateFormat: 'dd/mm/yy',
+         onSelect: function (date) {
+             checkIfDateIsFuturistic(date);
+         }, maxDate: 0,
+    });
+    
+    function checkIfDateIsFuturistic(date) {
+        
+        let formattedDate = new Date(date.split("/")[1] + "/" + date.split("/")[0] + "/" + date.split("/")[2] );
+
+        isDateNotFuturistic = new Date() >= new Date(formattedDate);
+
+        eStartDate = date;
+
+        if (isDateNotFuturistic) {
+
+            $("#commencementDateErrorMessage").hide();
+
+            let selectedCurrencyType = $('#selectCurrency option:selected').text();
+            validateDateRageCurrency(selectedCurrencyType);
+        } else {
+            $("#commencementDateErrorMessage").show();
+        }
+    }
+    
+    $("#selectCurrency").on('change', function () {
+    
+        let selectedCurrencyType = $('#selectCurrency option:selected').text();
+        validateDateRageCurrency(selectedCurrencyType);
+    });
+    
+    $txtStartDate.on('keyup paste keydown', function () {
+        checkIfDateIsFuturistic($txtStartDate.val());
+    });
+    
+    $("#insurablePOBS").on("blur keyup paste keydown", function() {
+        $("#minimumWageErrorMessage").hide();
+    }); 
+    
+    function validateDateRageCurrency(selectedCurrencyType) {
+        
+         let formattedDate = new Date(eStartDate.split("/")[1] + "/" + eStartDate.split("/")[0] + "/" + eStartDate.split("/")[2] );
+
+        if (selectedCurrencyType === "ZiG") {
+            if (new Date(formattedDate) < zigDate) {
+                if (!$("#startDateErrorMsg").length) {
+                    $("#spCommencementDate").append('<div id="startDateErrorMsg">You can not choose ZiG Currency for periods before 05/04/2024.</div>');
+                    hasError = true;
+                    $('#btnMainDetailsNext2').prop('disabled', true);
+                }
+            } else {
+                $("#startDateErrorMsg").remove();
+                $('#btnMainDetailsNext2').prop('disabled', false);
+            }
+        }
+        else if (selectedCurrencyType === "ZWL") {
+            if (new Date(formattedDate) >= zigDate) {
+                if (!$("#startDateErrorMsg").length) {
+                    $("#spCommencementDate").append('<div id="startDateErrorMsg">You can not choose ZWL Currency for periods after 04/04/2024.</div>');
+                    hasError = true;
+                    $('#btnMainDetailsNext2').prop('disabled', true);
+                }
+            } else {
+                $("#startDateErrorMsg").remove();
+                $('#btnMainDetailsNext2').prop('disabled', false);
+            }
+        } else {
+            $("#startDateErrorMsg").remove();
+            $('#btnMainDetailsNext2').prop('disabled', false);
+        }
+    }
+</script>

@@ -1,0 +1,267 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <LangVersion>12</LangVersion>
+    <UserSecretsId>2ebb7438-c258-4b68-bb89-9130ce216501</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="AutoMapper" Version="12.0.0" />
+    <PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="12.0.0" />
+    <PackageReference Include="Dapper" Version="2.1.66" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="9.0.8" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="9.0.8" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.8" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.8">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="9.0.8" />
+    <PackageReference Include="Nerdbank.GitVersioning" Version="3.7.115" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="EmployeeSignUp\Services\**" />
+    <Compile Remove="Views\UploadP4\**" />
+    <Content Remove="EmployeeSignUp\Services\**" />
+    <Content Remove="Views\UploadP4\**" />
+    <EmbeddedResource Remove="EmployeeSignUp\Services\**" />
+    <EmbeddedResource Remove="Views\UploadP4\**" />
+    <None Remove="EmployeeSignUp\Services\**" />
+    <None Remove="Views\UploadP4\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="Migrations\20200506225723_intial Create.cs" />
+    <Compile Remove="Migrations\20200506225723_intial Create.Designer.cs" />
+    <Compile Remove="Migrations\20200506231528_intial Create.cs" />
+    <Compile Remove="Migrations\20200506231528_intial Create.Designer.cs" />
+    <Compile Remove="Migrations\20200506232113_intial Create.cs" />
+    <Compile Remove="Migrations\20200506232113_intial Create.Designer.cs" />
+    <Compile Remove="Migrations\20200506232538_intial Create1.cs" />
+    <Compile Remove="Migrations\20200506232538_intial Create1.Designer.cs" />
+    <Compile Remove="Migrations\20200511101005_Added Active.cs" />
+    <Compile Remove="Migrations\20200511101005_Added Active.Designer.cs" />
+    <Compile Remove="Migrations\20200530111954_InitialCreate.cs" />
+    <Compile Remove="Migrations\20200530111954_InitialCreate.Designer.cs" />
+    <Compile Remove="Migrations\20200530113324_addCreationDateanduser.cs" />
+    <Compile Remove="Migrations\20200530113324_addCreationDateanduser.Designer.cs" />
+    <Compile Remove="Migrations\20200530113453_addCreationDateanduser1.cs" />
+    <Compile Remove="Migrations\20200530113453_addCreationDateanduser1.Designer.cs" />
+    <Compile Remove="Migrations\20200530114201_addCreationDateanduser.cs" />
+    <Compile Remove="Migrations\20200530114201_addCreationDateanduser.Designer.cs" />
+    <Compile Remove="Migrations\20200530114329_addCreationDateanduser.cs" />
+    <Compile Remove="Migrations\20200530114329_addCreationDateanduser.Designer.cs" />
+    <Compile Remove="Migrations\20200530114449_addCreationDateanduser.cs" />
+    <Compile Remove="Migrations\20200530114449_addCreationDateanduser.Designer.cs" />
+    <Compile Remove="Migrations\20200530115506_addCreationDateanduser.cs" />
+    <Compile Remove="Migrations\20200530115506_addCreationDateanduser.Designer.cs" />
+    <Compile Remove="Migrations\20200531171312_adddatesonroles.cs" />
+    <Compile Remove="Migrations\20200531171312_adddatesonroles.Designer.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Remove="libwkhtmltox.dll" />
+    <None Remove="libwkhtmltox.dylib" />
+    <None Remove="libwkhtmltox.so" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="libwkhtmltox.dll">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="libwkhtmltox.dylib">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="libwkhtmltox.so">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="CsvHelper" Version="33.1.0" />
+    <PackageReference Include="DinkToPdf" Version="1.0.8" />
+    <PackageReference Include="ExcelDataReader" Version="3.7.0" />
+    <PackageReference Include="ExcelDataReader.DataSet" Version="3.7.0" />
+    <PackageReference Include="FluentValidation.AspNetCore" Version="11.3.1" />
+    <PackageReference Include="IdentityModel" Version="4.6.0" />
+    <PackageReference Include="MailKit" Version="4.13.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" Version="9.0.8" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="9.0.8">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="9.0.8" />
+    <PackageReference Include="Microsoft.jQuery.Unobtrusive.Ajax" Version="3.2.6" />
+    <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="9.0.0" />
+    <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Utils" Version="9.0.0" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="NPOI" Version="2.7.4" />
+    <PackageReference Include="QRCoder" Version="1.3.9" />
+    <PackageReference Include="Serilog.AspNetCore" Version="9.0.0" />
+    <PackageReference Include="Serilog.Sinks.MSSqlServer" Version="8.2.2" />
+    <PackageReference Include="System.Text.Encoding.CodePages" Version="9.0.8" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="EmployerDetails\Dto\" />
+    <Folder Include="EmployerSignIn\Dtos\" />
+    <Folder Include="EmployerSignIn\Controllers\" />
+    <Folder Include="Pages" />
+    <Folder Include="RegisterEmployer\Dtos\" />
+    <Folder Include="Staff\EmployerRegistration\Services\Find\" />
+    <Folder Include="wwwroot\claims" />
+    <Folder Include="wwwroot\UploadFiles\" />
+    <Folder Include="wwwroot\UploadFiles\" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Views\BeneficiaryBankDetails\DisplayBeneficiaryBankDetails.cshtml" />
+    <None Include="Views\BeneficiaryClaimDetails\DisplayBeneficiaryClaimDetails.cshtml" />
+    <None Include="Views\BeneficiaryClaimDetails\_SaveBankDetails.cshtml" />
+    <None Include="Views\ComplianceCertificate\Certificateresponse.cshtml" />
+    <None Include="Views\ComplianceCertificate\Index.cshtml" />
+    <None Include="Views\ComplianceCertificate\Verification.cshtml" />
+    <None Include="Views\Contributions\Calculator.cshtml" />
+    <None Include="Views\Contributions\Contributions.cshtml" />
+    <None Include="Views\Contributions\Declaration.cshtml" />
+    <None Include="Views\Contributions\Index.cshtml" />
+    <None Include="Views\Contributions\ReportRequest.cshtml" />
+    <None Include="Views\Contributions\Validations.cshtml" />
+    <None Include="Views\Contributions\_Calculators.cshtml" />
+    <None Include="Views\Contributions\_DeclarationPartial.cshtml" />
+    <None Include="Views\Contributions\_Results.cshtml" />
+    <None Include="Views\DisplayPrincipalMemberDetails\PrincipalMemberNotFound.cshtml" />
+    <None Include="Views\DisplayPrincipalMemberDetails\ViewPrincipalMemberDetails.cshtml" />
+    <None Include="Views\EmployeeListing\Index.cshtml" />
+    <None Include="Views\EmployerDetails\Index.cshtml" />
+    <None Include="Views\EmployerInspection\Index.cshtml" />
+    <None Include="Views\EmployerRegistration\Index.cshtml" />
+    <None Include="Views\EmployerRegistration\_EmployerPartial.cshtml" />
+    <None Include="Views\ManageEmployments\CurrentEmployees.cshtml" />
+    <None Include="Views\ManageEmployments\FormerEmployees.cshtml" />
+    <None Include="Views\ManageEmployments\Index.cshtml" />
+    <None Include="Views\ManageEmployments\MassRegistrationValidations.cshtml" />
+    <None Include="Views\ManageEmployments\PersonDetailsAndEmployments.cshtml" />
+    <None Include="Views\ManageEmployments\RegisterEmployee.cshtml" />
+    <None Include="Views\ManageEmployments\_AddEmployment.cshtml" />
+    <None Include="Views\ManageEmployments\_ErrorPartial.cshtml" />
+    <None Include="Views\ManageEmployments\_MassRegistrationResultsPartial.cshtml" />
+    <None Include="Views\ManageEmployments\_PersonNotFoundPartail.cshtml" />
+    <None Include="Views\ManageEmployments\_TerminateEmployment.cshtml" />
+    <None Include="Views\ManageEmployments\_UpdateEmployment.cshtml" />
+    <None Include="Views\Notifications\AllNotifications.cshtml" />
+    <None Include="Views\Notifications\Read.cshtml" />
+    <None Include="Views\RegisterEmployer\BankingDetails.cshtml" />
+    <None Include="Views\RegisterEmployer\ContactDetails.cshtml" />
+    <None Include="Views\RegisterEmployer\ContactPersonAndDirectorsDetails.cshtml" />
+    <None Include="Views\RegisterEmployer\Index.cshtml" />
+    <None Include="Views\RegisterEmployer\MainDetails.cshtml" />
+    <None Include="Views\RegisterEmployer\Result.cshtml" />
+    <None Include="Views\RegisterEmployer\SupportingDocuments.cshtml" />
+    <None Include="Views\RegisterEmployer\_AddContactPersonOrDirectorPartial.cshtml" />
+    <None Include="Views\RegisterEmployer\_DeleteContactPersonOrDirectorPartial.cshtml" />
+    <None Include="Views\RegisterEmployer\_MenuNav.cshtml" />
+    <None Include="Views\RegisterEmployer\_UpdateContactPersonOrDirectorPartial.cshtml" />
+    <None Include="Views\SaveClaim\SaveClaim.cshtml" />
+    <None Include="wwwroot\DataTables-1.10.21\images\Sorting icons.psd" />
+    <None Include="wwwroot\DataTables-1.10.21\js\dataTables.bootstrap.js" />
+    <None Include="wwwroot\DataTables-1.10.21\js\dataTables.bootstrap.min.js" />
+    <None Include="wwwroot\DataTables-1.10.21\js\dataTables.bootstrap4.js" />
+    <None Include="wwwroot\DataTables-1.10.21\js\dataTables.bootstrap4.min.js" />
+    <None Include="wwwroot\DataTables-1.10.21\js\dataTables.dataTables.js" />
+    <None Include="wwwroot\DataTables-1.10.21\js\dataTables.dataTables.min.js" />
+    <None Include="wwwroot\DataTables-1.10.21\js\dataTables.foundation.js" />
+    <None Include="wwwroot\DataTables-1.10.21\js\dataTables.foundation.min.js" />
+    <None Include="wwwroot\DataTables-1.10.21\js\dataTables.jqueryui.js" />
+    <None Include="wwwroot\DataTables-1.10.21\js\dataTables.jqueryui.min.js" />
+    <None Include="wwwroot\DataTables-1.10.21\js\dataTables.legacy.js" />
+    <None Include="wwwroot\DataTables-1.10.21\js\dataTables.legacy.min.js" />
+    <None Include="wwwroot\DataTables-1.10.21\js\dataTables.material.js" />
+    <None Include="wwwroot\DataTables-1.10.21\js\dataTables.material.min.js" />
+    <None Include="wwwroot\DataTables-1.10.21\js\dataTables.semanticui.js" />
+    <None Include="wwwroot\DataTables-1.10.21\js\dataTables.semanticui.min.js" />
+    <None Include="wwwroot\DataTables-1.10.21\js\dataTables.uikit.js" />
+    <None Include="wwwroot\DataTables-1.10.21\js\dataTables.uikit.min.js" />
+    <None Include="wwwroot\DataTables-1.10.21\js\jquery.dataTables.js" />
+    <None Include="wwwroot\DataTables-1.10.21\js\jquery.dataTables.min.js" />
+    <None Include="wwwroot\DataTables-1.10.21\js\jquery.js" />
+    <None Include="wwwroot\js\datatable\buttons.flash.min.js" />
+    <None Include="wwwroot\js\datatable\buttons.html5.min.js" />
+    <None Include="wwwroot\js\datatable\buttons.print.min.js" />
+    <None Include="wwwroot\js\datatable\dataTables.buttons.min.js" />
+    <None Include="wwwroot\js\datatable\jquery.dataTables.min.js" />
+    <None Include="wwwroot\js\datatable\jszip.min.js" />
+    <None Include="wwwroot\js\datatable\pdfmake.min.js" />
+    <None Include="wwwroot\js\datatable\vfs_fonts.js" />
+    <None Include="wwwroot\js\locales\bootstrap-datepicker.bg.js" />
+    <None Include="wwwroot\js\locales\bootstrap-datepicker.ca.js" />
+    <None Include="wwwroot\js\locales\bootstrap-datepicker.cs.js" />
+    <None Include="wwwroot\js\locales\bootstrap-datepicker.da.js" />
+    <None Include="wwwroot\js\locales\bootstrap-datepicker.de.js" />
+    <None Include="wwwroot\js\locales\bootstrap-datepicker.el.js" />
+    <None Include="wwwroot\js\locales\bootstrap-datepicker.es.js" />
+    <None Include="wwwroot\js\locales\bootstrap-datepicker.fi.js" />
+    <None Include="wwwroot\js\locales\bootstrap-datepicker.fr.js" />
+    <None Include="wwwroot\js\locales\bootstrap-datepicker.he.js" />
+    <None Include="wwwroot\js\locales\bootstrap-datepicker.hr.js" />
+    <None Include="wwwroot\js\locales\bootstrap-datepicker.id.js" />
+    <None Include="wwwroot\js\locales\bootstrap-datepicker.is.js" />
+    <None Include="wwwroot\js\locales\bootstrap-datepicker.it.js" />
+    <None Include="wwwroot\js\locales\bootstrap-datepicker.ja.js" />
+    <None Include="wwwroot\js\locales\bootstrap-datepicker.kr.js" />
+    <None Include="wwwroot\js\locales\bootstrap-datepicker.lt.js" />
+    <None Include="wwwroot\js\locales\bootstrap-datepicker.lv.js" />
+    <None Include="wwwroot\js\locales\bootstrap-datepicker.ms.js" />
+    <None Include="wwwroot\js\locales\bootstrap-datepicker.nb.js" />
+    <None Include="wwwroot\js\locales\bootstrap-datepicker.nl.js" />
+    <None Include="wwwroot\js\locales\bootstrap-datepicker.pl.js" />
+    <None Include="wwwroot\js\locales\bootstrap-datepicker.pt-BR.js" />
+    <None Include="wwwroot\js\locales\bootstrap-datepicker.pt.js" />
+    <None Include="wwwroot\js\locales\bootstrap-datepicker.ro.js" />
+    <None Include="wwwroot\js\locales\bootstrap-datepicker.rs-latin.js" />
+    <None Include="wwwroot\js\locales\bootstrap-datepicker.rs.js" />
+    <None Include="wwwroot\js\locales\bootstrap-datepicker.ru.js" />
+    <None Include="wwwroot\js\locales\bootstrap-datepicker.sk.js" />
+    <None Include="wwwroot\js\locales\bootstrap-datepicker.sl.js" />
+    <None Include="wwwroot\js\locales\bootstrap-datepicker.sv.js" />
+    <None Include="wwwroot\js\locales\bootstrap-datepicker.sw.js" />
+    <None Include="wwwroot\js\locales\bootstrap-datepicker.th.js" />
+    <None Include="wwwroot\js\locales\bootstrap-datepicker.tr.js" />
+    <None Include="wwwroot\js\locales\bootstrap-datepicker.uk.js" />
+    <None Include="wwwroot\js\locales\bootstrap-datepicker.zh-CN.js" />
+    <None Include="wwwroot\js\locales\bootstrap-datepicker.zh-TW.js" />
+    <None Include="wwwroot\public\plugins\datatables\dataTables.bootstrap.js" />
+    <None Include="wwwroot\public\plugins\datatables\dataTables.bootstrap.min.js" />
+    <None Include="wwwroot\public\plugins\datatables\extensions\AutoFill\js\dataTables.autoFill.js" />
+    <None Include="wwwroot\public\plugins\datatables\extensions\AutoFill\js\dataTables.autoFill.min.js" />
+    <None Include="wwwroot\public\plugins\datatables\extensions\ColReorder\js\dataTables.colReorder.js" />
+    <None Include="wwwroot\public\plugins\datatables\extensions\ColReorder\js\dataTables.colReorder.min.js" />
+    <None Include="wwwroot\public\plugins\datatables\extensions\ColReorder\Readme.md" />
+    <None Include="wwwroot\public\plugins\datatables\extensions\ColVis\js\dataTables.colVis.js" />
+    <None Include="wwwroot\public\plugins\datatables\extensions\ColVis\js\dataTables.colVis.min.js" />
+    <None Include="wwwroot\public\plugins\datatables\extensions\ColVis\Readme.md" />
+    <None Include="wwwroot\public\plugins\datatables\extensions\FixedColumns\js\dataTables.fixedColumns.js" />
+    <None Include="wwwroot\public\plugins\datatables\extensions\FixedColumns\js\dataTables.fixedColumns.min.js" />
+    <None Include="wwwroot\public\plugins\datatables\extensions\FixedColumns\Readme.md" />
+    <None Include="wwwroot\public\plugins\datatables\extensions\FixedHeader\js\dataTables.fixedHeader.js" />
+    <None Include="wwwroot\public\plugins\datatables\extensions\FixedHeader\js\dataTables.fixedHeader.min.js" />
+    <None Include="wwwroot\public\plugins\datatables\extensions\KeyTable\js\dataTables.keyTable.js" />
+    <None Include="wwwroot\public\plugins\datatables\extensions\KeyTable\js\dataTables.keyTable.min.js" />
+    <None Include="wwwroot\public\plugins\datatables\extensions\Responsive\css\dataTables.responsive.scss" />
+    <None Include="wwwroot\public\plugins\datatables\extensions\Responsive\js\dataTables.responsive.js" />
+    <None Include="wwwroot\public\plugins\datatables\extensions\Responsive\js\dataTables.responsive.min.js" />
+    <None Include="wwwroot\public\plugins\datatables\extensions\Responsive\Readme.md" />
+    <None Include="wwwroot\public\plugins\datatables\extensions\Scroller\examples\data\ssp.php" />
+    <None Include="wwwroot\public\plugins\datatables\extensions\Scroller\js\dataTables.scroller.js" />
+    <None Include="wwwroot\public\plugins\datatables\extensions\Scroller\js\dataTables.scroller.min.js" />
+    <None Include="wwwroot\public\plugins\datatables\extensions\TableTools\images\psd\collection.psd" />
+    <None Include="wwwroot\public\plugins\datatables\extensions\TableTools\images\psd\copy document.psd" />
+    <None Include="wwwroot\public\plugins\datatables\extensions\TableTools\images\psd\file_types.psd" />
+    <None Include="wwwroot\public\plugins\datatables\extensions\TableTools\images\psd\printer.psd" />
+    <None Include="wwwroot\public\plugins\datatables\extensions\TableTools\js\dataTables.tableTools.js" />
+    <None Include="wwwroot\public\plugins\datatables\extensions\TableTools\js\dataTables.tableTools.min.js" />
+    <None Include="wwwroot\public\plugins\datatables\extensions\TableTools\Readme.md" />
+    <None Include="wwwroot\public\plugins\datatables\extensions\TableTools\swf\copy_csv_xls.swf" />
+    <None Include="wwwroot\public\plugins\datatables\extensions\TableTools\swf\copy_csv_xls_pdf.swf" />
+    <None Include="wwwroot\public\plugins\datatables\jquery.dataTables.js" />
+    <None Include="wwwroot\public\plugins\datatables\jquery.dataTables.min.js" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Update="wwwroot\reportcss\employeeListingReport.css">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+</Project>

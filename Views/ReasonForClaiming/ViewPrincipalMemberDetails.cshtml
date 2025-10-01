@@ -1,0 +1,1340 @@
+﻿@using Portal.Services.Employments.Dtos;
+@using Portal.Services.PrincipalMember.Dtos
+@using Microsoft.AspNetCore.Http
+@using Microsoft.AspNetCore.Mvc.TagHelpers
+@inject IHttpContextAccessor HttpContextAccessor
+@model Portal.Controllers.MemberClaims.ViewModels.DisplayPrincipalMemberDetailsViewModel
+
+@{
+    ViewBag.Title = "Claim Registration";
+    Layout = "~/Views/Shared/_LayoutEmployee.cshtml";
+
+    int documentCounter = 1;
+    string causeOfClaim = HttpContextAccessor.HttpContext.Session.GetString("cause-of-claim");
+    PrincipalMemberDetailsDto principalMemberDetails = Model.FindPrincipalMemberResponseDto.PrincipalMemberDetails;
+}
+<style>
+    .custom-file-button {
+      input[type="file"] {
+        margin-left: -2px !important;
+    
+        &::-webkit-file-upload-button {
+          display: none;
+        }
+        &::file-selector-button {
+          display: none;
+        }
+      }
+    
+      &:hover {
+        label {
+          background-color: #dde0e3;
+          cursor: pointer;
+        }
+      }
+    }
+</style>
+
+
+
+
+@*editing*@
+
+
+
+
+@* <div id="addContributorsChildModal" class="modal fade"> *@
+@*     <div class="modal-dialog" style="max-width: 65% !important;"> *@
+@*         <div class="modal-content" style="border: none !important;"> *@
+@*             <form method="post" id="addContributorsChildModalForm"> *@
+@*                 <div class="modal-header"> *@
+@*                     <h5 class="modal-title" id="myModalLabel"> *@
+@*                         <i class="fa fa-plus"></i> Add Beneficiary's Bank Details *@
+@*                     </h5> *@
+@*                     <button type="button" class="close" data-dismiss="modal" id="closeContributorsChildModal" aria-label="Close"> *@
+@*                         <span aria-hidden="true">×</span> *@
+@*                     </button> *@
+@*                 </div> *@
+@*                 <div class="modal-body" style="padding: 1.75rem 1rem 1rem !important;;"> *@
+@*                     <div class="form-group row"> *@
+@*                         <div class="col-sm-2" style="padding-top: 6px !important;"> *@
+@*                             <h6 class="mb-0 text-sm" style="text-align: left !important;"> *@
+@*                                 <strong style="padding-left: 25px;">Bank Name:</strong> *@
+@*                                 <font class="text-danger"></font> *@
+@*                             </h6> *@
+@*                         </div> *@
+@*                         <div class="col-sm-4 text-secondary" id="surnameDiv"> *@
+@*                            *@
+@*                            @Html.DropDownList("BankName", Model.Banks, "Select Bank Name", new { @class = "form-control form-control-sm bg-white", id = "BankName", name = "BankName" }) *@
+@*                                                   *@
+@*                         </div> *@
+@*                         <div class="col-sm-2" style="padding-top: 6px !important;"> *@
+@*                             <h6 class="mb-0 text-sm" style="text-align: left !important;"> *@
+@*                                 <strong style="padding-left: 25px;">Branch:</strong> *@
+@*                                 <font class="text-danger"></font> *@
+@*                             </h6> *@
+@*                         </div> *@
+@*                         <div class="col-sm-4 text-secondary" id="forenamesDiv"> *@
+@*                             <select name="Branch" id="Branch" class="form-control form-control-sm bg-white"> *@
+@*                                 <option value="">Select Bank First</option> *@
+@*                             </select> *@
+@*                             $1$ <input name="Branch" class="form-control form-control-sm bg-white" id="Branch"/> #1# *@
+@*                         </div> *@
+@*                     </div> *@
+@*                     <div class="form-group row" id="dataSection"> *@
+@*                         <div class="col-sm-2" style="padding-top: 6px !important;"> *@
+@*                             <h6 class="mb-0 text-sm" style="text-align: left !important;"> *@
+@*                                 <strong style="padding-left: 25px;">Account Name:</strong> *@
+@*                                 <font class="text-danger"></font> *@
+@*                             </h6> *@
+@*                         </div> *@
+@*                         <div class="col-sm-4 text-secondary" id="dateOfBirthDiv"> *@
+@*                             <input name="AccountName" class="form-control form-control-sm bg-white" id="AccountName" /> *@
+@*                         </div> *@
+@*                         <div class="col-sm-2" style="padding-top: 6px !important;"> *@
+@*                             <h6 class="mb-0 text-sm" style="text-align: left !important;"> *@
+@*                                 <strong style="padding-left: 25px;">Account Number:</strong> *@
+@*                                 <font class="text-danger"></font> *@
+@*                             </h6> *@
+@*                         </div> *@
+@*                         <div class="col-sm-4 text-secondary" id="idNumberDiv"> *@
+@*                             <input name="AccountNumber" class="form-control form-control-sm bg-white" id="AccountNumber" /> *@
+@*                         </div> *@
+@*                     </div> *@
+@*                     <div class="form-group row"> *@
+@*                         <div class="col-sm-2" style="padding-top: 6px !important;"> *@
+@*                             <h6 class="mb-0 text-sm" style="text-align: left !important;"> *@
+@*                                 <strong style="padding-left: 25px;">Currency:</strong> *@
+@*                                 <font class="text-danger"></font> *@
+@*                             </h6> *@
+@*                         </div> *@
+@*                         <div class="col-sm-4 text-secondary" id="surnameDiv"> *@
+@*                             @Html.DropDownList("Currency", Model.CurrencyCodes, "Select Currency", new { @class = "form-control form-control-sm bg-white", id = "Currency", name = "Currency" }) *@
+@*                         </div> *@
+@*                     </div> *@
+@*                 </div> *@
+@*                 <div class="modal-footer"> *@
+@*                     <input type="button" class="btn btn-default btn-sm" data-dismiss="modal" value="Cancel"> *@
+@*                     <input id="contributorsChildSubmit" type="button" style="background-color: #17a2b8 !important; border-color: #17a2b8 !important;" class="btn btn-sm btn-success" value="Submit"> *@
+@*                 </div> *@
+@*             </form> *@
+@*         </div> *@
+@*     </div> *@
+@* </div> *@
+
+
+
+
+
+
+
+
+
+
+@*end of editing*@
+
+
+
+
+
+@* <div id="getMemberClaimBankDetailsModal" class="modal fade"> *@
+@*     <div class="modal-dialog" style="max-width: 65% !important;"> *@
+@*         <div class="modal-content" style="border: none !important;"> *@
+@*             <form method="post" id="addContributorsChildModalForm"> *@
+@*                 <div class="modal-header"> *@
+@*                     <h5 class="modal-title" id="myModalLabel"> *@
+@*                         <i class="fa fa-plus"></i> Add Beneficiary's Bank Details *@
+@*                     </h5> *@
+@*                     <button type="button" class="close" data-dismiss="modal" id="closeContributorsChildModal" aria-label="Close"> *@
+@*                         <span aria-hidden="true">×</span> *@
+@*                     </button> *@
+@*                 </div> *@
+@*                 <div class="modal-body" style="padding: 1.75rem 1rem 1rem !important;;"> *@
+@*                     <div class="form-group row"> *@
+@*                         <div class="col-sm-2" style="padding-top: 6px !important;"> *@
+@*                             <h6 class="mb-0 text-sm" style="text-align: left !important;"> *@
+@*                                 <strong style="padding-left: 25px;">Bank Name:</strong> *@
+@*                                 <font class="text-danger"></font> *@
+@*                             </h6> *@
+@*                         </div> *@
+@*                         <div class="col-sm-4 text-secondary" id="surnameDiv"> *@
+@*                             @Html.DropDownList("BankName", Model.Banks, "Select Bank Name", new { @class = "form-control form-control-sm bg-white", id = "BankName", name = "BankName" }) *@
+@*                         </div> *@
+@*                         <div class="col-sm-2" style="padding-top: 6px !important;"> *@
+@*                             <h6 class="mb-0 text-sm" style="text-align: left !important;"> *@
+@*                                 <strong style="padding-left: 25px;">Branch:</strong> *@
+@*                                 <font class="text-danger"></font> *@
+@*                             </h6> *@
+@*                         </div> *@
+@*                         <div class="col-sm-4 text-secondary" id="forenamesDiv"> *@
+@*                             <select name="Branch" id="Branch" class="form-control form-control-sm bg-white"> *@
+@*                                 <option value="">Select Bank First</option> *@
+@*                             </select> *@
+@*                             $1$ <input name="Branch" class="form-control form-control-sm bg-white" id="Branch"/> #1# *@
+@*                         </div> *@
+@*                     </div> *@
+@*                     <div class="form-group row" id="dataSection"> *@
+@*                         <div class="col-sm-2" style="padding-top: 6px !important;"> *@
+@*                             <h6 class="mb-0 text-sm" style="text-align: left !important;"> *@
+@*                                 <strong style="padding-left: 25px;">Account Name:</strong> *@
+@*                                 <font class="text-danger"></font> *@
+@*                             </h6> *@
+@*                         </div> *@
+@*                         <div class="col-sm-4 text-secondary" id="dateOfBirthDiv"> *@
+@*                             <input name="AccountName" class="form-control form-control-sm bg-white" id="AccountName"/> *@
+@*                             <span id="AccountNameErrorMessage" class="text-danger text-sm"> *@
+@*                                 You are only allowed to enter letters. *@
+@*                             </span> *@
+@*                         </div> *@
+@*                         <div class="col-sm-2" style="padding-top: 6px !important;"> *@
+@*                             <h6 class="mb-0 text-sm" style="text-align: left !important;"> *@
+@*                                 <strong style="padding-left: 25px;">Account Number:</strong> *@
+@*                                 <font class="text-danger"></font> *@
+@*                             </h6> *@
+@*                         </div> *@
+@*                         <div class="col-sm-4 text-secondary" id="idNumberDiv"> *@
+@*                             <input name="AccountNumber" class="form-control form-control-sm bg-white" id="AccountNumber"/> *@
+@*                             <span id="AccountNumberErrorMessage" class="text-danger text-sm"> *@
+@*                                 Please enter numbers only *@
+@*                             </span> *@
+@*                         </div> *@
+@*                     </div> *@
+@*                     <div class="form-group row"> *@
+@*                         <div class="col-sm-2" style="padding-top: 6px !important;"> *@
+@*                             <h6 class="mb-0 text-sm" style="text-align: left !important;"> *@
+@*                                 <strong style="padding-left: 25px;">Currency:</strong> *@
+@*                                 <font class="text-danger"></font> *@
+@*                             </h6> *@
+@*                         </div> *@
+@*                         <div class="col-sm-4 text-secondary" id="surnameDiv"> *@
+@*                             @Html.DropDownList("CurrencyName", Model.CurrencyCodes, "Select Currency", new { @class = "form-control form-control-sm bg-white", id = "Currency", name = "Currency" }) *@
+@*                         </div> *@
+@*                     </div> *@
+@*                 </div> *@
+@*                 <div class="modal-footer"> *@
+@*                     <input type="button" class="btn btn-default btn-sm" data-dismiss="modal" value="Cancel"> *@
+@*                     <input id="contributorsChildSubmit" type="button" style="background-color: #17a2b8 !important; border-color: #17a2b8 !important;" class="btn btn-sm btn-success" value="Submit" disabled="true"> *@
+@*                 </div> *@
+@*             </form> *@
+@*         </div> *@
+@*     </div> *@
+@* </div> *@
+
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="fas fa-user-edit" aria-hidden="true"></i> Principal Member</h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item">
+                        <a asp-controller="Dashboard" asp-action="Index">Home</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-controller="MyProfile" asp-action="Index">Member Details</a>
+                    </li>
+                </ol>
+            </div>
+        </div>
+    </div> @*/.container-fluid*@
+</section>
+
+<form id="form" name="formUpdateProfile" asp-controller="ReasonForClaiming" asp-action="SaveMemberClaim" enctype="multipart/form-data" method="post" autocomplete="off">
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="card card-primary card-outline" style="border-top: 3px solid #ffffff !important;">
+<div class="card-body">
+<ul class="nav nav-tabs" id="custom-content-below-tab" role="tablist">
+    <li class="nav-item">
+        <a class="nav-link active" id="custom-content-below-home-tab" data-toggle="pill" href="#custom-content-below-home" role="tab" aria-controls="custom-content-below-home" aria-selected="true">
+            Main Details
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" id="custom-content-below-profile-tab" data-toggle="pill" href="#custom-content-below-profile" role="tab" aria-controls="custom-content-below-profile" aria-selected="false">
+            Employment Details
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" id="custom-content-below-messages-tab" data-toggle="pill" href="#custom-content-below-messages" role="tab" aria-controls="custom-content-below-messages" aria-selected="false">
+            Documents
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" id="custom-content-below-documents-tab" data-toggle="pill" href="#custom-content-below-documents" role="tab" aria-controls="custom-content-below-documents" aria-selected="false">
+            Contact Details
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" id="custom-content-below-bank-tab" data-toggle="pill" href="#custom-content-below-bank" role="tab" aria-controls="custom-content-below-bank" aria-selected="false">
+            Bank Details
+        </a>
+    </li>
+</ul>
+<div class="tab-content" id="custom-content-below-tabContent">
+<div class="tab-pane fade active show" id="custom-content-below-home" role="tabpanel" aria-labelledby="custom-content-below-home-tab">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-sm-2">
+                <h6 class="mb-0  text-sm">
+                    <strong>Social Security #</strong><font class="text-danger">*</font>
+                </h6>
+            </div>
+            <div class="col-sm-4 text-secondary">
+                <input class="form-control form-control-sm bg-white" value="" placeholder="Social Security Number" hidden/>
+                <input class="form-control form-control-sm bg-white" value="@principalMemberDetails.SsnNumber" placeholder="Social Security Number" readonly/>
+                <span asp-validation-for="@principalMemberDetails.SsnNumber" class="text-danger text-xs"></span>
+            </div>
+            <div class="col-sm-2">
+                <h6 class="mb-0  text-sm">
+                    <strong>Bussines Partner #</strong><font class="text-danger">*</font>
+                </h6>
+            </div>
+            <div class="col-sm-4 text-secondary">
+                <input class="form-control form-control-sm bg-white" placeholder="Bussines Partner Number" value="@principalMemberDetails.BpNumber" readonly/>
+                <span asp-validation-for="@principalMemberDetails.BpNumber" class="text-danger text-xs"></span>
+            </div>
+        </div>
+        <br/>
+        <div class="row">
+            <div class="col-sm-2">
+                <h6 class="mb-0  text-sm">
+                    <strong>Full Name:</strong> <font class="text-danger">*</font>
+                </h6>
+            </div>
+            <div class="col-sm-4 text-secondary">
+
+                <input class="form-control form-control-sm bg-white" value="@principalMemberDetails.FirstName @principalMemberDetails.Surname" placeholder="Full Name" readonly/>
+                <span asp-validation-for="@principalMemberDetails.BpNumber" class="text-danger text-xs"></span>
+            </div>
+            <div class="col-sm-2">
+                <h6 class="mb-1  text-sm">
+                    <strong>National ID #:</strong> <font class="text-danger">*</font>
+                </h6>
+            </div>
+            <div class="col-sm-4 text-secondary">
+
+                <input class="form-control form-control-sm bg-white" value="@principalMemberDetails.IdNumber" placeholder="National ID Number" readonly/>
+                <span asp-validation-for="@principalMemberDetails.IdNumber" class="text-danger text-xs"></span>
+            </div>
+        </div>
+        <br/>
+        <div class="row">
+            <div class="col-sm-2">
+                <h6 class="mb-0 text-sm">
+                    <strong>Date Of Birth</strong><font class="text-danger">*</font>
+                </h6>
+            </div>
+            <div class="col-sm-4 text-secondary">
+                <input type="text" class="form-control form-control-sm bg-white " value="@principalMemberDetails.BirthDate.ToString("dd-MM-yyyy")" id="empBirthDate" placeholder="Birth Date" readonly>
+                <span asp-validation-for="@principalMemberDetails.BirthDate" class="text-danger text-xs"></span>
+                                
+
+
+            </div>
+            <div class="col-sm-2">
+                <h6 class="mb-0 text-sm">
+                    <strong>Age</strong>
+                </h6>
+            </div>
+            <div class="col-md-4 text-secondary">
+                <input type="text" class="form-control form-control-sm " value="@principalMemberDetails.Age" id="principalMemberAge" placeholder="Age" readonly>
+                <span asp-validation-for="@principalMemberDetails.Age" class="text-danger text-xs"></span>
+            </div>
+        </div>
+        <br>
+        <div class="row">
+            <div class="col-sm-2">
+                <h6 class="mb-0 text-sm">
+                    <strong>Cause Of Claim</strong><font class="text-danger">*</font>
+                </h6>
+            </div>
+            <div class="col-sm-4 text-secondary">
+                <select class="form-control form-control-sm select2" hidden id="">
+                    <option value="">Please Select</option>
+                </select>
+                <input class="form-control form-control-sm bg-white" value="@causeOfClaim" id="" readonly/>
+
+                <span class="text-danger text-xs"></span>
+            </div>
+            <div class="col-sm-2">
+                <h6 class="mb-0 text-sm">
+                    <strong id="llb">Date Of @causeOfClaim</strong><font class="text-danger">*</font>
+                </h6>
+            </div>
+            <div class="col-sm-4 text-secondary" id="dateOfEventDiv">
+                <input type="text" class="form-control form-control-sm bg-white datepicker" placeholder="Date of @causeOfClaim" id="DateOfEvent" name="DateOfEvent"/>
+                                <span id="dateOfEventErrorMessage" class="text-danger text-sm col-sm-8">
+                    Date of @causeOfClaim cannot be greater than today's date. (mm/dd/yyyy)
+                </span>
+                                <span id="dateOfEventAndBirthErrorMessage" class="text-danger text-sm col-sm-8">
+                    Date of @causeOfClaim cannot be less than date of birth.
+                </span>
+            </div>
+        </div>
+        <br/>
+    </div>
+    <div class="tab-custom-content"> </div>
+    <button type="button" class="btn btn-md btn-info btnNext" disabled="true" id="next-btn-1" style="background-color: #03787C !important; border-color: #03787C !important;">
+        Next<i class="fas fa-step-forward" aria-hidden="true"></i>
+    </button>
+</div>
+<div class="tab-pane fade" id="custom-content-below-profile" role="tabpanel" aria-labelledby="custom-content-below-profile-tab">
+    <div class="card-body">
+        <table id="beneficiaries" class="table display table-hover table-sm table-striped" style="width:100%; font-size:12px">
+            <thead>
+            <th scope="col">
+                <b>Employer Name</b>
+            </th>
+            <th scope="col">
+                <b>Ssr Number</b>
+            </th>
+            <th scope="col">
+                <b>StartDate</b>
+            </th>
+            <th scope="col">
+                <b>Salary On Commencement</b>
+            </th>
+            <th scope="col">
+                <b>Employment Status</b>
+            </th>
+            <th scope="col">
+                <b>Nature Of Employment</b>
+            </th>
+            <th scope="col">
+                <b>Employment End Date</b>
+            </th>
+            </thead>
+            @* @foreach (PensionerPaymentResponseDto item in Model.) *@
+            @* { *@
+            @foreach (EmploymentDto employmentDto in Model.EmploymentDtos)
+            {
+                <tr class="text-sm-center">
+                    <td class="text-left">@employmentDto.TradeName</td>
+                    <td class="text-center">@employmentDto.SsrNumber</td>
+                    <td class="text-center">@employmentDto.StartDate.ToString("dd/MM/yyyy")</td>
+                    <td class="text-center">@employmentDto.SalaryOnCommencement.ToString("F2")</td>
+                    <td class="text-center">@employmentDto.EmploymentStatusDescription</td>
+                    <td class="text-center">@employmentDto.NatureOfEmploymentDescription</td>
+                    <td class="text-center">@employmentDto.EmploymentEndDate</td>
+                </tr>
+            }
+        </table>
+        <br/>
+    </div>
+    <div class="tab-custom-content"> </div>
+    <button class="btn btn-md btn-info" type="button" id="next-btn-2" style="background-color: #03787C !important; border-color: #03787C !important;">
+        <i class="fas fa-step-backward" aria-hidden="true"></i>Previous
+    </button>
+    <button class="btn btn-md btn-info btnNext" type="button" id="next-btn-3" style="background-color: #03787C !important; border-color: #03787C !important;">
+        Next<i class="fas fa-step-forward" aria-hidden="true"></i>
+    </button>
+</div>
+<div class="tab-pane fade" id="custom-content-below-messages" role="tabpanel" aria-labelledby="custom-content-below-messages-tab">
+   
+    <div class="card-body" id="cardBodyDiv">
+        <br/>
+        <input class="form-control custom-file-input " type="hidden" id="documentDetails" name="documentDetails">
+        @foreach (string documentName in Model.ClaimDocumentNames)
+        {
+            string name = documentName.Replace(" ", "")
+                .Replace("(", "")
+                .Replace(")", "")
+                .Replace("#", "")
+                .Replace("/", "");
+            string id = name + documentCounter;
+            <div class="row">
+                <div class="col-sm-2">
+                    <h6 class="mb-0 text-sm">
+                        <strong>@documentName</strong><font class="text-danger">*</font>
+                    </h6>
+                </div>
+                <div class="col-sm-4">
+                    
+                    <div class="input-group custom-file-button">
+                        <input  type="file" name="files" class="form-control" id=@id accept="application/pdf" onchange="validateFile()" >
+                        <label class="input-group-text" for=@id>Choose file</label>
+                        <div class="input-group-append">
+                            <span   color = "red" class="text-danger h-4" id="document-error"></span>
+                        </div>
+                    </div>
+                  
+                </div>
+            </div>
+            <br/>
+            
+            documentCounter+= 1;
+        }
+        <div class="row">
+            <div class="col-sm-2"></div>
+            <div class="col-sm-4">
+                <a href="~/theme/dist/P9-10 Form.pdf" class="btn-link text-sm" download><i class="far fa-fw fa-file-pdf"></i> NSSA Self Service Portal P9 - P10 Input Form.pdf</a>
+            </div>
+        </div>
+            
+        
+    </div>
+
+    <div class="tab-custom-content"> </div>
+    <button class="btn btn-md btn-info" type="button" id="next-btn-4" style="background-color: #03787C !important; border-color: #03787C !important;">
+        <i class="fas fa-step-backward" aria-hidden="true"></i>Previous
+    </button>
+
+    <button class="btn btn-md btn-info btnNext" disabled="true" type="button" id="next-btn-5" style="background-color: #03787C !important; border-color: #03787C !important;">
+        Next<i class="fas fa-step-forward" aria-hidden="true"></i>
+    </button>
+</div>
+<div class="tab-pane fade" id="custom-content-below-documents" role="tabpanel" aria-labelledby="custom-content-below-documents-tab">
+    <div class="card-body">
+        <div class="form-group row">
+            <label class="col-sm-2 col-sm-4 col-form-label">
+                Address <font class="text-danger">*</font>
+            </label>
+            <div class="col-sm-8">
+                <input type="text" class="form-control form-control-sm" id="Address1" placeholder="Address" name="Address1">
+            </div>
+        </div>
+        <div class="form-group row">
+            <label class="col-sm-2 col-sm-4 col-form-label">
+                <font class="text-danger"></font>
+            </label>
+            <div class="col-sm-8">
+                <input type="text" class="form-control form-control-sm" id="Address2" placeholder="Address 1" name="Address2">
+            </div>
+        </div>
+        <div class="form-group row">
+            <label class="col-sm-2 col-sm-4 col-form-label">
+                <font class="text-danger"></font>
+            </label>
+            <div class="col-sm-8">
+                <input type="text" class="form-control form-control-sm" id="Address3" placeholder="Address 2" name="Address3">
+            </div>
+        </div>
+        <div class="form-group row">
+            <label class="col-sm-2 col-sm-4 col-form-label">
+                <font class="text-danger"></font>
+            </label>
+            <div class="col-sm-8">
+                <input type="text" class="form-control form-control-sm" id="address" placeholder="Address 3" name="Address4">
+            </div>
+        </div>
+
+        <div class="form-group row">
+            <label class="col-sm-2 col-sm-4 col-form-label">
+                Country <font class="text-danger">*</font>
+            </label>
+            <div class="col-sm-8 text-secondary" id="regionDiv">
+                @Html.DropDownList("CountryCode", Model.Countries, "Select Country", new { @class = "form-control form-control-sm bg-white", id = "CountryCode", name = "CountryCode" })
+            </div>
+        </div>
+
+        <div class="form-group row">
+            <label class="col-sm-2 col-sm-4 col-form-label">
+                City <font class="text-danger">*</font>
+            </label>
+            <div class="col-sm-8 text-secondary" id="regionDiv">
+                @Html.DropDownList("TownCode", Model.Cities, "Select City", new { @class = "form-control form-control-sm bg-white", id = "TownCode", name = "TownCode" })
+            </div>
+        </div>
+
+        <div class="form-group row">
+            <label class="col-sm-2 col-sm-4 col-form-label">
+                Region <font class="text-danger">*</font>
+            </label>
+            <div class="col-sm-8 text-secondary" id="regionDiv">
+                @Html.DropDownList("RegionCode", Model.Regions, "Select Region", new { @class = "form-control form-control-sm bg-white", id = "RegionCode", name = "RegionCode" })
+            </div>
+        </div>
+        <div class="form-group row">
+            <label class="col-sm-2 col-sm-4 col-form-label">Email <font class="text-danger">*</font></label>
+            <div class="col-sm-8">
+                <input type="email" class="form-control form-control-sm" id="EmailAddress" name="EmailAddress"/>
+                <div class="invalid-email text-sm text-danger"></div>
+            </div>
+        </div>
+        <div class="form-group row">
+            <label class="col-sm-2 col-sm-4 col-form-label">
+                Mobile Number <font class="text-danger">*</font>
+            </label>
+            <div class="col-sm-8">
+                <input type="text" class="form-control form-control-sm" id="MobileNumber" placeholder="Mobile Number" name="MobileNumber"/>
+            </div>
+        </div>
+    </div>
+    <div class="tab-custom-content"> </div>
+    <button class="btn btn-md btn-info" type="button" id="next-btn-6" style="background-color: #03787C !important; border-color: #03787C !important;">
+        <i class="fas fa-step-backward" aria-hidden="true"></i>Previous
+    </button>
+
+    <button class="btn btn-md btn-info btnNext" disabled="true" type="button" id="next-btn-7" style="background-color: #03787C !important; border-color: #03787C !important;">
+        Next<i class="fas fa-step-forward" aria-hidden="true"></i>
+    </button>
+</div>
+<div class="tab-pane fade" id="custom-content-below-bank" role="tabpanel" aria-labelledby="custom-content-below-bank-tab">
+    <div class="card-body">
+                        <div class="row float-left pr-2 pb-2">
+                            <font color="red" size="2">(Provide both USD and ZiG  accounts)</font>
+                        </div>
+        <div class="row float-right pr-2 pb-2">
+            <button type="button" data-toggle="modal" id="addContributorsChildrenSecondButton" href="#getMemberClaimBankDetailsModal" class="btn btn-outline-info btn-sm pull-right">
+                <i class="fa fa-plus" aria-hidden="true"></i> Add Bank Details
+            </button>
+        </div>
+        <div class="table-responsive-sm">
+            <table class="table display table-hover table-sm table-striped" style="margin-bottom: 0rem !important;width:100%; font-size:12px" id="contributorsKids" style="margin-bottom: 0rem !important;">
+                <thead>
+                <tr>
+                    <th scope="col">Bank Name</th>
+                    <th scope="col">Branch</th>
+                    <th scope="col">Account Name</th>
+                    <th scope="col">Account Number</th>
+                    <th scope="col">Currency</th>
+                    <th scope="col">Actions</th>
+                </tr>
+                </thead>
+                <tbody id="contributors-kids-table-content">
+                <tr>
+                    <td colspan="6" class="text-center">
+                        No Data Found
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <hr style="margin-top: 0 !important;"/>
+        </div>
+    </div>
+    <div class="tab-custom-content"> </div>
+    <button class="btn btn-md btn-info" type="button" id="next-btn-8" style="background-color: #03787C !important; border-color: #03787C !important;">
+        <i class="fas fa-step-backward" aria-hidden="true"></i>Previous
+    </button>
+    <button class="btn btn-md btn-info" id="memsubmitButton" disabled="true" type="submit" style="background-color: #03787C !important; border-color: #03787C !important;">
+        <i class="fa fa-paper-plane" aria-hidden="true"></i> Submit
+    </button>
+</div>
+<br/>
+</div>
+</div>
+</div>
+</form>
+<div class="modal fade" id="aModal" tabindex="-1" role="dialog" aria-labelledby="aModalLabel"
+     aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+               @* <h4 class="modal-title" id="aModalLabel">Message</h4>*@
+            </div>
+            <div class="modal-body">
+                @ViewBag.Result
+            </div>
+            <div class="modal-footer">
+                <a asp-controller="Dashboard" asp-action="Index" class="btn btn-info">OK</a>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    
+    <script>
+
+        let $msgCannotAttach = $('#msgCannotAttach');
+    
+    $("#dateOfEventErrorMessage").hide(); 
+    $("#dateOfEventAndBirthErrorMessage").hide(); 
+    
+        $(document).ready(function () {
+            $('input[type="file"]').change(function () {
+                var file = this.files[0];
+                var fileSize = file.size;
+    
+    
+                // Check file size
+                if (fileSize > 2 * 1024 * 1024) { // 2 MB in bytes
+                    alert("File size exceeds 2MB limit.");
+                    this.value = ''; // Clear the file input
+                    return false;
+                }
+    
+    
+            });
+        });
+        
+        $(document).ready(function () {
+             
+                       $('.custom-file-input').on("change", function () {
+                           var fileLabel = $(this).next('.custom-file-label');
+                           var files = $(this)[0].files;
+                           if (files.length > 1) {
+                               fileLabel.html(files.length + ' files selected');
+                           } else if (files.length == 1) {
+                               fileLabel.html(files[0].name);
+                           }
+                       });
+        });
+        
+        let fileDetails = [];
+        $('input[type=file]').change(function (e) {
+                        console.log("document attached");
+        
+                        let selectedFiles = [];
+                        const file = $(this)[0].files[0];
+                        const documentType = $(this).attr("value");
+        
+        
+                        $('input[type=file]').each(function (index, element) {
+        
+                            if (typeof element.files[0] !== 'undefined' && !selectedFiles.includes(element.files[0].name)) {
+                                selectedFiles.push(element.files[0].name);
+                            }
+                        });
+        
+                        if (typeof file !== 'undefined') {
+        
+                            if (fileDetails.filter(e => e.filename === file.name).length === 0) {
+        
+                                if ($msgCannotAttach.length) {
+                                    $msgCannotAttach.remove();
+                                }
+        
+                                fileDetails.push({ filename: file.name, documentType: documentType });
+                            } else {
+                                $(this).val('');
+                                $('#cardBodyDiv').prepend('<div id="msgCannotAttach" class="text-danger text-sm">You cannot attach the same document twice</div>');
+                            }
+                        }
+        
+                        let fileDetailsNames = fileDetails.map(fileDetail => fileDetail.filename);
+        
+                        let removedElement = fileDetailsNames.filter(x => !selectedFiles.includes(x));
+        
+                        if (removedElement.length !== 0) {
+                            let index = fileDetails.findIndex(selectedFile => selectedFile.filename === removedElement[0].toString());
+                            fileDetails.splice(index, 1);
+                        }
+                        console.log(fileDetails);
+                        $('#documentDetails').val(JSON.stringify(fileDetails));
+        });
+        
+        $("#AccountNameErrorMessage").hide();
+        $("#AccountNumberErrorMessage").hide();
+
+        
+        $("#AccountName").on("input", function() {
+              let stringControl = $(this).attr('id').toLowerCase();
+            var regexp = /[^a-zA-Z\s]+/;
+            if($(this).val().match(regexp)){
+              $(this).val( $(this).val().replace(regexp,'') );   
+              if ("AccountNameErrorMessage".toLowerCase().indexOf(stringControl) !== -1) {
+                  $("#AccountNameErrorMessage").show();
+              }
+            } else {
+                   console.log("AccountNameErrorMessage".toLowerCase().indexOf(stringControl));
+                      if ("AccountNameErrorMessage".toLowerCase().indexOf(stringControl) === 0) {
+                          $("#AccountNameErrorMessage").hide();
+                      } 
+            }
+            
+          });
+        
+        $("#AccountNumber").on("input", function() {
+                  
+              let stringControl = $(this).attr('id').toLowerCase();
+              let stringControlLength = $(this).val().length;
+              let regexp = /[^0-9]/g;
+              
+              if($(this).val().match(regexp)) {
+                  $(this).val( $(this).val().replace(regexp, '')); 
+                  
+                  if ("AccountNumberErrorMessage".toLowerCase().indexOf(stringControl) !== -1) {
+                      $("#AccountNumberErrorMessage").show();
+                  } 
+              } else {
+                  
+                  if (stringControlLength > 10) {  
+                      if ("AccountNumberErrorMessage".toLowerCase().indexOf(stringControl) === -1) {
+                          $("#AccountNumberErrorMessage").show();
+                      } 
+                  } else {
+                      if ("AccountNumberErrorMessage".toLowerCase().indexOf(stringControl) === 0) {
+                          $("#AccountNumberErrorMessage").hide();
+                      } 
+                  }
+                  
+                  if ("AccountNumberErrorMessage".toLowerCase().indexOf(stringControl) === 0) {
+                      $("#AccountNumberErrorMessage").hide();
+                  } 
+              }
+             
+          });
+    </script>
+
+    <script>
+    
+    $('input[name="MobileNumber"]').keypress
+        (
+            function(event)
+            {
+                if (event.keyCode == 46 || event.keyCode == 8)
+                {
+                //do nothing
+                }
+                else 
+                {
+                    if (event.keyCode < 48 || event.keyCode > 57 ) 
+                    {
+        			    event.preventDefault();	
+        			}	
+                }
+            }
+        );
+    
+    
+        let eventTypeValue = null;
+        let dateOfEventValue = null;
+
+        $(function () {
+            principalMemberAge = $('#principalMemberAge').val();
+        });
+
+        $('#eventType').change(function () {
+
+            let selectedEventType = $('#eventType option:selected').text();
+            selectedEventType = selectedEventType === 'Select Cause of Claim' ? 'Event' : selectedEventType;
+            $('#llb').text('Date of ' + selectedEventType);
+
+            eventTypeValue = selectedEventType;
+
+            checkSelfDeathCombination();
+            checkAgeRetirementCombination();
+        });
+        function checkSelfDeathCombination() {
+
+            if (eventTypeValue === 'Death' && relationshipValue === 'SELF') {
+
+                $("#beneficiaries input[type=checkbox]").each(function () {
+                    $(this).prop('checked', false);
+                });
+
+                relationshipValue = null;
+                beneficiaryBpValue = null;
+
+                if (!$("#msgSelfDeathCombination").length) {
+                    $('#beneficiaryDiv')
+                        .prepend('<div id="msgSelfDeathCombination" class="text-danger text-sm">This is an invalid claim. You cannot claim the death claim for yourself.</div>');
+                }
+            } else if (eventTypeValue !== null && relationshipValue !== null) {
+                $('#msgSelfDeathCombination').remove();
+            }
+        }
+
+        function checkAgeRetirementCombination() {
+
+            if (eventTypeValue === 'Retirement' && principalMemberAge < 55) {
+
+                $("#beneficiaries input[type=checkbox]").each(function () {
+                    $(this).prop('checked', false);
+                });
+
+                relationshipValue = null;
+                beneficiaryBpValue = null;
+
+                if (!$("#msgAgeRetirementCombination").length) {
+                    $('#causeOfClaimDiv')
+                        .append('<div id="msgAgeRetirementCombination" class="text-danger text-sm">This is an invalid claim. Your age is below 55.</div>');
+                }
+            } else {
+                $('#msgAgeRetirementCombination').remove();
+            }
+        }
+
+        $("#principalMemberDetailsForm").submit(function (event) {
+
+            const dateOfEventValues = dateOfEventValue === null;
+            const causeOfClaimValues = eventTypeValue === null || eventTypeValue === 'Event';
+            const beneficiaryValues = relationshipValue === null || beneficiaryBpValue === null;
+
+            $('#msgDateOfEvent').toggle(dateOfEventValues);
+            $('#msgBeneficiary').toggle(beneficiaryValues);
+            $('#msgCauseOfClaim').toggle(causeOfClaimValues);
+
+            if (dateOfEventValues) {
+                if (!$("#msgDateOfEvent").length) {
+                    $('#dateOfEventDiv').append('<div id="msgDateOfEvent" class="text-danger text-sm col-12">Date of event is required.</div>');
+                }
+            } else {
+                $('#msgDateOfEvent').remove();
+            }
+
+            if (beneficiaryValues) {
+                if (!$("#msgBeneficiary").length) {
+                    $('#beneficiaryDiv').prepend('<div id="msgBeneficiary" class="text-danger text-sm">A beneficiary is required.</div>');
+                }
+            } else {
+                $('#msgBeneficiary').remove();
+            }
+
+            if (causeOfClaimValues) {
+                if (!$("#msgCauseOfClaim").length) {
+                    $('#causeOfClaimDiv').append('<div id="msgCauseOfClaim" class="text-danger text-sm col-12">Cause of Claim is required.</div>');
+                }
+            } else {
+                $('#msgCauseOfClaim').remove();
+            }
+
+            if (dateOfEventValue === null) {
+                $("#mainBody").append();
+            }            
+
+            if (causeOfClaimValues || dateOfEventValues || beneficiaryValues) {
+                event.preventDefault();
+            }
+        });
+
+        // tabs code interactivicty
+
+    
+            
+    </script>
+}
+
+<script>
+
+// function isEmail(email) {
+//   var regex = /^([a-zA-Z0-9_.+-])+\@@(([a-zA-Z0-9-])+\.)+([a-zA-Z0-9]{2,4})+$/;
+//   return regex.test(email);
+// }
+
+
+    $(function () {
+         $.ajax('http://localhost:50000/HandleUploadedDocuments/Upload', {
+                                    type: 'POST',  
+                                   data: function () {                        
+                                        console.log("hi there");
+                                        let formData = new FormData();
+                   
+                                           // $('input[type="file"]').each(function( key, value ) { 
+                                           //     let id = "#" + value.id;
+                                           //     formData.append("files", $(id).get(0).files[0]);
+                                           // });
+                   
+                                        return formData;
+                                    }(),
+                                });
+
+        $('#custom-content-below-profile').on('click', function () {
+            console.log('masimba');
+        });
+        $("#custom-content-below-profile").click(function () {
+            console.log('masimba ee');
+        });
+            
+        $('#documentControls').hide();
+        $('#completedAttachmentsButton').hide();
+
+        $("#affidavit1, #P11, #paySlip1, #paySlip2, #paySlip3, #proofOfEducation, #p9p10, #affidavit2, #deceasedMembersLongBirthCertificate, #childLongBirth, #guardianshipCertificate, #proofOfExpenses, #birthCertificate, #marriageCertificate, #certifiedCopyId2, #certifiedCopyId1, #bankStatementZwl, #bankStatementUsd, #deathCertificate")
+            .change(function () {
+                $.ajax({
+                    type: "POST",
+                    url: "/HandleUploadedDocuments/Upload",
+                    data: function () {
+
+                        const p6 = $("#p6").get(0);
+                        const P11 = $("#P11").get(0);
+                        const p9p10 = $("#p9p10").get(0);
+                        const paySlip1 = $("#paySlip1").get(0);
+                        const paySlip2 = $("#paySlip2").get(0);
+                        const paySlip3 = $("#paySlip3").get(0);
+                        const affidavit1 = $("#affidavit1").get(0);
+                        const affidavit2 = $("#affidavit2").get(0);
+                        const policeReport = $("#policeReport").get(0);
+                        const proofOfExpenses = $("#proofOfExpenses").get(0);
+                        const proofOfEducation = $("#proofOfEducation").get(0);
+                        const certifiedCopyId2 = $("#certifiedCopyId2").get(0);
+                        const certifiedCopyId1 = $("#certifiedCopyId1").get(0);
+                        const bankStatementZwl = $("#bankStatementZwl").get(0);
+                        const bankStatementUsd = $("#bankStatementUsd").get(0);
+                        const deathCertificate = $("#deathCertificate").get(0);
+                        const birthCertificate = $("#birthCertificate").get(0);
+                        const affidavitByParent = $("#affidavitByParent").get(0);
+                        const childLongBirth = $("#childLongBirth").get(0);
+                        const marriageCertificate = $("#marriageCertificate").get(0);
+                        const guardianshipCertificate = $("#guardianshipCertificate").get(0);
+                        const deceasedMembersLongBirthCertificate = $("#deceasedMembersLongBirthCertificate").get(0);
+
+                        let formData = new FormData();
+
+                        if (typeof p6 != "undefined") {
+                            formData.append("files", $("#p6").get(0).files[0]);
+                        }
+                        if (typeof P11 != "undefined") {
+                            formData.append("files", $("#P11").get(0).files[0]);
+                        }
+                        if (typeof p9p10 != "undefined") {
+                            formData.append("files", $("#p9p10").get(0).files[0]);
+                        }
+                        if (typeof paySlip1 != "undefined") {
+                            formData.append("files", $("#paySlip1").get(0).files[0]);
+                        }
+                        if (typeof paySlip2 != "undefined") {
+                            formData.append("files", $("#paySlip2").get(0).files[0]);
+                        }
+                        if (typeof paySlip3 != "undefined") {
+                            formData.append("files", $("#paySlip3").get(0).files[0]);
+                        }
+                        if (typeof affidavit1 != "undefined") {
+                            formData.append("files", $("#affidavit1").get(0).files[0]);
+                        }
+                        if (typeof affidavit2 != "undefined") {
+                            formData.append("files", $("#affidavit2").get(0).files[0]);
+                        }
+                        if (typeof proofOfExpenses != "undefined") {
+                            formData.append("files", $("#proofOfExpenses").get(0).files[0]);
+                        }
+                        if (typeof affidavitByParent != "undefined") {
+                            formData.append("files", $("#affidavitByParent").get(0).files[0]);
+                        }
+                        if (typeof certifiedCopyId1 != "undefined") {
+                            formData.append("files", $("#certifiedCopyId1").get(0).files[0]);
+                        }
+                        if (typeof certifiedCopyId2 != "undefined") {
+                            formData.append("files", $("#certifiedCopyId2").get(0).files[0]);
+                        }
+                        if (typeof proofOfEducation != "undefined") {
+                            formData.append("files", $("#proofOfEducation").get(0).files[0]);
+                        }
+                        if (typeof policeReport != "undefined") {
+                            formData.append("files", $("#policeReport").get(0).files[0]);
+                        }
+                        if (typeof bankStatementZwl != "undefined") {
+                            formData.append("files", $("#bankStatementZwl").get(0).files[0]);
+                        }
+                        if (typeof bankStatementUsd != "undefined") {
+                            formData.append("files", $("#bankStatementUsd").get(0).files[0]);
+                        }
+                        if (typeof deathCertificate != "undefined") {
+                            formData.append("files", $("#deathCertificate").get(0).files[0]);
+                        }
+                        if (typeof birthCertificate != "undefined") {
+                            formData.append("files", $("#birthCertificate").get(0).files[0]);
+                        }
+                        if (typeof childLongBirth != "undefined") {
+                            formData.append("files", $("#childLongBirth").get(0).files[0]);
+                        }
+                        if (typeof marriageCertificate != "undefined") {
+                            formData.append("files", $("#marriageCertificate").get(0).files[0]);
+                        }
+                        if (typeof guardianshipCertificate != "undefined") {
+                            formData.append("files", $("#guardianshipCertificate").get(0).files[0]);
+                        }
+                        if (typeof deceasedMembersLongBirthCertificate != "undefined") {
+                            formData.append("files", $("#deceasedMembersLongBirthCertificate").get(0).files[0]);
+                        }
+
+                        return formData;
+                    }(),
+                    contentType: false,
+                    processData: false,
+                    success: function (response) {
+                        
+                        resolveDocumentsExtensions(response);
+                        
+                        if ($("#msgDocumentErrors").length) {
+                            $('#msgDocumentErrors').remove()
+                        }
+                    },
+                    failure: function (response) {
+                        console.log(response);
+                    },
+                    error: function (response) {
+                        console.log(response);
+                    }
+                });
+            }
+        );
+    });
+    
+    let resolveDocumentsExtensions = (attachedDocuments) => {
+        
+        let documentsExtensions = [];
+        
+        for (let i = 0; i < attachedDocuments.length; i++) {
+            
+            let documentNameParts = attachedDocuments[i].split('.');
+            console.log(documentNameParts);
+            let documentNameExtension = documentNameParts[1];
+            console.log(documentNameExtension);
+                        
+            if (!documentsExtensions.includes(documentNameExtension)) {
+                documentsExtensions.push(documentNameExtension);
+            }   
+        }                  
+        
+        documentsContainPdfsOnly = documentsExtensions.length === 1 && documentsExtensions[0] === 'pdf';
+        console.log(documentsExtensions.length === 1);
+        console.log(documentsExtensions[0] === 'pdf');
+        documentTypesValidation();
+    };
+    
+    function documentTypesValidation() {
+
+        if (!documentsContainPdfsOnly) {
+            if (!$("#msgDocumentTypesErrors").length) {
+                $('#documentErrors').prepend('<span id="msgDocumentTypesErrors" class="text-danger text-sm col-12">You are only allowed to attach pdf documents less than 2mb in size.</span>');
+            }
+        } else {
+            $('#msgDocumentTypesErrors').remove();
+        }
+    }
+    
+    $(document).ready(function () {  
+                
+            $('#BankName').on('change', function () {
+
+                $.ajax({
+                    type: "GET",
+                    url: "/ReasonForClaiming/GetBankBranches/",
+                    data: { bankCode: $(this).val() },
+                    success: function (bankBranches) {
+
+                        if ($('#Branch option').length > 1) {
+                            $('#Branch').empty();
+                        }
+
+                        $.each(bankBranches, function(val, bankBranch) {
+                            $('#Branch').append( $('<option></option>').val(bankBranch.value).html(bankBranch.text) )
+                        }); 
+                    },
+                    failure: function (response) {
+                        alert(response.responseText);
+                    },
+                    error: function (response) {
+                        alert(response.responseText);
+                   }
+                });
+            }); 
+        });
+        
+        $('#contributorsChildSubmit').click(function () {
+            $('#Branch').empty().append(new Option('Select Bank First', ''));
+        });
+        
+        $('#DateOfEvent').datepicker({ 
+            onSelect: function(date) {
+                dateOfEventFieldStatus(date);
+            },maxDate:0,
+        });
+        
+        $('#DateOfEvent').on('keyup paste keydown',function() {
+            dateOfEventFieldStatus($('#DateOfEvent').val());
+        });
+        
+        function dateOfEventFieldStatus(dateOfEvent) {
+            
+            let dateOfEventArrayParts = dateOfEvent.split("/");
+            let formattedDateOfEvent = dateOfEventArrayParts[2] + "-" + dateOfEventArrayParts[0] + "-" + dateOfEventArrayParts[1];
+            
+            let dateOfBirth = $("#empBirthDate").val();
+            let dateOfBirthArrayParts = dateOfBirth.split("-");
+            let formattedDateOfBirth = dateOfBirthArrayParts[2] + "-" + dateOfBirthArrayParts[1] + "-" + dateOfBirthArrayParts[0];
+            
+            if (dateOfEvent.split("/").length === 3 && dateOfEvent.length === 10 && new Date(formattedDateOfBirth) < new Date(formattedDateOfEvent)) {
+                $('#next-btn-1').prop('disabled', false);
+                $("#dateOfEventAndBirthErrorMessage").hide();
+            } else {
+                $('#next-btn-1').prop('disabled', true);
+                $("#dateOfEventAndBirthErrorMessage").show();
+            }
+        }
+        
+         $('#next-btn-1').click(function() {
+              $('#custom-content-below-home-tab').removeClass('active');
+              $('#custom-content-below-profile-tab').addClass('active');
+              $('#custom-content-below-home').removeClass('show').removeClass('active');
+              $('#custom-content-below-profile').addClass('show').addClass('active');
+        });
+        
+         $('#next-btn-2').click(function() {
+              $('#custom-content-below-profile-tab').removeClass('active');
+              $('#custom-content-below-home-tab').addClass('active');
+              $('#custom-content-below-profile').removeClass('show').removeClass('active');
+              $('#custom-content-below-home').addClass('show').addClass('active');
+        });
+         $('#next-btn-3').click(function() {
+               $('#custom-content-below-profile-tab').removeClass('active');
+               $('#custom-content-below-messages-tab').addClass('active');
+               $('#custom-content-below-profile').removeClass('show').removeClass('active');
+               $('#custom-content-below-messages').addClass('show').addClass('active');
+         });	
+         $('#next-btn-4').click(function() {
+               $('#custom-content-below-messages-tab').removeClass('active');
+               $('#custom-content-below-profile-tab').addClass('active');
+               $('#custom-content-below-messages').removeClass('show').removeClass('active');
+               $('#custom-content-below-profile').addClass('show').addClass('active');
+         });
+         $('#next-btn-5').click(function() {
+               $('#custom-content-below-messages-tab').removeClass('active');
+               $('#custom-content-below-documents-tab').addClass('active');
+               $('#custom-content-below-messages').removeClass('show').removeClass('active');
+               $('#custom-content-below-documents').addClass('show').addClass('active');
+         });	
+         $('#next-btn-6').click(function() {
+            $('#custom-content-below-documents-tab').removeClass('active');
+            $('#custom-content-below-messages-tab').addClass('active');
+            $('#custom-content-below-documents').removeClass('show').removeClass('active');
+            $('#custom-content-below-messages').addClass('show').addClass('active');
+      });
+         $('#next-btn-7').click(function() {
+           $('#custom-content-below-documents-tab').removeClass('active');
+           $('#custom-content-below-bank-tab').addClass('active');
+           $('#custom-content-below-documents').removeClass('show').removeClass('active');
+           $('#custom-content-below-bank').addClass('show').addClass('active');
+     });	
+         $('#next-btn-8').click(function() {
+            $('#custom-content-below-bank-tab').removeClass('active');
+            $('#custom-content-below-documents-tab').addClass('active');
+            $('#custom-content-below-bank').removeClass('show').removeClass('active');
+            $('#custom-content-below-documents').addClass('show').addClass('active');
+      });
+         
+        let isEmailValid = false; 
+        let emailHasValue = false; 
+        let isCitySelected = false; 
+        let isRegionSelected = false; 
+        let address1HasValue = false; 
+        let address2HasValue = false; 
+        let address3HasValue = false; 
+        let isCountrySelected = false; 
+        let mobileNumberHasValue = false; 
+                        
+        $("#EmailAddress").on("blur keyup paste keydown", function(){
+            var email = $("#EmailAddress").val();
+            
+            var filter = /^([\w-\.]+)\@@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.)|(([\w-]+\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})(\]?)$/;
+            if (!filter.test(email)) {
+              $(".invalid-email:empty").append("Invalid Email Address");
+              // $("#submit").attr("disabled", true);
+              isEmailValid = false;
+            } else {
+              // $("#submit").attr("disabled", false);
+              $(".invalid-email").empty();
+              isEmailValid = true;
+            }
+          });
+       
+        $("#TownCode, #CountryCode, #RegionCode").change(function() {
+            
+            isCitySelected = $('#TownCode').val() !== 'Select City' && $('#TownCode').val().length > 0;
+            isRegionSelected = $('#RegionCode').val() !== 'Select Region' && $('#RegionCode').val().length > 0;      
+            isCountrySelected = $('#CountryCode').val() !== 'Select Country' && $('#CountryCode').val().length > 0; 
+    
+            enableTabNextButton();
+        });
+        
+                let isBankNameSelected = false;
+                let isBranchSelected = false;
+                let accountNameHasValue = false;
+                let accountNumberHasValue = false;
+                let isCurrencySelected = false;
+         //banks validations BankName Branch AccountName AccountNumber Currency
+              $("#BankName, #Branch,#Currency ").change(function() { 
+                          
+                          isBankNameSelected= $('#BankName').val() !== 'Select Bank Name' && $('#BankName').val().length > 0;
+                          isBranchSelected = $('#Branch').val() !== 'Select Bank First' && $('#Branch').val().length > 0;      
+                          isCurrencySelected = $('#Currency').val() !== 'Select Currency' && $('#Currency').val().length > 0; 
+                  
+                          enableSubmitButton();
+                      });
+               $('input').on('keyup paste keydown',function() {     
+                           
+                           accountNameHasValue = typeof $("#AccountName").val() !== 'undefined' && $("#AccountName").val().length > 0;
+                          accountNumberHasValue = typeof $("#AccountNumber").val() !== 'undefined' && $("#AccountNumber").val().length > 0;
+                           
+                   
+                           enableSubmitButton();
+                       });
+               
+               function enableSubmitButton() {
+                             
+                          if (isBankNameSelected && isBranchSelected && accountNameHasValue && accountNumberHasValue && isCurrencySelected ) {
+                              console.log('if enableSubmitButton ViewPrincipalMember');
+                              $('#contributorsChildSubmit').prop('disabled', false);
+                          } else {
+                              console.log('else enableSubmitButton ViewPrincipalMember');
+                              $('#contributorsChildSubmit').prop('disabled', true);
+                          }
+                     }
+                     
+                     //validate account number allows numbers only
+                     $('input[name="AccountNumber"]').keypress
+                             (
+                                 function(event)
+                                 {
+                                     if (event.keyCode == 46 || event.keyCode == 8)
+                                     {
+                                     //do nothing
+                                     }
+                                     else 
+                                     {
+                                         if (event.keyCode < 48 || event.keyCode > 57 ) 
+                                         {
+                             			    event.preventDefault();	
+                             			}	
+                                     }
+                                 }
+                             );
+        
+        
+        $('input').on('keyup paste keydown', function() {     
+            
+            console.log(isEmailValid);
+            address1HasValue = typeof $("#Address1").val() !== 'undefined' && $("#Address1").val().length > 0;
+            address2HasValue = typeof $("#Address2").val() !== 'undefined' && $("#Address2").val().length > 0;
+            address3HasValue = typeof $("#Address3").val() !== 'undefined' && $("#Address3").val().length > 0;
+            emailHasValue = typeof $("#EmailAddress").val() !== 'undefined' && $("#EmailAddress").val().length > 0;
+            mobileNumberHasValue = typeof $("#MobileNumber").val() !== 'undefined' && $("#MobileNumber").val().length > 0;
+    
+            enableTabNextButton();
+        });
+        
+       function enableTabNextButton() {
+           if (emailHasValue && isEmailValid && isCitySelected && isRegionSelected && address1HasValue && address2HasValue && address3HasValue && isCountrySelected && mobileNumberHasValue) {
+               $('#next-btn-7').prop('disabled', false);
+           } else {
+               $('#next-btn-7').prop('disabled', true);
+           }
+      }
+          
+        let counter = 1;
+     
+    $('input[type="file"]').change(function(v) {
+      let inputLength = +$('input[type="file"]').length;
+
+        $('input[type="file"]').each(function( key, value ) {
+            
+            let inputFile = $("#" + value.id)[0];
+            
+            let fileInput = inputFile.files;
+            
+            if (typeof fileInput != "undefined" && fileInput.length > 0) {
+                
+                let extensionValidity = fileInput[0]['name'].split(".")[1].toLowerCase() === 'pdf';
+                
+                if (!extensionValidity) {
+                    let inputFileId = '#' + value.id;
+                    $(inputFileId).val("");
+                }
+            }
+            
+            if (typeof inputFile != "undefined" && inputFile.files.length > 0 && counter === inputLength) {
+                
+                $('#next-btn-5').prop('disabled', false);
+                
+            }
+        });
+        counter++;
+    });
+</script>
+

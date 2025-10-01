@@ -1,0 +1,416 @@
+﻿@using Portal.Models
+@model List<Portal.Contributions.Models.P4>
+
+@{
+    ViewData["Title"] = "P4 Upload";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+@if (Model != null && Model.Count() != 0)
+{
+    <!-- Content Header (Page header) -->
+    <section class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h4><i class="fas fa-upload"></i> Contribution Validation</h4>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                        <li class="breadcrumb-item"><a asp-controller="UploadP4" asp-action="Declaration">Declaration</a></li>
+                        <li class="breadcrumb-item active">Contribution Validation</li>
+                    </ol>
+                </div>
+            </div>
+        </div><!-- /.container-fluid -->
+    </section>
+
+    <!-- ./row -->
+
+    <div class="loadingMask" id="loadingMask" style="visibility: hidden;"></div>
+
+    <div id="dzinhi">
+
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Batch Number: <strong>@ViewData["BATCHNO"]</strong></h3>
+
+
+                @if ((int)ViewData["TOTALERRORS"] == 0 && ViewData["ERROR"].ToString().Length == 0 &&
+    ViewData["ERRORPOBSCOUNT"].ToString().Length == 0 && ViewData["ERRORAPWCSCOUNT"].ToString().Length == 0 &&
+    ViewData["ERRORPOBSAMNT"].ToString().Length == 0 && ViewData["ERRORAPWCSAMNT"].ToString().Length == 0)
+                {
+                    <button type="submit" class="btn btn-sm btn-info text-white pull-right" id="savep4">
+                        <i class="fa fa-upload" aria-hidden="true"></i>
+                        Upload
+                    </button>
+                }
+                else
+                {
+                    <button type="submit" class="btn btn-sm btn-danger text-white pull-right" id="savep4" disabled>
+                        <i class="fa fa-upload" aria-hidden="true"></i>
+                        Upload
+                    </button>
+                }
+            </div>
+            <!-- /.card-header -->
+            <div class="card-body p-0">
+                <table class="table" style="width:100%">
+                    <thead>
+                        <tr>
+
+                            <th>Submitted Records </th>
+                            <th>Success Count</th>
+                            <th>Failure Count</th>
+                            <th>Success Graph</th>
+                            <th style="width: 50px">Percentage</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+
+                            <td>@ViewData["TOTALREC"]</td>
+                            <td>@ViewData["TOTALSUCCESS"]</td>
+                            <td>@ViewData["TOTALERRORS"]</td>
+                            <td>
+
+                                @if ((int)ViewData["TOTALERRORS"] == 0)
+                                {
+                                    <div class="progress progress-xs">
+                                        <div class="progress-bar bg-info" style="width: @ViewData["Percentage"]"></div>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="progress progress-xs">
+                                        <div class="progress-bar bg-danger" style="width: @ViewData["Percentage"]"></div>
+                                    </div>
+                                }
+
+                            </td>
+                            <td>
+                                @if ((int)ViewData["TOTALERRORS"] == 0)
+                                {
+                                    <span class="badge bg-success">@ViewData["Percentage"]</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">@ViewData["Percentage"]</span>
+                                }
+
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <!-- /.card-body -->
+        </div>
+        <!-- /.card -->
+
+        <div class="text-left">
+            @if (ViewData["ERROR"].ToString().Length > 0)
+            {
+                @*<span class="text-danger text-sm"><i class="fa fa-exclamation" aria-hidden="true"></i>&nbsp;&nbsp; @ViewData["ERROR"].ToString()</span> <br />*@
+
+                <div class="alert alert-danger alert-dismissible text-white fade show" role="alert">
+                    <i class="fa fa-exclamation text-white"></i> <small>@ViewData["ERROR"].ToString()</small>
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            }
+
+            @if (ViewData["ERRORPOBSCOUNT"].ToString().Length > 0)
+            {
+               @* <span class="text-danger text-sm"><i class="fa fa-exclamation" aria-hidden="true"></i>&nbsp;&nbsp; @ViewData["ERRORPOBSCOUNT"].ToString()</span> <br />*@
+
+                <div class="alert alert-danger alert-dismissible text-white fade show" role="alert">
+                    <i class="fa fa-exclamation text-white"></i> <small>@ViewData["ERRORPOBSCOUNT"].ToString()</small>
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            }
+
+            @if (ViewData["ERRORAPWCSCOUNT"].ToString().Length > 0)
+            {
+               @* <span class="text-danger text-sm"><i class="fa fa-exclamation" aria-hidden="true"></i>&nbsp;&nbsp; @ViewData["ERRORAPWCSCOUNT"].ToString()</span> <br />*@
+
+                <div class="alert alert-danger alert-dismissible text-white fade show" role="alert">
+                    <i class="fa fa-exclamation text-white"></i> <small>@ViewData["ERRORAPWCSCOUNT"].ToString()</small>
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            }
+
+            @if (ViewData["ERRORPOBSAMNT"].ToString().Length > 0)
+            {
+               @* <span class="text-danger text-sm"><i class="fa fa-exclamation" aria-hidden="true"></i>&nbsp;&nbsp; @ViewData["ERRORPOBSAMNT"].ToString()</span> <br />*@
+
+                <div class="alert alert-danger alert-dismissible text-white fade show" role="alert">
+                    <i class="fa fa-exclamation text-white"></i> <small>@ViewData["ERRORPOBSAMNT"].ToString()</small>
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            }
+
+            @if (ViewData["ERRORAPWCSAMNT"].ToString().Length > 0)
+            {
+                @*<span class="text-danger text-sm"><i class="fa fa-exclamation" aria-hidden="true"></i>&nbsp;&nbsp; @ViewData["ERRORAPWCSAMNT"].ToString()</span> <br />*@
+
+                <div class="alert alert-danger alert-dismissible text-white fade show" role="alert">
+                    <i class="fa fa-exclamation text-white"></i> <small>@ViewData["ERRORAPWCSAMNT"].ToString()</small>
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            }
+        </div>
+
+        <br />
+
+        <table id="p4datatable" class="display table-hover table-sm table-striped" style="width:100%; font-size:13px">
+            <thead>
+                <tr>
+                    <th class="text-center" hidden><b>SSR Number</b></th>
+                    <th class="text-center"><b>Works Number</b></th>
+                    <th class="text-center"><b>SSN Number</b></th>
+                    <th class="text-center" width="10%"><b>ID Number</b></th>
+                    <th class="text-center"><b>Period</b></th>
+                    <th class="text-center"><b>D.O.B</b></th>
+                    <th class="text-center"><b>Surname</b></th>
+                    <th class="text-center"><b>First Name</b></th>
+                    <th class="text-center"><b>Start Date</b></th>
+                    <th class="text-center"><b>End Date</b></th>
+                    <th class="text-center"><b>POBS Insurable Earnings</b></th>
+                    <th class="text-center"><b>POBS Contributions</b></th>
+                    <th class="text-center"><b>Basic APWCS</b></th>
+                    <th class="text-center"><b>Actual Insurable Earnings</b></th>
+                    <th class="text-center"><b>Is OK?</b></th>
+                    <th class="text-center" hidden><b>Errors</b></th>
+                    <th class="text-center" hidden><b>Batch Number</b></th>
+                    <th class="text-center" hidden><b>Source Document</b></th>
+                    <th class="text-center" hidden><b>Person BP</b></th>
+                    <th class="text-center" hidden><b>Insurable Earnings Variance</b></th>
+                    <th class="text-center" hidden><b>Actual Contribution</b></th>
+                    <th class="text-center" hidden><b>NPS Contribution Variance</b></th>
+                    <th class="text-center" hidden><b>Currency</b></th>
+                    <th class="text-center" hidden><b>Rate</b></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    if (item.IsOK.Equals("True"))
+                    {
+                        <tr class="text-sm-center text-success">
+                            <td hidden>
+                                @item.SSRNumber
+                            </td>
+                            <td>
+                                @item.WorksNumber
+                            </td>
+                            <td>
+                                @item.SSNNumber
+                            </td>
+                            <td>
+                                @item.NationalIDNumber
+                            </td>
+                            <td>
+                                @item.Period
+                            </td>
+                            <td>
+                                @item.BirthDate
+                            </td>
+                            <td>
+                                @item.Surname
+                            </td>
+                            <td>
+                                @item.FirstName
+                            </td>
+                            <td>
+                                @item.StartDate
+                            </td>
+                            <td>
+                                @item.EndDate
+                            </td>
+                            <td>
+                                @item.NPSInsurableEarnings
+                            </td>
+                            <td>
+                                @item.NPSContributions
+                            </td>
+                            <td>
+                                @item.BasicWCIF
+                            </td>
+                            <td>
+                                @item.ActualInsurableEarnings
+                            </td>
+                            <td>
+                                <a class="btn btn-xs btn-success text-white" disabled>
+                                    <small>
+                                       <i class="fa fa-check-circle"></i> Yes
+                                    </small>
+                                </a>
+                            </td>
+                            <td hidden>
+                                @item.ErrMsg
+                            </td>
+                            <td hidden>
+                                @item.BatchNo
+                            </td>
+                            <td hidden>
+                                @item.SourceDoc
+                            </td>
+                            <td hidden>
+                                @item.PersonBP
+                            </td>
+                            <td hidden>
+                                @item.InsurableEarningsVariance
+                            </td>
+                            <td hidden>
+                                @item.ActualContribution
+                            </td>
+                            <td hidden>
+                                @item.NPSContributionVariance
+                            </td>
+                            <td hidden>
+                                @item.Currency
+                            </td>
+                            <td hidden>
+                                @item.Rate
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        <tr class="text-sm-center text-danger">
+                            <td hidden>
+                                @item.SSRNumber
+                            </td>
+                            <td>
+                                @item.WorksNumber
+                            </td>
+                            <td>
+                                @item.SSNNumber
+                            </td>
+                            <td>
+                                @item.NationalIDNumber
+                            </td>
+                            <td>
+                                @item.Period
+                            </td>
+                            <td>
+                                @item.BirthDate
+                            </td>
+                            <td>
+                                @item.Surname
+                            </td>
+                            <td>
+                                @item.FirstName
+                            </td>
+                            <td>
+                                @item.StartDate
+                            </td>
+                            <td>
+                                @item.EndDate
+                            </td>
+                            <td>
+                                @item.NPSInsurableEarnings
+                            </td>
+                            <td>
+                                @item.NPSContributions
+                            </td>
+                            <td>
+                                @item.BasicWCIF
+                            </td>
+                            <td>
+                                @item.ActualInsurableEarnings
+                            </td>
+                            <td>
+                                <a tabindex="0" class="btn btn-xs btn-danger text-white" role="button" data-toggle="popover" data-trigger="focus" title="Error Details" data-content="@item.ErrMsg">
+                                    <small>
+                                        <i class="fas fa-times-circle"></i> No
+                                    </small>
+                                </a>
+                            </td>
+                            <td hidden>
+                                @item.ErrMsg
+                            </td>
+                            <td hidden>
+                                @item.BatchNo
+                            </td>
+                            <td hidden>
+                                @item.SourceDoc
+                            </td>
+                            <td hidden>
+                                @item.PersonBP
+                            </td>
+                            <td hidden>
+                                @item.InsurableEarningsVariance
+                            </td>
+                            <td hidden>
+                                @item.ActualContribution
+                            </td>
+                            <td hidden>
+                                @item.NPSContributionVariance
+                            </td>
+                            <td hidden>
+                                @item.Currency
+                            </td>
+                            <td hidden>
+                                @item.Rate
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+
+    @*</form>*@
+}
+else
+{
+
+    <!-- Content Header (Page header) -->
+    <section class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h4><i class="fas fa-upload"></i> Contribution Validation</h4>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                        <li class="breadcrumb-item"><a asp-controller="UploadP4" asp-action="Declaration">Declaration</a></li>
+                        <li class="breadcrumb-item active">Contribution Validation</li>
+                    </ol>
+                </div>
+            </div>
+        </div><!-- /.container-fluid -->
+    </section>
+
+    <!-- ./row -->
+
+    <div class="text-center">
+        <p>
+            <h4 class="text-danger">Ooops! No records to display!</h4>
+        </p>
+    </div>
+
+}
+<script>
+    $(document).ready(function () {
+        if ($("#savep4").attr('disabled')) {
+            // do sth if disabled
+        } else {
+            document.getElementById("savep4").click();
+        }
+    });
+</script>

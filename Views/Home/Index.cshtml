@@ -1,0 +1,705 @@
+﻿@model Portal.Services.Documents.PrepareViewDocumentsService.Models.Employer
+@using Microsoft.AspNetCore.Identity
+@using Portal.Areas.Identity.Data;
+
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+
+
+<!-- Content Header (Page header) -->
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="fas fa-home"></i> Home</h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    @*<li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                        <li class="breadcrumb-item active">Company Details</li>*@
+                </ol>
+            </div>
+        </div>
+    </div><!-- /.container-fluid -->
+</section>
+
+<!-- ./row -->
+<!-- Small Box (Stat card) -->
+
+<div class="row">
+    <div class="col-lg-3 col-6">
+        <!-- small card -->
+        <div class="small-box bg-info" >
+            <div class="inner">
+                @*<h5><strong>SSR No.: @Html.DisplayFor(model => model.SsrNumber)</strong></h5>*@
+                <h5>Employer Details</h5>
+
+                <p class="text-sm">@Html.DisplayFor(model => model.TradeName)</p><div id="PlaceHolderhere"></div>
+                <p>BP No.: @Html.DisplayFor(model => model.BusinessPartnerNumber) &nbsp;&nbsp;&nbsp;SSR No: @Html.DisplayFor(model => model.SSRNumber)</p>
+            </div>
+            <div class="icon">
+                <i class="ion ion-ios-briefcase"></i>
+            </div>
+            <div class="small-box-footer">
+                <a asp-controller="EmployerDetails" asp-action="Index" class="small-box-footer text-white">
+                    <small>   More info <i class="fas fa-arrow-circle-right"></i></small>
+                </a>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                <button class=" btn btn-default btn-xs small-box-footer" data-toggle="ajax-modal" data-target="#selectEmployer"
+                        data-url="@Url.Action("SelectEmployer")">
+                    <strong>Change <i class="fas fa-recycle"></i></strong>
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- ./col -->
+    <div class="col-lg-3 col-6">
+        <!-- small card -->
+        <div class="small-box bg-success" onclick="location.href='@Url.Action("Declaration", "Contributions")';">
+            <div class="inner">
+                <h5>Contributions Manager</h5>
+
+                <p>Upload P4 Contributions</p>
+                <p>View P4 Reports</p>
+            </div>
+            <div class="icon">
+                <i class="ion ion-ios-cloud-upload"></i>
+            </div>
+            <a asp-controller="Contributions" asp-action="Declaration" class="small-box-footer">
+                <small>Upload file <i class="fas fa-arrow-circle-right"></i></small>
+            </a>
+        </div>
+    </div>
+    <!-- ./col -->
+    <div class="col-lg-3 col-6">
+        <!-- small card -->
+        <div class="small-box bg-olive" onclick="location.href='@Url.Action("CurrentEmployees", "ManageEmployments")';">
+            <div class="inner">
+                <h5>Employee Management</h5>
+
+                <p>View current employee listing</p>
+                <p>View former employees</p>
+            </div>
+            <div class="icon">
+                <i class="ion ion-ios-people"></i>
+            </div>
+            <a asp-controller="ManageEmployments" asp-action="CurrentEmployees" class="small-box-footer">
+                <small>View Current Employees <i class="fas fa-arrow-circle-right"></i></small>
+            </a>
+        </div>
+    </div>
+    <!-- ./col -->
+    <div class="col-lg-3 col-6">
+        <!-- small card -->
+        <div class="small-box bg-danger" onclick="location.href='@Url.Action("Index", "EmployerInspection")';">
+            <div class="inner">
+                <h5>Employer Declaration</h5>
+
+                <p>View Declarations and Payments</p>
+                @*<br />*@
+                <p>&nbsp;</p>
+            </div>
+            <div class="icon">
+                <i class="ion ion-ios-checkmark"></i>
+            </div>
+            <a asp-controller="EmployerInspection" asp-action="Index" class="small-box-footer">
+                <small>More info <i class="fas fa-arrow-circle-right"></i></small>
+            </a>
+        </div>
+    </div>
+    <!-- ./col -->
+</div>
+<!-- /.row -->
+
+<div class="row">
+    <div class="col-lg-3 col-6">
+        <!-- small card -->
+        <div class="small-box bg-gray" onclick="location.href='@Url.Action("Index", "Account")';">
+            <div class="inner">
+                <h5>Account</h5>
+
+                <p>View Transaction History</p>
+                <p>View Bill & Payments</p>
+            </div>
+            <div class="icon">
+                <i class="ion ion-card"></i>
+            </div>
+            <a asp-controller="Account" asp-action="Index" class="small-box-footer">
+                <small>View Statement <i class="fas fa-arrow-circle-right"></i></small>
+            </a>
+        </div>
+    </div>
+    <div class="col-lg-3 col-6">
+        <!-- small card -->
+        <div class="small-box bg-orange" onclick="location.href='@Url.Action("ComplianceCertificate", "ComplianceCertificate")';">
+            <div class="inner">
+                <h5>Certificate</h5>
+
+                <p>Compliance Certificate</p>
+                <p>&nbsp;</p>
+            </div>
+            <div class="icon">
+                <i class="ion ion-android-star"></i>
+            </div>
+            <a asp-controller="ComplianceCertificate" asp-action="ComplianceCertificate" class="small-box-footer">
+                <small>Generate Certificate <i class="fas fa-arrow-circle-right"></i></small>
+            </a>
+        </div>
+    </div>
+    <!-- ./col -->
+    <!-- ./col -->
+    <div class="col-lg-3 col-6">
+        <!-- small card -->
+        <div class="small-box bg-dark" onclick="location.href='/Identity/Account/Manage/Index';">
+            <div class="inner">
+                <h5>User Profile</h5>
+
+                <p>@UserManager.GetUserAsync(User).Result.FirstName @UserManager.GetUserAsync(User).Result.LastName</p>
+                <p>ID Number : @UserManager.GetUserAsync(User).Result.IDNumber</p>
+            </div>
+            <div class="icon">
+                <i class="ion ion-person"></i>
+            </div>
+            <a asp-area="Identity" asp-page="/Account/Manage/Index" class="small-box-footer">
+                <small>View  Profile <i class="fas fa-arrow-circle-right"></i></small>
+            </a>
+        </div>
+    </div>
+    <!-- ./col -->
+</div>
+<!-- /.row -->
+<div class="row">
+    <div class="card card-info col-sm-6">
+        <div class="card-header">
+            <h3 class="card-title">Contributions Upload Statistics</h3>
+            <div class="card-tools">
+                <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                    <i class="fas fa-minus"></i>
+                </button>
+                <button type="button" class="btn btn-tool" data-card-widget="remove">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+        <div class="card-body">
+            @* <div class="chart">
+                <canvas id="barChart" style="min-height: 250px; height: 350px; max-height: 650px; max-width: 120%;"></canvas>
+            </div> *@
+
+            <div class="chart">
+                <canvas id="barChart" style="min-height: 400px; height: 500px; max-height: 800px; max-width: 120%;"></canvas>
+            </div>
+        </div>
+        <!-- /.card-body -->
+    </div>
+    <div class="card card-info col-sm-6">
+
+        <div class="card-header">
+            <h3 class="card-title">Schedule of Insurable Earning and Contribution Rates</h3>
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body p-1">
+            <table class="table table-sm" id="tblCeilings">
+                <thead>
+                    <tr>
+                        <th>From</th>
+                        <th>To</th>
+                        <th>Ceiling</th>
+                        <th>Rate</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    @{
+                        List<Portal.Contributions.Models.ContributionSchedule> schedule = ViewBag.schedule as List<Portal.Contributions.Models.ContributionSchedule>;
+                        if (schedule != null)
+                        {
+                            foreach (Portal.Contributions.Models.ContributionSchedule item in schedule)
+                            {
+                                <tr>
+                                    <td>@item.PeriodFrom</td>
+                                    <td>@item.PeriodTo</td>
+                                    <td>@item.Ceiling</td>
+                                    <td><span class="badge bg-info">@item.Rate.ToString()%</span></td>
+                                </tr>
+                            }
+                        }
+                    }
+
+
+                </tbody>
+            </table>
+        </div>
+        <!-- /.card -->
+    </div>
+</div>
+
+
+@if (TempData.ContainsKey("ShowPasswordChangeModal"))
+{
+    <div class="modal fade show" id="passwordChangeModal" tabindex="-1" role="dialog" aria-labelledby="passwordChangeModalLabel" aria-hidden="true" style="display: block; padding-right: 15px;" data-backdrop="static" data-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-info text-white">
+                    <h5 class="modal-title" id="passwordChangeModalLabel">
+                        <i class="fas fa-lock"></i> Password Update Required
+                    </h5>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-warning">
+                        <i class="fas fa-shield-alt"></i>
+                        <strong>Security Alert!</strong><br>
+                        You are required to change your password for security reasons.
+                    </div>
+
+                    <form id="changePasswordForm" asp-area="Identity" asp-page="/Account/Manage/ChangePassword" method="post">
+                        @Html.AntiForgeryToken()
+                        <div class="form-group">
+                            <label for="Input_OldPassword">Current Password</label>
+                            <input type="password" class="form-control" id="Input_OldPassword" name="Input.OldPassword" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="Input_NewPassword">New Password</label>
+                            <input type="password" class="form-control" id="Input_NewPassword" name="Input.NewPassword" required>
+                            <small class="form-text text-muted">Password must be at least 6 characters long.</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="Input_ConfirmPassword">Confirm New Password</label>
+                            <input type="password" class="form-control" id="Input_ConfirmPassword" name="Input.ConfirmPassword" required>
+                        </div>
+                        <div id="passwordError" class="alert alert-danger" style="display: none;"></div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-success" id="submitPasswordChange">
+                        <i class="fas fa-save"></i> Update Password
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-backdrop fade show"></div>
+
+    <script>
+        $(document).ready(function() {
+            // Modal is already shown (using 'show' class)
+
+            $('#submitPasswordChange').click(function() {
+                var oldPassword = $('#Input_OldPassword').val();
+                var newPassword = $('#Input_NewPassword').val();
+                var confirmPassword = $('#Input_ConfirmPassword').val();
+
+                // Clear previous error
+                $('#passwordError').hide();
+
+                // Validate
+                if (!oldPassword || !newPassword || !confirmPassword) {
+                    $('#passwordError').text('All fields are required.').show();
+                    return;
+                }
+
+                if (newPassword !== confirmPassword) {
+                    $('#passwordError').text('New passwords do not match.').show();
+                    return;
+                }
+
+                if (newPassword.length < 6) {
+                    $('#passwordError').text('Password must be at least 6 characters long.').show();
+                    return;
+                }
+
+                // Submit the form
+                $('#changePasswordForm').submit();
+            });
+
+            // Handle form submission
+            $('#changePasswordForm').on('submit', function(e) {
+                e.preventDefault();
+
+                $.ajax({
+                    url: $(this).attr('action'),
+                    type: 'POST',
+                    data: $(this).serialize(),
+                    success: function(response) {
+                        if (response.success) {
+                            // Password changed successfully
+                            $('#passwordChangeModal').modal('hide');
+                            $('.modal-backdrop').remove();
+                            // Optionally show success message
+                            alert('Password changed successfully!');
+                            window.location.reload();
+                        } else {
+                            // Show error message
+                            $('#passwordError').text(response.message || 'Failed to update password.').show();
+                        }
+                    },
+                    error: function(xhr) {
+                        try {
+                            var response = JSON.parse(xhr.responseText);
+                            $('#passwordError').html(response.errors ? Object.values(response.errors).join('<br>') :
+                                (response.message || 'An error occurred while updating password.')).show();
+                        } catch(e) {
+                            $('#passwordError').text('An error occurred while updating password.').show();
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+}
+
+<style>
+    .modal-backdrop.show {
+        opacity: 0.7;
+    }
+
+    #passwordChangeForm .form-group {
+        margin-bottom: 1rem;
+    }
+
+    #passwordChangeForm label {
+        font-weight: 600;
+        color: #333;
+    }
+</style>
+
+<script>
+    //    $(function () {
+    //     $.ajax({
+    //         type: "GET",
+    //         url: "/Contributions/getContributionUploadStatistic",
+    //         success: function (areaChartData) {
+    //             console.log(areaChartData);
+    //             //-------------
+    //             //- BAR CHART -
+    //             //-------------
+    //             var barChartCanvas = $('#barChart').get(0).getContext('2d')
+    //             var barChartData = $.extend(true, {}, areaChartData)
+
+    //             // Create datasets for USD and ZIG currencies
+    //             var datasets = [];
+
+    //             // USD Declared
+    //             datasets.push({
+    //                 label: "Declared Contributions (USD)",
+    //                 backgroundColor: "rgba(60,141,188,0.9)",
+    //                 borderColor: "rgba(60,141,188,0.8)",
+    //                 data: areaChartData.datasets[0].data,
+    //                 stack: 'declared'
+    //             });
+
+    //             // USD Uploaded
+    //             datasets.push({
+    //                 label: "Uploaded Contributions (USD)",
+    //                 backgroundColor: "rgba(210, 214, 222, 1)",
+    //                 borderColor: "rgba(210, 214, 222, 1)",
+    //                 data: areaChartData.datasets[1].data,
+    //                 stack: 'uploaded'
+    //             });
+
+    //             // ZIG Declared (assuming you'll add this data in controller)
+    //             if(areaChartData.datasets.length > 2) {
+    //                 datasets.push({
+    //                     label: "Declared Contributions (ZIG)",
+    //                     backgroundColor: "rgba(255, 99, 132, 0.9)",
+    //                     borderColor: "rgba(255, 99, 132, 0.8)",
+    //                     data: areaChartData.datasets[2].data,
+    //                     stack: 'declared'
+    //                 });
+    //             }
+
+    //             // ZIG Uploaded (assuming you'll add this data in controller)
+    //             if(areaChartData.datasets.length > 3) {
+    //                 datasets.push({
+    //                     label: "Uploaded Contributions (ZIG)",
+    //                     backgroundColor: "rgba(255, 159, 64, 0.9)",
+    //                     borderColor: "rgba(255, 159, 64, 0.8)",
+    //                     data: areaChartData.datasets[3].data,
+    //                     stack: 'uploaded'
+    //                 });
+    //             }
+
+    //             barChartData.datasets = datasets;
+
+    //             var barChartOptions = {
+    //                 responsive: true,
+    //                 maintainAspectRatio: false,
+    //                 datasetFill: false,
+    //                 scales: {
+    //                     x: {
+    //                         stacked: true,
+    //                     },
+    //                     y: {
+    //                         stacked: false,
+    //                         beginAtZero: true
+    //                     }
+    //                 }
+    //             }
+
+    //             new Chart(barChartCanvas, {
+    //                 type: 'bar',
+    //                 data: barChartData,
+    //                 options: barChartOptions
+    //             })
+    //         },
+    //         error: function () {
+    //         }
+    //     });
+    // })
+    
+    // $(function () {
+
+    //     $.ajax({
+    //         type: "GET",
+    //         url: "/Contributions/getContributionUploadStatistic",
+    //         success: function (areaChartData) {
+    //             console.log(areaChartData);
+    //             //-------------
+    //             //- BAR CHART -
+    //             //-------------
+    //             var barChartCanvas = $('#barChart').get(0).getContext('2d')
+    //             var barChartData = $.extend(true, {}, areaChartData)
+    //             var temp0 = areaChartData.datasets[0]
+    //             var temp1 = areaChartData.datasets[1]
+    //             barChartData.datasets[0] = temp1
+    //             barChartData.datasets[1] = temp0
+
+    //             var barChartOptions = {
+    //                 responsive: true,
+    //                 maintainAspectRatio: false,
+    //                 datasetFill: false
+    //             }
+
+    //             new Chart(barChartCanvas, {
+    //                 type: 'bar',
+    //                 data: barChartData,
+    //                 options: barChartOptions
+    //             })
+    //         },
+    //         error: function () {
+    //         }
+    //     });
+    // })
+
+
+    //     $(function () {
+    //     $.ajax({
+    //         type: "GET",
+    //         url: "/Contributions/getContributionUploadStatistic",
+    //         success: function (response) {
+    //             if (response.error) {
+    //                 console.error("Error:", response.error);
+    //                 return;
+    //             }
+
+    //             console.log("Received data:", response);
+
+    //             var ctx = $('#barChart').get(0).getContext('2d');
+
+    //             // Destroy previous chart if it exists
+    //             if (window.contributionChart) {
+    //                 window.contributionChart.destroy();
+    //             }
+
+    //             window.contributionChart = new Chart(ctx, {
+    //                 type: 'bar',
+    //                 data: {
+    //                     labels: response.labels,
+    //                     datasets: response.datasets
+    //                 },
+    //                 options: {
+    //                     responsive: true,
+    //                     maintainAspectRatio: false,
+    //                     scales: {
+    //                         x: {
+    //                             stacked: false,
+    //                         },
+    //                         y: {
+    //                             stacked: false,
+    //                             beginAtZero: true,
+    //                             ticks: {
+    //                                 callback: function(value) {
+    //                                     return value.toLocaleString();
+    //                                 }
+    //                             }
+    //                         }
+    //                     },
+    //                     plugins: {
+    //                         tooltip: {
+    //                             callbacks: {
+    //                                 label: function(context) {
+    //                                     var label = context.dataset.label || '';
+    //                                     if (label) {
+    //                                         label += ': ';
+    //                                     }
+    //                                     label += context.raw.toLocaleString();
+    //                                     return label;
+    //                                 }
+    //                             }
+    //                         }
+    //                     }
+    //                 }
+    //             });
+    //         },
+    //         error: function(xhr, status, error) {
+    //             console.error("AJAX Error:", status, error);
+    //             // Display error message to user
+    //             $('#chartContainer').html('<div class="alert alert-danger">Failed to load chart data. Please try again.</div>');
+    //         }
+    //     });
+    // });
+
+    //         $(function () {
+    //     $.ajax({
+    //         url: '/Contributions/getContributionUploadStatistic',
+    //         type: 'GET',
+    //         success: function(response) {
+    //             if (response.error) {
+    //                 console.error("Error:", response.error, response.details);
+    //                 $('#chartContainer').html(
+    //                     '<div class="alert alert-danger">' +
+    //                     response.error + ': ' + response.details + '</div>');
+    //                 return;
+    //             }
+
+    //             var ctx = $('#barChart').get(0).getContext('2d');
+
+    //             // Destroy previous chart if exists
+    //             if (window.contributionChart) {
+    //                 window.contributionChart.destroy();
+    //             }
+
+    //             window.contributionChart = new Chart(ctx, {
+    //                 type: 'bar',
+    //                 data: {
+    //                     labels: response.labels,
+    //                     datasets: response.datasets
+    //                 },
+    //                 options: {
+    //                     responsive: true,
+    //                     maintainAspectRatio: false,
+    //                     scales: {
+    //                         x: {
+    //                             stacked: false,
+    //                             grid: {
+    //                                 display: false
+    //                             }
+    //                         },
+    //                         y: {
+    //                             stacked: false,
+    //                             beginAtZero: true,
+    //                             ticks: {
+    //                                 callback: function(value) {
+    //                                     return value.toLocaleString();
+    //                                 }
+    //                             }
+    //                         }
+    //                     },
+    //                     plugins: {
+    //                         legend: {
+    //                             position: 'top',
+    //                         },
+    //                         tooltip: {
+    //                             callbacks: {
+    //                                 label: function(context) {
+    //                                     var label = context.dataset.label || '';
+    //                                     if (label) {
+    //                                         label += ': ';
+    //                                     }
+    //                                     label += context.raw.toLocaleString();
+    //                                     return label;
+    //                                 }
+    //                             }
+    //                         }
+    //                     }
+    //                 }
+    //             });
+    //         },
+    //         error: function(xhr, status, error) {
+    //             console.error("AJAX Error:", status, error);
+    //             $('#chartContainer').html(
+    //                 '<div class="alert alert-danger">Failed to load chart data</div>');
+    //         }
+    //     });
+    // });
+
+
+          $(function () {
+        $.ajax({
+            url: '/Contributions/getContributionUploadStatistic',
+            type: 'GET',
+            success: function(response) {
+                if (response.error) {
+                    console.error("Error:", response.error, response.details);
+                    $('#chartContainer').html(
+                        '<div class="alert alert-danger">' +
+                        response.error + ': ' + response.details + '</div>');
+                    return;
+                }
+
+                var ctx = $('#barChart').get(0).getContext('2d');
+
+                // Destroy previous chart if exists
+                if (window.contributionChart) {
+                    window.contributionChart.destroy();
+                }
+
+                window.contributionChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: response.labels,
+                        datasets: response.datasets
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            x: {
+                                stacked: false,
+                                grid: {
+                                    display: false
+                                }
+                            },
+                            y: {
+                                stacked: false,
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(value) {
+                                        return value.toLocaleString();
+                                    }
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        var label = context.dataset.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        label += context.raw.toLocaleString();
+                                        return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            },
+            error: function(xhr, status, error) {
+                console.error("AJAX Error:", status, error);
+                $('#chartContainer').html(
+                    '<div class="alert alert-danger">Failed to load chart data</div>');
+            }
+        });
+    });
+</script>
+

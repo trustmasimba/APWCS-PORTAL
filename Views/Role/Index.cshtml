@@ -1,0 +1,80 @@
+﻿@using Microsoft.AspNetCore.Identity;
+@model IEnumerable<IdentityRole>
+
+
+@{
+    ViewData["Title"] = "Roles";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="fas fa-tasks"></i> Role</h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item active"> Role</li>
+                </ol>
+            </div>
+        </div>
+    </div><!-- /.container-fluid -->
+</section>
+
+
+@if (Model.Any())
+{
+    <a class="btn btn-info text-white" asp-controller="Role" asp-action="Add">Add Role</a>
+    <br />
+    <br />
+    <table id="roletable" class="display table-striped" style="width:100%">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Action</th>
+                @*<th></th>*@
+            </tr>
+        </thead>
+        <tbody>
+           @foreach(var role in Model)
+           {
+            <tr>
+                <td>@role.Name</td>
+                <td>
+                    <div class="row">
+                        <form asp-action="Edit" asp-route-id="@role.Id" method="get">
+                            <button class="btn btn-sm btn-info text-white"><i class="fas fa-edit"></i> Edit</button>
+                        </form> &nbsp;
+                        <form asp-action="Delete" asp-route-id="@role.Id" method="post">
+                            <button type="submit" class="btn btn-sm btn-danger text-white" onclick="return confirm('Are you sure to delete?')">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </form>
+                    </div>
+                </td>
+                @*<td>
+                    
+                </td>*@
+            </tr>
+           }
+            </tbody>
+    </table>
+}
+else
+{
+
+            <div class="card">
+                <div class="card-header">
+                    No roles to display yet!
+                </div>
+                <div class="card-body">
+                    <h5>Use the button below to create a role.</h5>
+                    <a class="btn btn-success" asp-controller="Role" asp-action="Add">Create Role</a>
+                </div>
+            </div>
+
+
+}

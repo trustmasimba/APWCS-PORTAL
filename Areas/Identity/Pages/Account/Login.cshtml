@@ -1,0 +1,85 @@
+﻿@page
+@model LoginModel
+
+@{
+    ViewData["Title"] = "Log in";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+}
+
+<br />
+<div class="content-wrapper d-flex justify-content-center">
+    <div class="login-box center col-sm-4">
+        <div class="card col-sm-10" style="padding: 15px;">
+            <div class="card-header bg-info">
+                Employer Login
+            </div>
+            <div class="card-body login-card-body">
+                <form id="account" method="post" class="form-horizontal">
+                    @Html.AntiForgeryToken()    <!-- ← Add this line -->
+
+                    <div asp-validation-summary="All" class="text-danger text-sm"></div>
+
+                    <div class="form-group">
+                        <div class="col-md-10" id="message" style="display: none;"></div>
+                    </div>
+
+                    <div class="form-group row">
+                        <label class="col-md-3 control-label text-sm">Email</label>
+                        <div class="col-md-6 col-md-10">
+                            <input asp-for="Input.Email" class="form-control form-control-sm"
+                                   placeholder="Email" autocomplete="off" maxlength="50" />
+                            <span asp-validation-for="Input.Email" class="text-danger text-xs"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <label class="col-md-3 control-label text-sm">Password</label>
+                        <div class="col-md-6 col-md-10">
+                            <input asp-for="Input.Password" class="form-control form-control-sm"
+                                   placeholder="Password" autocomplete="off" maxlength="50" />
+                            <span asp-validation-for="Input.Password" class="text-danger text-xs"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="col-md-6 col-md-offset-4">
+                            <div class="checkbox">
+                                <label asp-for="Input.RememberMe">
+                                    <input asp-for="Input.RememberMe" />
+                                    @Html.DisplayNameFor(m => m.Input.RememberMe)
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="col-md-8 col-md-offset-4">
+                            <button type="submit" name="submit" class="btn btn-info btn-sm"
+                                    style="margin-right: 15px;" id="login-btn">
+                                Sign In
+                            </button>
+                            <a id="register" asp-page="./RegisterSelection" class="btn btn-default btn-sm"
+                               style="background: #ECB043; text-shadow: 0.5px 0.5px #061556;">
+                                <span class="fa fa-edit"></span> Create an Account
+                            </a>
+                            <br />
+                            <a asp-page="./ForgotPassword" class="otherfont text-sm">
+                                Forgot Your Password?
+                            </a>
+                            <br />
+                            <a id="resend-confirmation" asp-page="./ResendEmailConfirmation"
+                               class="otherfont text-sm">
+                                Resend email confirmation
+                            </a>
+                            <br />
+                            <a href="~/theme/dist/NSSA SELF SERVICE PORTAL INPUT FORM.pdf"
+                               class="btn-link text-sm" download>
+                                <i class="far fa-fw fa-file-pdf"></i> NSSA Self Service Portal Input Form.pdf
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

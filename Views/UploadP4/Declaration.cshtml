@@ -1,0 +1,60 @@
+﻿@*@using Portal.Models
+    @model Portal.Models.P4Header*@
+
+@{
+    ViewData["Title"] = "P4 Declaration";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<!-- Content Header (Page header) -->
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="fas fa-upload"></i> Declarations</h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item active">Declaration</li>
+                </ol>
+            </div>
+        </div>
+    </div><!-- /.container-fluid -->
+</section>
+
+<!-- ./row -->
+
+
+<form id="form" name="form" asp-controller="UploadP4" asp-action="Preview" enctype="multipart/form-data" method="post">
+
+    <div class="loadingMask" id="loadingMask" style="visibility: hidden;"></div>
+    <div class="text-danger" id="divDeclarationError" name="divDeclarationError"></div>
+    <div class="row">
+        <div class="col-2">
+            <label>Period:</label>
+        </div>
+        <div class="col-sm-2">
+            <input type="text" id="dcperiod" name="dcperiod" class="form-control monthPicker1" minlength=4 maxlength=4 required placeholder="Period (Format YYMM)." readonly />
+            <input type="text" id="dcyear" name="dcyear" class="form-control monthPicker1" hidden />
+            <input type="text" id="dcmonth" name="dcmonth" class="form-control monthPicker1" hidden />
+        </div>
+    </div>
+    <br />
+    <div id="contrib">
+        @*<a class="text-success" href="/theme/dist/P4 Example.xlsx" download><i class="fa fa-file-excel fa-2x" aria-hidden="true"></i> <u>Download P4 Template</u></a>*@
+        <a class="text-info" id="downloadP4template" download><i class="fa fa-file-excel fa-2x" aria-hidden="true"></i> <u>Download P4 Template</u></a>
+    </div>
+
+    <br />
+    <button class="btn btn-info" id="btnPreview" name="btnPreview"><i class="fa fa-eye" aria-hidden="true"></i> Preview</button>
+
+
+</form>
+
+
+
+
+
+

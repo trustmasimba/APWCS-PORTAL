@@ -1,0 +1,100 @@
+﻿@model Portal.Contributions.Dtos.ContributionReportRequestDto
+@{
+    ViewData["Title"] = "Contributions";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<form asp-controller="Contributions" asp-action="GetContributions" method="post">
+    <section class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h4><i class="nav-icon fa fa-fw fa-donate"></i> Contributions Report</h4>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                        <li class="breadcrumb-item active"> Contributions Report</li>
+                    </ol>
+                </div>
+            </div>
+        </div><!-- /.container-fluid -->
+    </section>
+
+
+    <div class="card">
+        <div class="card-header bg-info text-white">
+            Filter Criteria
+        </div>
+        <div class="card-body text-sm">
+            <div class="row">
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label>Filter By: <font class="text-danger">*</font></label>
+                        <select asp-for="Criteria" class="form-control form-control-sm" id="selectFilterBy" name="selectFilterBy">
+                            <option value="All">-All-</option>
+                            <option value="SSN">Social Security Number(SSN)</option>
+                            <option value="BPN">Business Partner Number(BPN)</option>
+                        </select>
+                        <span asp-validation-for="Criteria" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label id="labelFilterby" name="labelFilterby">Filter Phrase</label>
+                        <input type="text" asp-for="FilterPhrase" class="form-control form-control-sm" placeholder="" id="searchPhrase" name="searchPhrase" readonly />
+                        <span asp-validation-for="FilterPhrase" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label>From: <font class="text-danger">*</font></label>
+                        <input type="text" asp-for="From" class="form-control form-control-sm StartRangePicker bg-white" placeholder="Start Period" id="startPeriod" name="startPeriod" readonly required />
+                        <span asp-validation-for="From" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label>To: <font class="text-danger">*</font></label>
+                        <input type="text" asp-for="To" class="form-control form-control-sm EndRangePicker bg-white" placeholder="End Period" id="endPeriod" name="endPeriod" readonly />
+                        <span asp-validation-for="To" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer text-left bg-white">
+            <button type="submit" class="btn btn-sm btn-info text-white pull-left" id="filtercontribution" name="filtercontribution">
+                <i class="fa fa-eye" aria-hidden="true"></i>
+                Preview
+            </button>
+        </div>
+    </div>
+</form>
+
+
+<script>
+    $("#selectFilterBy").change(function () {
+        var hasHdr = $("#selectFilterBy").val();
+        alert(hasHdr);
+        if (hasHdr === "SSN") {
+            $('#searchPhrase').attr('placeholder', 'Enter Social Security Number(SSN)');
+            $("#searchPhrase").removeAttr('readonly');
+            $("#labelFilterby").html("Social Security Number(SSN) <font class='text-danger'>*</font>");
+        }
+        else if (hasHdr === "BPN") {
+            $('#searchPhrase').attr('placeholder', 'Enter Business Partner Number(BPN)');
+            $("#searchPhrase").removeAttr('readonly');
+            $("#labelFilterby").html("Business Partner Number(BPN) <font class='text-danger'>*</font>");
+        }
+        else {
+            $("#searchPhrase").attr('readonly', 'readonly');
+            $('#searchPhrase').attr('placeholder', '');
+            $("#searchPhrase").val("");
+            $("#labelFilterby").text('Filter Phrase');
+        }
+    });
+</script>

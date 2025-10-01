@@ -1,0 +1,99 @@
+﻿@model Portal.Contributions.Dtos.ContributionReportRequestDto
+@{ 
+    ViewData["Title"] = "Contributions";
+    Layout = "~/Views/Shared/_Layout.cshtml"; 
+}
+
+
+<form asp-controller="Contributions" asp-action="GetReport" method="post">
+    <section class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h4><i class="nav-icon fa fa-fw fa-donate"></i> Contributions Report</h4>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                        <li class="breadcrumb-item active"> Contributions Report</li>
+                    </ol>
+                </div>
+            </div>
+        </div><!-- /.container-fluid -->
+    </section>
+
+
+    <div class="card">
+        <div class="card-header bg-info text-white">
+            Filter Criteria
+        </div>
+        <div class="card-body text-sm">
+            <div asp-validation-summary="ModelOnly" class="text-danger text-sm"></div>
+            <div class="row">
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label>Filter By: <font class="text-danger">*</font></label>
+                        <select asp-for="Criteria" class="form-control form-control-sm" onchange="getry(this.value)" oninput="getry(this.value)">
+                            <option value="All">-All-</option>
+                            <option value="SSN">Social Security Number(SSN)</option>
+                            <option value="BPN">Business Partner Number(BPN)</option>
+                        </select>
+                        <span asp-validation-for="Criteria" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label id="labelFilterby" name="labelFilterby">Filter Phrase</label>
+                        <input asp-for="FilterPhrase" class="form-control form-control-sm" placeholder="" id="FilterPhrase"  name="FilterPhrase" />
+                        @* <div id="yu"></div>*@
+                        <span asp-validation-for="FilterPhrase" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label>From: <font class="text-danger">*</font></label>
+                        <input asp-for="From" type="text" class="form-control form-control-sm StartRangePicker bg-white" placeholder="Start Period" id="startPeriod" readonly required />
+                        <span asp-validation-for="From" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label>To: <font class="text-danger">*</font></label>
+                        <input asp-for="To" type="text" class="form-control form-control-sm EndRangePicker bg-white" placeholder="End Period" id="endPeriod" readonly />
+                        <span asp-validation-for="To" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer text-left bg-white">
+            <button type="submit" class="btn btn-sm btn-info text-white pull-left">
+                <i class="fa fa-eye" aria-hidden="true"></i>
+                Preview
+            </button>
+        </div>
+    </div>
+</form>
+
+
+<script>
+    function getry(ex) {
+        if (ex === "SSN") {
+           /* $('input[name="FilterPhrase"]').prop('readonly', false);*/
+            $('input[name="FilterPhrase"]').prop('placeholder', "Enter Social Security Number(SSN)");
+        }
+        else if (ex === "BPN")
+        {
+           /* $('input[name="FilterPhrase"]').prop('readonly', false);*/
+            $('input[name="FilterPhrase"]').prop('placeholder', "Enter Business Partner Number(BPN)");
+        }
+        else
+        {
+            $('input[name="FilterPhrase"]').prop('placeholder', "");
+           /* $('input[name="FilterPhrase"]').prop('readonly', true);*/
+            $("#FilterPhrase").val("");
+        }
+    };
+</script>

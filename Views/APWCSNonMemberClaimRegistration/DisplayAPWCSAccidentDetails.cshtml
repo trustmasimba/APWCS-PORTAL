@@ -1,0 +1,227 @@
+﻿@using Microsoft.AspNetCore.Http
+@model Portal.Accidents.Dtos.APWCSDisplayPrincipalMemberDetailsViewModel;
+@inject IHttpContextAccessor HttpContextAccessor
+
+@{
+    ViewData["Title"] = "Accident Details";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+
+    // Session handling
+    ISession session = HttpContextAccessor.HttpContext?.Session;
+    string eventName = session?.GetString("ClaimReason") ?? "Accident";
+}
+
+<div class="content-wrapper p-sm-5">
+    <h3>
+        <i class="fa fa-edit"></i> @ViewData["Title"]
+    </h3>
+    <div class="row">
+        <div class="col-md-3">
+            <ul class="nav nav-pills flex-column">
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" href="#">
+                        1. Worker Main Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" href="#">
+                        2. Employment Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active text-dark" style="background-color: #ffc107;">
+                        3. Accident Details
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active" style="background-color: #b5b6b7;">
+                        4. Accident Description
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active" style="background-color: #b5b6b7;">
+                        5. Supporting Documents
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active" style="background-color: #b5b6b7;">
+                        6. Contact Details
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <div class="col-md-9">
+            <form method="post" asp-controller="APWCSNonMemberClaimRegistration" asp-action="DisplayAPWCSAccidentDetails" id="accidentForm">
+                <!-- Add this section BEFORE the Accident Description card -->
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="card card-light">
+                            <div class="card-header">
+                                <h3 class="card-title">Accident Basic Information</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-row">
+                                    <div class="form-group col-md-6">
+                                        <label class="text-sm">Date of Accident *</label>
+                                        <input type="text" class="form-control form-control-sm datepicker"
+                                               name="DateOfAccident" value="@Model.AccidentDetails?.DateOfAccident?.ToString("dd/MM/yyyy")" required>
+                                    </div>
+                                    <div class="form-group col-md-6">
+                                        <label class="text-sm">Time of Accident *</label>
+                                        <input type="time" class="form-control form-control-sm"
+                                               name="TimeOfAccident" value="@Model.AccidentDetails?.TimeOfAccident" required>
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group col-md-6">
+                                        <label class="text-sm">Salary Currency *</label>
+                                        <select class="form-control form-control-sm" name="SalaryCurrency" required>
+                                            <option value="">Select Currency</option>
+                                            @if (Model.CurrencyCodes != null)
+                                            {
+                                                foreach (var item in Model.CurrencyCodes)
+                                                {
+                                                    <option value="@item.Value" selected="@(item.Value == Model.AccidentDetails?.SalaryCurrency)">@item.Text</option>
+                                                }
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="form-group col-md-6">
+                                        <label class="text-sm">Occupation *</label>
+                                        <select class="form-control form-control-sm" name="Occupation" required>
+                                            <option value="">Select Occupation</option>
+                                            @if (Model.OccupationCodes != null)
+                                            {
+                                                foreach (var item in Model.OccupationCodes)
+                                                {
+                                                    <option value="@item.Value" selected="@(item.Value == Model.AccidentDetails?.Occupation)">@item.Text</option>
+                                                }
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group col-md-6">
+                                        <label class="text-sm">Region *</label>
+                                        <select class="form-control form-control-sm" name="Region" required>
+                                            <option value="">Select Region</option>
+                                            @if (Model.Regions != null)
+                                            {
+                                                foreach (var item in Model.Regions)
+                                                {
+                                                    <option value="@item.Value" selected="@(item.Value == Model.AccidentDetails?.Region)">@item.Text</option>
+                                                }
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="form-group col-md-6">
+                                        <label class="text-sm">Basic Monthly Earnings *</label>
+                                        <input type="number" step="0.01" class="form-control form-control-sm"
+                                               name="BasicMonthlyEarnings" value="@Model.AccidentDetails?.BasicMonthlyEarnings" required>
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group col-md-12">
+                                        <label class="text-sm">Injured Before?</label>
+                                        <div>
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="radio" name="InjuredBefore" id="InjuredBeforeYes" value="true"
+                                                @(Model.AccidentDetails?.InjuredBefore == true ? "checked" : "")>
+                                                <label class="form-check-label" for="InjuredBeforeYes">Yes</label>
+                                            </div>
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="radio" name="InjuredBefore" id="InjuredBeforeNo" value="false"
+                                                @(Model.AccidentDetails?.InjuredBefore == false ? "checked" : "")>
+                                                <label class="form-check-label" for="InjuredBeforeNo">No</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <a asp-controller="APWCSNonMemberClaimRegistration" asp-action="Close" class="btn btn-warning btn-md">
+                        Cancel
+                    </a>
+                    <a class="btn btn-info btn-md"
+                       asp-controller="APWCSNonMemberClaimRegistration"
+                       asp-action="DisplayAPWCSPrincipalMemberEmploymentDetails">
+                        <i class="fas fa-step-backward"></i> Previous
+                    </a>
+                    <button type="submit" class="btn btn-info btn-md" id="btnSubmitAccidentDetails">
+                        Next <i class="fas fa-step-forward"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Form validation
+            $('#accidentForm').validate({
+                rules: {
+                    CauseOfClaim: "required",
+                    TypeOfAccident: "required",
+                    BodyPartInjured: "required",
+                    AccidentDetails: "required",
+                    NormalWorkingHoursFrom: "required",
+                    NormalWorkingHoursTo: "required",
+                    PlaceOfOccurrence: "required",
+                    AgencyOfAccident: "required",
+                    UnsafeFactor: "required",
+                    NatureOfInjury: "required",
+                    DateOfAccident: "required",
+                    TimeOfAccident: "required",
+                    SalaryCurrency: "required",
+                    Occupation: "required",
+                    Region: "required",
+                    BasicMonthlyEarnings: {
+                        required: true,
+                        number: true,
+                        min: 0
+                    }
+                },
+                messages: {
+                    CauseOfClaim: "Please select cause of claim",
+                    TypeOfAccident: "Please select type of accident",
+                    BodyPartInjured: "Please select body part injured",
+                    AccidentDetails: "Please provide accident details",
+                    NormalWorkingHoursFrom: "Please select normal working hours from",
+                    NormalWorkingHoursTo: "Please select normal working hours to",
+                    PlaceOfOccurrence: "Please select place of occurrence",
+                    AgencyOfAccident: "Please select agency of accident",
+                    UnsafeFactor: "Please select unsafe factor",
+                    NatureOfInjury: "Please select nature of injury",
+                    DateOfAccident: "Please select date of accident",
+                    TimeOfAccident: "Please select time of accident",
+                    SalaryCurrency: "Please select salary currency",
+                    Occupation: "Please select occupation",
+                    Region: "Please select region",
+                    BasicMonthlyEarnings: {
+                        required: "Please enter basic monthly earnings",
+                        number: "Please enter a valid number",
+                        min: "Earnings must be greater than 0"
+                    }
+                },
+                errorPlacement: function(error, element) {
+                    if (element.attr("name") === "WasActionInlineWithOrders" ||
+                        element.attr("name") === "InjuredBefore") {
+                        error.insertAfter(element.closest('.form-check-inline').last());
+                    } else {
+                        error.insertAfter(element);
+                    }
+                }
+            });
+
+            // Rest of your time validation code...
+        });
+    </script>
+}

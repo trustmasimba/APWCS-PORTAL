@@ -1,0 +1,157 @@
+﻿@using Newtonsoft.Json;
+@using Portal.RegisterEmployer.Models
+@model Portal.RegisterEmployer.Models.ContactPersonsOrDirectors
+@{
+    ViewData["Title"] = "New Company Registration";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+}
+
+<div class="content-wrapper p-sm-5">
+    <h3><i class="fa fa-edit"></i> @ViewData["Title"]</h3>
+    <div class="row">
+        <div class="col-sm-3">
+            <ul class="nav nav-pills flex-column">
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" id="profile" href="#">
+                        1. Main Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" id="profile" href="#">
+                        2. Contact Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" id="profile" href="#">
+                        3. Banking Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a
+                        id="change-password"
+                        style="background-color: #ffc107;"
+                        class="nav-link mb-1 active text-dark">
+                        4. Directors & Contact Person
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a
+                        id="personal-data"
+                        class="nav-link mb-1 active"
+                        style="background-color: #b5b6b7;">
+                        5. Supporting Documents
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <div class="col-md-9">
+
+            @*<form asp-controller="RegisterEmployer" asp-action="BankingDetails" method="post">*@
+            <div class="row">
+                <div class="col-md-9">
+                    <div id="PlaceHolderhere"></div>
+                    <button 
+                        type="button"  
+                        data-toggle="ajax-modal"
+                        data-url="@Url.Action("Add")"
+                        class="btn btn-info text-white"
+                        data-target="#addContactPersonOrDirector">
+                        <i class="fas fa-user-plus"></i>
+                    </button>
+                    <br />
+                    <br />
+                    @{
+                        if (@ViewBag.Director != null)
+                        {
+                            <p class="text text-danger">@ViewBag.Director</p>
+                        }
+
+                        if (@ViewBag.ContactPerson != null)
+                        {
+                            <p class="text text-danger">@ViewBag.ContactPerson</p>
+                        }
+                    }
+                    <table 
+                        id="tblDirectorAndContactPerson" 
+                        name="tblDirectorAndContactPerson" 
+                        class="display table table-bordered table-striped table-responsive-sm table-hover">
+                        <tr>
+                            @*<th><small><strong>id</strong></small></th>*@
+                            <th><small><strong>Firstname</strong></small></th>
+                            <th><small><strong>Lastname</strong></small></th>
+                            <th><small><strong>Id Number</strong></small></th>
+                            <th><small><strong>Gender</strong></small></th>
+                            <th><small><strong>DOB</strong></small></th>
+                            <th><small><strong>Director</strong></small></th>
+                            <th><small><strong>Contact Person</strong></small></th>
+                            <th><small><strong>Action</strong></small></th>
+                        </tr>
+
+                        @{
+                            if (TempData["ContactPersonAndDirectorsDetails"] != null)
+                            {
+                                string contactPersonTemporaryData =
+                                    TempData["ContactPersonAndDirectorsDetails"].ToString();
+                                
+                                List<ContactPersonOrDirector> contactPersonsOrDirectors = JsonConvert
+                                        .DeserializeObject<List<ContactPersonOrDirector>>(contactPersonTemporaryData);
+
+                                foreach (ContactPersonOrDirector person in contactPersonsOrDirectors)
+                                {
+                                    <tr>
+                                        @*<td><small>@person.Id</small></td>*@
+                                        <td><small>@person.FirstName</small></td>
+                                        <td><small>@person.Surname</small></td>
+                                        <td><small>@person.nationalIDNumber</small></td>
+                                        <td><small>@person.Gender</small></td>
+                                        <td><small>@person.BirthDate.ToShortDateString()</small></td>
+                                        <td><small>@person.IsDirector</small></td>
+                                        <td><small>@person.IsContactPerson</small></td>
+                                        <td>
+                                            <div class="btn-group btn-sm">
+                                                <button 
+                                                    type="button"  
+                                                    data-toggle="ajax-modal"
+                                                    class="btn btn-primary btn-sm"
+                                                    data-target="#updateContactPersonOrDirector"
+                                                    data-url="@Url.Action($"Update/{person.Id}")">
+                                                    <i class="fas fa-user-edit"></i> Edit
+                                                </button>
+                                                <button 
+                                                    type="button" 
+                                                    data-toggle="ajax-modal"
+                                                    class="btn btn-danger btn-sm"
+                                                    data-target="#deleteContactPersonOrDirector"
+                                                    data-url="@Url.Action($"Delete/{person.Id}")" >
+                                                    <i class="fas fa-user-times"></i> Delete
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        }
+                    </table>
+
+                    <br />
+                    <br />
+                    <br />
+                </div>
+            </div>
+            <div class="">
+                <a asp-controller="RegisterEmployer" asp-action="Close" class="btn btn-warning btn-md">Cancel</a>
+                <a asp-controller="RegisterEmployer" asp-action="BankingDetails" class="btn btn-info btn-md">
+                    <i class="fas fa-step-backward"></i> Previous
+                </a>
+                <a
+                    id="btnMainDetailsNext"
+                    class="btn btn-info btn-md"
+                    asp-action="SupportingDocuments"
+                    asp-controller="RegisterEmployer">
+                    Next <i class="fas fa-step-forward"></i>
+                </a>
+            </div>
+            @*</form>*@
+        </div>
+    </div>
+</div>

@@ -1,0 +1,39 @@
+﻿@*@page
+@model RegistrationResponseDto*@
+@{
+    ViewData["Title"] = "Register confirmation";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+}
+
+<br />
+<br />
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-11 ">
+            <div class="col-md-11 my-auto col-md-offset-0 login-form" id="employer-login">
+                <div class="card card-info" style="padding: 15px;">
+                    <div class="card-header">
+                        <h3 class="card-title">&nbsp;Sign Up confirmation</h3>
+                    </div>
+
+                    <form method="post" style="box-shadow: 0px 0px 6px #bbb; padding: 10px;">
+                        <div class="panel-body ">
+                            <div class="card-body align-items-center " id="PersonDet">
+                                    <p class="center text-dark text-md">
+                                        <i class="far fa-check-circle fa-3x style='#03787C;'"></i>  Sign up successful, please check your phone/email for your sign in credentials.
+                                    </p>
+                                    <p><u>The one time password(OTP) expires in the next 10 minutes.</u></p>
+                                <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-sm btn-warning">Back</a>
+                                @*<button type="submit" class="btn btn-sm btn-info float-right">Reset Password</button>*@
+                            </div>
+                        </div>
+                    </form>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>

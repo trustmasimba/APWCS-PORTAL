@@ -1,0 +1,362 @@
+﻿<div id="findEmployerRegistration" class="modal fade">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" style="border: none !important;">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="myModalLabel">
+                    <i class="fa fa-search"></i> Find Employer
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="tab-content" id="custom-tabs-one-home1">
+                    <div class="tab-pane fade show active" id="custom-tabs-one-home" role="tabpanel" aria-labelledby="custom-tabs-one-home-tab">
+
+                        <div class="container">
+                            <div class="form-group row">
+
+                                <div class="col-sm-2">
+                                    <span class="info-box-text">Trade Name:</span>
+                                </div>
+                                <div class="col-sm-4">
+                                    <input type="text" class="form-control form-control-sm bg-white" placeholder="" id="tradename" name="tradename" onblur="searchByEmployerNames()" />
+                                    <br />
+                                    <span class="text-danger" id="spTNameError" name="spTNameError"></span>
+                                </div>
+                                <div class="col-sm-2">
+                                    <span class="info-box-text">Legal Name: </span>
+                                </div>
+                                <div class="col-sm-4">
+                                    <input type="text" class="form-control form-control-sm bg-white" placeholder="" id="legalname" name="legalname" onblur="searchByEmployerNames()" />
+
+                                    <br />
+                                    <span class="text-danger" id="spLNameError" name="spLNameError"></span>
+                                </div>
+                            </div>
+
+
+                            <div class="form-group row">
+                                <div class="col-sm-2">
+                                    <span class="info-box-text">SSR Number</span>
+                                </div>
+                                <div class="col-sm-4">
+                                    <input type="text" class="form-control form-control-sm bg-white" placeholder="" id="ssrnumber" name="ssrnumber" onblur="searchByEmployerNames()" />
+                                    <br />
+                                    <span class="text-danger" id="spSSRError" name="spSSRError"></span>
+                                </div>
+                                <div class="col-sm-2">
+                                    <span class="info-box-text">BP Number: </span>
+                                </div>
+                                <div class="col-sm-4">
+                                    <input type="text" class="form-control form-control-sm bg-white" placeholder="" id="bpnumber" name="bpnumber" onblur="searchByEmployerNames()" />
+
+                                    <br />
+                                    <span class="text-danger" id="spBPNError" name="spBPNError"></span>
+                                </div>
+                            </div>
+
+
+                            <div class="form-group row">
+                                <div class="col-sm-2">
+                                    <span class="info-box-text">Address:</span>
+                                </div>
+                                <div class="col-sm-4">
+                                    <input type="text" class="form-control form-control-sm bg-white" placeholder="" id="addressno" name="addressno" onblur="searchByEmployerNames()" />
+                                    <br />
+                                    <span class="text-danger" id="spECError" name="spECError"></span>
+
+                                </div>
+                                <div class="col-sm-2">
+                                    <span class="info-box-text">Email: </span>
+                                </div>
+                                <div class="col-sm-4">
+                                    <input type="text" class="form-control form-control-sm bg-white" placeholder="" id="emailaddress" name="emailaddress" onblur="searchByEmployerNames()" />
+
+                                    <br />
+                                    <span class="text-danger" id="spEmailError" name="spEmailError"></span>
+                                </div>
+                            </div>
+
+
+                            <div class="form-group row">
+                                <div class="col-sm-2">
+                                    <span class="info-box-text">Account No:</span>
+                                </div>
+                                <div class="col-sm-4">
+                                    <input type="text" class="form-control form-control-sm bg-white" placeholder="" id="accountno" name="accountno" onblur="searchByEmployerNames()" />
+                                    <br />
+                                    <span class="text-danger" id="spACNOError" name="spACNOError"></span>
+                                </div>
+                                <div class="col-sm-2">
+                                    <span class="info-box-text">Bus Activity: </span>
+                                </div>
+                                <div class="col-sm-4">
+                                    <input type="text" class="form-control form-control-sm bg-white" placeholder="" id="businessactivity" name="businessactivity" onbluronblur="searchByEmployerNames()" />
+
+                                    <br />
+                                    <span class="text-danger" id="spECError" name="spECError"></span>
+                                </div>
+                            </div>
+
+
+                            <div class="form-group row">
+                                <div class="col-sm-2">
+                                    <span class="info-box-text">Cell No:</span>
+                                </div>
+                                <div class="col-sm-4">
+                                    <input type="text" class="form-control form-control-sm bg-white" placeholder="" id="cellnumber" name="cellnumber" onblur="searchByEmployerNames()" />
+
+                                    <br />
+                                    <span class="text-danger" id="spECError" name="spECError"></span>
+                                </div>
+
+                                
+
+
+                            </div>
+
+
+
+                            <div class="form-group row">
+                                <div class="col-sm-2">
+                                    <button type="submit" class="btn btn-info btn-sm" id="searchPersonModal" name="searchPersonModal"><i class="fa fa-paper-plane" aria-hidden="true"></i> Submit</button>
+                                </div>
+                                
+                            </div>
+
+
+
+
+
+                        </div>
+
+                        <div id="divEmployerRegModalDetails">
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+</div>
+
+
+
+<script>
+    $("#selectFilterBy").change(function () {
+        var hasHdr = $("#selectFilterBy").val();
+        if (hasHdr === "SSN") {
+            $('#searchPhrase').attr('placeholder', 'Enter Social Security Number(SSN)');
+            $("#searchPhrase").removeAttr('readonly');
+        }
+        else if (hasHdr === "BPN") {
+            $('#searchPhrase').attr('placeholder', 'Enter Business Partner Number(BPN)');
+            $("#searchPhrase").removeAttr('readonly');
+        }
+        else if (hasHdr === "NID") {
+            $('#searchPhrase').attr('placeholder', 'Enter National Identity Number(e.g 63-123456A63)');
+            $("#searchPhrase").removeAttr('readonly');
+        }
+        else if (hasHdr === "FID") {
+            $('#searchPhrase').attr('placeholder', 'Enter National Identity Number');
+            $("#searchPhrase").removeAttr('readonly');
+        }
+        else if (hasHdr === "NAMES") {
+            $('#searchPhrase').attr('placeholder', 'Enter First Name and SurName');
+            $("#searchPhrase").removeAttr('readonly');
+        }
+        else {
+            $('#searchPhrase').attr('placeholder', '');
+            $("#searchPhrase").removeAttr('readonly');
+        }
+    });
+</script>
+
+<script>
+    $(document).ready(function () {
+
+        $("#searchPhrase").blur(function () {
+            $("#spSearch").empty();
+            var x = document.getElementById("selectFilterBy");
+            var cr = x.options[x.selectedIndex].value;
+            var criteria = x.options[x.selectedIndex].text;
+            var searchtext = $("#searchPhrase").val();
+
+            var regex = "";
+            if (cr == "BPN") {
+                regex = "^[0-9]{9}$";
+            }
+            else if (cr == "SSN") {
+                regex = "^[0-9]{6,7}[A-Za-z]{1}$";
+            }
+            else if (cr == "NID") {
+                regex = "^[0-9]{2}-[0-9]{5,6}[A-Za-z]{1}[0-9]{2}$";
+            }
+            else {
+                regex = "";
+            }
+
+            if (searchtext.length < 1) {
+                $("#spSearch").empty();
+                $("#spSearch").append('<p>' + criteria + ' is required.</p>');
+                $('#searchPhrase').focus();
+                return false;
+            }
+
+            if (cr === "NID") {
+                $.ajax({
+                    type: "POST",
+                    dataType: "JSON",
+                    url: "@Url.Action("ValidateIdNumber", "ManageEmployments")",
+                    data: { myIdNumber: searchtext },
+                    success: function (res) {
+                        if (res.success == true) {
+                            //console.log('succ');
+
+                        } else {
+                            console.log('false');
+                            $("#spSearch").empty();
+                            $("#spSearch").append('<p>' + criteria + ' is not in the correct format.</p>');
+                            $('#searchPhrase').focus();
+                            return false;
+                        }
+                    },
+                    error: function (err) {
+                        console.log('error');
+                        $("#spSearch").empty();
+                        $("#spSearch").append('<p>' + criteria + ' is not in the correct format.</p>');
+                        $('#searchPhrase').focus();
+                        return false;
+                    }
+                });
+            }
+
+            if (cr !== "NID" && searchtext.length > 1) {
+                var re = new RegExp(regex);
+                if (re.test(searchtext)) {
+                    /* alert("do nothing")*/
+                    // do nothing
+                }
+                else {
+                    $("#spSearch").empty();
+                    $("#spSearch").append('<p>' + criteria + ' is not in the correct format.</p>');
+                    $('#searchPhrase').focus();
+                    return false;
+                }
+            }
+
+            var errmsg = $("#spSearch").text();
+            if (errmsg.length > 0) {
+                return false;
+            }
+        });
+
+        $('#findPersonModal').submit(function (event) {
+            $("#spSearch").empty();
+            var x = document.getElementById("selectFilterBy");
+            var cr = x.options[x.selectedIndex].value;
+            var criteria = x.options[x.selectedIndex].text;
+            var searchtext = $("#searchPhrase").val();
+
+
+            var regex = "";
+            if (cr == "BPN") {
+                regex = "^[0-9]{9}$";
+            }
+            else if (cr == "SSN") {
+                regex = "^[0-9]{6,7}[A-Za-z]{1}$";
+            }
+            else if (cr == "NID") {
+                regex = "^[0-9]{2}-[0-9]{5,6}[A-Za-z]{1}[0-9]{2}$";
+            }
+            else {
+                regex = "";
+            }
+
+            if (searchtext.length < 1) {
+                $("#spSearch").empty();
+                $("#spSearch").append('<p>' + criteria + ' is required.</p>');
+                $('#searchPhrase').focus();
+                return false;
+            }
+
+            if (cr === "NID") {
+                $.ajax({
+                    type: "POST",
+                    dataType: "JSON",
+                    url: "@Url.Action("ValidateIdNumber", "ManageEmployments")",
+                    data: { myIdNumber: searchtext },
+                    success: function (res) {
+                        if (res.success == true) {
+                            //console.log('succ');
+
+                        } else {
+                            console.log('false');
+                            $("#spSearch").empty();
+                            $("#spSearch").append('<p>' + criteria + ' is not in the correct format.</p>');
+                            $('#searchPhrase').focus();
+                            return false;
+                        }
+                    },
+                    error: function (err) {
+                        console.log('error');
+                        $("#spSearch").empty();
+                        $("#spSearch").append('<p>' + criteria + ' is not in the correct format.</p>');
+                        $('#searchPhrase').focus();
+                        return false;
+                    }
+                });
+            }
+
+            if (cr !== "NID" && searchtext.length > 1) {
+                var re = new RegExp(regex);
+                if (re.test(searchtext)) {
+                    // alert("do nothing")
+                    // do nothing
+                }
+                else {
+                    $("#spSearch").empty();
+                    $("#spSearch").append('<p>' + criteria + ' is not in the correct format.</p>');
+                    $('#searchPhrase').focus();
+                    return false;
+                }
+            }
+
+            var errmsg = $("#spSearch").text();
+            if (errmsg.length > 0) {
+                return false;
+            }
+        });
+    });
+</script>
+<script>
+
+
+    $("#findpersonsSubmit").click(function () {
+        var values = $("#searchPhrase").val();
+        var e = document.getElementById("selectFilterBy");
+        var criteria = e.options[e.selectedIndex].value;
+        //alert(criteria)
+        $.ajax({
+            type: "POST",
+            url: "/PersonRegistration/GetPersonDetails",
+            headers: { 'RequestVerificationToken': gettoken() },
+            data: { Criteria: criteria, Value: values },
+            beforeSend: function () {
+                $("#loadingSearch").css('visibility', 'visible');
+            },
+            success: function (response) {
+                $("#loadingSearch").css('visibility', 'hidden');
+                $("#PersonsList").html(response);
+            },
+            error: function () {
+
+            }
+        });
+    });
+
+</script>

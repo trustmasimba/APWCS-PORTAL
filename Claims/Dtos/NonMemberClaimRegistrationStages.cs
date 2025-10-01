@@ -1,0 +1,13 @@
+﻿namespace Portal.Claims.Dtos
+{
+    public enum NonMemberClaimRegistrationStages
+    {
+        SAVE_CLAIM,
+        SUPPORTING_DOCUMENTS,
+        BENEFICIARY_CONTACT_DETAILS,
+        BENEFICIARY_BANKING_DETAILS,
+        BENEFICIARY_PERSONAL_DETAILS,
+        PRINCIPAL_MEMBER_MAIN_DETAILS,
+        PRINCIPAL_MEMBER_EMPLOYEMENT_DETAILS,
+    }
+}

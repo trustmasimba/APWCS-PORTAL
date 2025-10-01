@@ -1,0 +1,25 @@
+﻿@{
+    ViewData["Title"] = "Privacy Statement";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+}
+
+<br />
+<br />
+
+
+<form method="post" asp-controller="EmployeeSignup" asp-action="PrivacyStatement" style="box-shadow: 0px 0px 6px #bbb; padding: 10px;">
+    <html>
+    <head>
+        <title>Title of the document</title>
+    </head>
+    <body><center>
+    <iframe src="~/theme/dist/TermsofUse.pdf" style="width:60%;height:650px ">
+    </iframe>
+</center>
+    </body>
+</html>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

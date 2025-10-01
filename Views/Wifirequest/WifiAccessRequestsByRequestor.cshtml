@@ -1,0 +1,68 @@
+﻿@model Portal.Staff.WifiRequest.Dtos.GetWifiPasswordRequestsDto
+
+@{
+    ViewData["Title"] = "Wifi Token Request History";
+
+    Layout = "~/Views/Shared/_LayoutStaff.cshtml";
+}
+
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="fas fa-list"></i> @ViewData["Title"]</h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    @*<li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                        <li class="breadcrumb-item active">Company Details</li>*@
+                </ol>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<form asp-controller="Wifirequest" asp-action="WifiAccessRequestsByRequestor" method="post">
+    <div class="card">
+        <div class="loadingMask" id="loadingMask" style="visibility: hidden;"></div>
+        <div class="card-header bg-info text-white">
+            <i class="fa fa-filter" aria-hidden="true"></i> Wifi Token Request History Filter
+        </div>
+        <div class="card-body text-sm">
+            <div asp-validation-summary="All" class="text-danger"></div>
+            <br />
+            <input type="text" asp-for="RequestedByEmail" class="form-control form-control-sm bg-white" placeholder="Requested By" name="RequestedByEmail" id="RequestedByEmail" hidden />
+            <div class="row">
+                <div class="col-sm-1">
+                    <label>
+                        Start Date:
+                    </label>
+                </div>
+                <div class="col-sm-3">
+                    <input type="text" asp-for="FromDate" class="form-control form-control-sm bg-white datepicker" placeholder="Start Date" name="FromDate" id="fromdate" />
+                    <span asp-validation-for="FromDate" class="text-danger"></span>
+                </div>
+                <div class="col-sm-1">
+                    <label>
+                        End Date:
+                    </label>
+                </div>
+                <div class="col-sm-3">
+                    <input type="text" asp-for="ToDate" class="form-control form-control-sm bg-white datepicker" placeholder="End Date" name="ToDate" id="todate" />
+                    <span asp-validation-for="ToDate" class="text-danger"></span>
+                </div>
+            </div>
+            <br />
+            <div class="row">
+                <div class="col-sm-4 col-md-offset-4">
+                    <button class="btn btn-md btn-info text-white" id="btnSubmit" name="btnSubmit">
+                        <i class="fas fa-paper-plane"></i> Submit
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+

@@ -1,0 +1,347 @@
+﻿@using Microsoft.AspNetCore.Http
+@model Portal.Accidents.Dtos.APWCSDisplayPrincipalMemberDetailsViewModel
+@inject IHttpContextAccessor HttpContextAccessor
+
+@{
+    ViewData["Title"] = "Accident Description";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+
+    // Session handling
+    ISession session = HttpContextAccessor.HttpContext?.Session;
+    string eventName = session?.GetString("ClaimReason") ?? "Accident";
+}
+<style>
+    .error {
+        color: #dc3545 !important;
+        font-size: 12px !important;
+        font-weight: normal !important;
+        display: block;
+        margin-top: 4px;
+    }
+
+    .field-validation-error {
+        color: #dc3545;
+        font-size: 12px;
+        display: block;
+        margin-top: 4px;
+    }
+
+    input.error, select.error, textarea.error {
+        border-color: #dc3545 !important;
+        box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
+    }
+</style>
+<div class="content-wrapper p-sm-5">
+    <h3>
+        <i class="fa fa-edit"></i> @ViewData["Title"]
+    </h3>
+    <div class="row">
+        <div class="col-md-3">
+            <ul class="nav nav-pills flex-column">
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" href="#">
+                        1. Worker Main Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" href="#">
+                        2. Employment Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" href="#">
+                        3. Accident Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active text-dark" style="background-color: #ffc107;">
+                        4. Accident Description
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active" style="background-color: #b5b6b7;">
+                        5. Supporting Documents
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active" style="background-color: #b5b6b7;">
+                        6. Contact Details
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <div class="col-md-9">
+            <!-- Corrected form action to point to Accident Description POST action -->
+            <form method="post"
+                  asp-controller="APWCSNonMemberClaimRegistration"
+                  asp-action="SaveAccidentDescriptionAndNavigate"
+                  id="accidentForm">
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="card card-light">
+                            <div class="card-header">
+                                <h3 class="card-title">Accident Description</h3>
+                            </div>
+                            <div class="form-horizontal">
+                                <div class="card-body">
+                                    <!-- Cause of Claim Section -->
+                                    <div class="form-row">
+                                        <div class="form-group col-md-4">
+                                            <label class="text-sm">Cause of Claim *</label>
+                                            <select class="form-control form-control-sm"
+                                                    name="CauseOfClaim"
+                                                    id="causeOfClaim"
+                                                    required>
+                                                <option value="">Select Cause of Claim</option>
+                                                @if (Model?.CauseOfClaimOptions != null)
+                                                {
+                                                    foreach (var item in Model.CauseOfClaimOptions)
+                                                    {
+                                                        <option value="@item.Value"
+                                                                selected="@(item.Value == eventName)">
+                                                            @item.Text
+                                                        </option>
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                        <div class="form-group col-md-4">
+                                            <label class="text-sm">Body Part Injured *</label>
+                                            <select class="form-control form-control-sm"
+                                                    name="BodyPartInjured"
+                                                    required>
+                                                <option value="">Select Body Part</option>
+                                                @if (Model?.BodyPartInjuredCodes != null)
+                                                {
+                                                    foreach (var item in Model.BodyPartInjuredCodes)
+                                                    {
+                                                        <option value="@item.Value">@item.Text</option>
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                        <div class="form-group col-md-4">
+                                            <label class="text-sm">Type of Accident *</label>
+                                            <select class="form-control form-control-sm"
+                                                    name="TypeOfAccident"
+                                                    required>
+                                                <option value="">Select Type</option>
+                                                @if (Model?.TypeOfAccidentCodes != null)
+                                                {
+                                                    foreach (var item in Model.TypeOfAccidentCodes)
+                                                    {
+                                                        <option value="@item.Value">@item.Text</option>
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <!-- Accident Details Textarea -->
+                                    <div class="form-row">
+                                        <div class="form-group col-md-12">
+                                            <label class="text-sm">Details of how the accident happened *</label>
+                                            <textarea class="form-control form-control-sm"
+                                                      name="AccidentDetails"
+                                                      placeholder="Description..." rows="3" required></textarea>
+                                        </div>
+                                    </div>
+
+                                    <hr />
+
+                                    <!-- Working Hours Section -->
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label class="text-sm">Normal working hours from *</label>
+                                                <input type="time" class="form-control form-control-sm"
+                                                       name="NormalWorkingHoursFrom" required>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="text-sm">Overtime hours from</label>
+                                                <input type="time" class="form-control form-control-sm"
+                                                       name="OvertimeHoursFrom">
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="text-sm">Place of occurrence *</label>
+                                                <select class="form-control form-control-sm"
+                                                        name="PlaceOfOccurrence"
+                                                        required>
+                                                    <option value="">Select Place</option>
+                                                    @if (Model?.PlaceOfOccurrenceDictionaries != null)
+                                                    {
+                                                        foreach (var item in Model.PlaceOfOccurrenceDictionaries)
+                                                        {
+                                                            <option value="@item.Value">@item.Text</option>
+                                                        }
+                                                    }
+                                                </select>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="text-sm">Agency of accident *</label>
+                                                <select class="form-control form-control-sm"
+                                                        name="AgencyOfAccident"
+                                                        required>
+                                                    <option value="">Select Agency</option>
+                                                    @if (Model?.AgencyOfAccidentCodes != null)
+                                                    {
+                                                        foreach (var item in Model.AgencyOfAccidentCodes)
+                                                        {
+                                                            <option value="@item.Value">@item.Text</option>
+                                                        }
+                                                    }
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label class="text-sm">Normal working hours to *</label>
+                                                <input type="time" class="form-control form-control-sm"
+                                                       name="NormalWorkingHoursTo" required>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="text-sm">Overtime hours to</label>
+                                                <input type="time" class="form-control form-control-sm"
+                                                       name="OvertimeHoursTo">
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="text-sm">Unsafe Factor *</label>
+                                                <select class="form-control form-control-sm"
+                                                        name="UnsafeFactor"
+                                                        required>
+                                                    <option value="">Select Factor</option>
+                                                    @if (Model?.UnsafeFactorCodes != null)
+                                                    {
+                                                        foreach (var item in Model.UnsafeFactorCodes)
+                                                        {
+                                                            <option value="@item.Value">@item.Text</option>
+                                                        }
+                                                    }
+                                                </select>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="text-sm">Nature of injury *</label>
+                                                <select class="form-control form-control-sm"
+                                                        name="NatureOfInjury"
+                                                        required>
+                                                    <option value="">Select Nature</option>
+                                                    @if (Model?.NatureOfInjuryCodes != null)
+                                                    {
+                                                        foreach (var item in Model.NatureOfInjuryCodes)
+                                                        {
+                                                            <option value="@item.Value">@item.Text</option>
+                                                        }
+                                                    }
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Radio Button Section -->
+                                    <div class="form-row">
+                                        <div class="form-group col-md-12">
+                                            <label class="text-sm">Was the action of the injured worker in line with his/her orders</label>
+                                            <div>
+                                                <div class="form-check form-check-inline">
+                                                    <input class="form-check-input" type="radio"
+                                                           name="WasActionInlineWithOrders"
+                                                           id="InlineActionYes" value="true">
+                                                    <label class="form-check-label" for="InlineActionYes">Yes</label>
+                                                </div>
+                                                <div class="form-check form-check-inline">
+                                                    <input class="form-check-input" type="radio"
+                                                           name="WasActionInlineWithOrders"
+                                                           id="InlineActionNo" value="false">
+                                                    <label class="form-check-label" for="InlineActionNo">No</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <a asp-controller="APWCSNonMemberClaimRegistration" asp-action="Close" class="btn btn-warning btn-md">
+                        Cancel
+                    </a>
+                    <a class="btn btn-info btn-md"
+                       asp-controller="APWCSNonMemberClaimRegistration"
+                       asp-action="DisplayAPWCSAccidentDetails">
+                        <i class="fas fa-step-backward"></i> Previous
+                    </a>
+                    <button type="submit" class="btn btn-info btn-md" id="btnSubmitAccidentDetails">
+                        Next <i class="fas fa-step-forward"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Form validation
+            $('#accidentForm').validate({
+                rules: {
+                    "TypeOfAccident": "required",
+                    "BodyPartInjured": "required",
+                    "AccidentDetails": "required",
+                    "NormalWorkingHoursFrom": "required",
+                    "NormalWorkingHoursTo": "required",
+                    "PlaceOfOccurrence": "required",
+                    "AgencyOfAccident": "required",
+                    "UnsafeFactor": "required",
+                    "NatureOfInjury": "required",
+                    "CauseOfClaim" : "required"  // Added this line
+                },
+                messages: {
+                    "TypeOfAccident": "Please select type of accident",
+                    "BodyPartInjured": "Please select body part injured",
+                    "AccidentDetails": "Please provide accident details",
+                    "NormalWorkingHoursFrom": "Please select normal working hours from",
+                    "NormalWorkingHoursTo": "Please select normal working hours to",
+                    "PlaceOfOccurrence": "Please select place of occurrence",
+                    "AgencyOfAccident": "Please select agency of accident",
+                    "UnsafeFactor": "Please select unsafe factor",
+                    "NatureOfInjury": "Please select nature of injury",
+                    "CauseOfClaim" : "Please select cause of claim"
+                },
+                submitHandler: function(form) {
+                    // This will be called when the form is valid
+                    form.submit();
+                }
+            });
+
+            // Time validation
+            $('[name="NormalWorkingHoursTo"]').change(function() {
+                var fromTime = $('[name="NormalWorkingHoursFrom"]').val();
+                var toTime = $(this).val();
+
+                if (fromTime && toTime && fromTime >= toTime) {
+                    alert('Normal working hours "to" must be after "from" time');
+                    $(this).val('');
+                }
+            });
+
+            $('[name="OvertimeHoursTo"]').change(function() {
+                var fromTime = $('[name="OvertimeHoursFrom"]').val();
+                var toTime = $(this).val();
+
+                if (fromTime && toTime && fromTime >= toTime) {
+                    alert('Overtime hours "to" must be after "from" time');
+                    $(this).val('');
+                }
+            });
+        });
+    </script>
+}

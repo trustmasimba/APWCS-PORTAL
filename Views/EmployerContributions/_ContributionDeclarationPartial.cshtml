@@ -1,0 +1,50 @@
+﻿@using System.Globalization
+@using Portal.Staff.EmployerContributions.Dtos
+@model List<ContributionDeclarationDto>
+
+<div class="table-responsive-sm">
+    <table id="contributionDeclarationtable" class="display table-hover table-sm table-striped" style="width:100%; font-size:12px">
+        <thead>
+            <tr>
+                <th class="text-center"><b>SSR Number</b></th>
+                <th class="text-center"><b>Period</b></th>
+                <th class="text-center"><b>POBS Employees</b></th>
+                <th class="text-center"><b>WCIF Employees</b></th>
+                <th class="text-center"><b>Currency</b></th>
+                <th class="text-center"><b>Insurable Earnings POBS</b></th>
+                <th class="text-center"><b>Insurable Earnings APWCS</b></th>
+                <th class="text-center"><b>Date Captured</b></th>
+                <th class="text-center"><b>Verified</b></th>
+                <th class="text-center"><b>Billed</b></th>
+              
+            </tr>
+        </thead>
+        <tbody>
+              @if (Model != null && Model.Count() != 0)
+              {
+                    @foreach (var item in Model)
+                    {
+
+                        <tr class="text-sm-center">
+                            <td class="text-center">@item.SsrNumber</td>
+                            <td class="text-center">@item.Period</td>
+                            <td class="text-center">@item.NumberOfEmployeesPobs</td>
+                            <td class="text-center">@item.NumberOfEmployeesApwcs</td>
+                            <td class="text-center">@item.Currency</td>
+                            <td class="text-center">@item.TotalInsurableEarningsPobs</td>
+                            <td class="text-center">@item.TotalInsurableEarningsApwcs</td>
+                            <td class="text-center">@item.DateCaptured.ToString("dd/MM/yyyy")</td>
+                            <td class="text-center">@item.Verified</td>
+                            <td class="text-center">@item.BilledStatus</td>
+                        </tr>
+                    }
+              }
+        </tbody>
+    </table>
+</div>
+
+<script>
+$('#contributionDeclarationtable').DataTable({
+    "ordering": false
+});
+</script>

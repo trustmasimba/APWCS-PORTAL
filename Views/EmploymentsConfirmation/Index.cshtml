@@ -1,0 +1,789 @@
+﻿@model Portal.EmploymentsConfirmation.Models.EmploymentsConfirmationViewModel
+@using System.Linq
+
+@{
+    ViewData["Title"] = "Employment Confirmation";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header">
+            @if (Model.EmploymentsConfirmationRecords != null && Model.EmploymentsConfirmationRecords.Count > 0)
+            {
+                <p class="mb-0 mt-2" style="color: #ffc107;">
+                    There are @Model.EmploymentsConfirmationRecords.Count employees who claim to have worked for SSRNumber @Model.SSRNumber. Kindly confirm their claims.
+                </p>
+            }
+        </div>
+        <div class="card-body">
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    @TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            @if (TempData["Warning"] != null)
+            {
+                <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                    @TempData["Warning"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <!-- Employment Form (Initially Hidden) -->
+            <div id="employmentForm" style="display: none;">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Employment Confirmation Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="addEmploymentForm" asp-controller="EmploymentsConfirmation" asp-action="AddEmployment" method="post">
+                            @Html.AntiForgeryToken()
+
+                            <!-- Hidden fields for required data -->
+                            <input type="hidden" name="SSRNumber" value="@Model.SSRNumber" />
+                            <input type="hidden" name="UserName" value="@User.Identity.Name" />
+                            <input type="hidden" name="CreationSource" value="Web Portal" />
+                            <input type="hidden" name="ReferenceNumber" id="hiddenReferenceNumber" />
+                            <!-- Hidden fields for database requirements (will be populated by JavaScript) -->
+                            <input type="hidden" name="SSNNumber" id="hiddenSSNNumber" />
+                            <input type="hidden" name="Firstname" id="hiddenFirstname" />
+                            <input type="hidden" name="Surname" id="hiddenSurname" />
+                            <input type="hidden" name="DateOfBirth" id="hiddenDateOfBirth" />
+                            <input type="hidden" name="CauseOfClaim" id="hiddenCauseOfClaim" />
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    @*  <label class="form-label">Member ID Number: <span class="text-danger">*</span></label> *@
+                                    <input name="MemberIdNumber" id="memberIdNumberField" type="text" class="form-control" hidden />
+                                </div>
+                                <div class="col-md-6">
+                                    @* <label class="form-label">Employer Name: <span class="text-danger">*</span></label> *@
+                                    <input name="NameOfEmployer" id="employerNameField" type="text" class="form-control" hidden />
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Currency: <span class="text-danger">*</span></label>
+                                    <select name="Currency" class="form-control form-control-sm bg-white" required>
+                                        @foreach (var currency in Model.Currencies)
+                                        {
+                                            <option value="@currency.Value" selected="@currency.Selected">@currency.Text</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Last Salary: <span class="text-danger">*</span></label>
+                                    <input name="LastSalary" type="number" step="0.01" min="0.01" max="999999999.99" class="form-control form-control-sm bg-white" placeholder="100.00" required />
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Employment Start Date: <span class="text-danger">*</span></label>
+                                    <input name="FromDate" type="text" class="form-control form-control-sm datepickers bg-white" id="empFromDate" required />
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Employment End Date:</label>
+                                    <input name="ToDate" type="text" class="form-control form-control-sm datepickers bg-white" id="empToDate" />
+                                </div>
+                            </div>
+
+                            <div class="row mt-3">
+                                <div class="col-12 text-end">
+                                    <button type="button" class="btn btn-sm btn-secondary me-2 px-2" onclick="hideEmploymentForm()" style="min-width: 70px;">
+                                        Cancel
+                                    </button>
+                                    <button type="submit" class="btn btn-sm btn-info px-2" style="min-width: 110px;">
+                                        <i class="fas fa-plus"></i> Add Confirmation
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Employment Records Table -->
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Reference Number</th>
+                            <th>ID Number</th>
+                            <th>First  Name</th>
+                            <th>Surname</th>
+
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="employmentTableBody">
+                        @if (Model.EmploymentsConfirmationRecords != null && Model.EmploymentsConfirmationRecords.Count > 0)
+                        {
+                            @foreach (var record in Model.EmploymentsConfirmationRecords)
+                            {
+                                <tr>
+                                    <td>@record.ReferenceNumber</td>
+                                    <td>@record.MemberIdNumber</td>
+                                    <td>@record.FirstName</td>
+                                    <td>@record.Surname</td>
+
+                                    <td>
+                                        <div class="d-flex gap-1">
+                                            <button type="button" class="btn btn-sm btn-success px-2"
+                                                    onclick="confirmEmployment('@record.ReferenceNumber','@record.MemberIdNumber', '@record.NameOfEmployer', '@(record.SSNNumber ?? record.MemberIdNumber)', '@(record.FirstName ?? "")', '@(record.Surname ?? "")', '@(record.DateOfBirth?.ToString("yyyy-MM-dd") ?? "")', '@(record.CauseOfClaim ?? "Employment Confirmation")', '@record.Currency', '@record.LastSalary', '@(record.FromDate?.ToString("yyyy-MM-dd") ?? "")', '@(record.ToDate?.ToString("yyyy-MM-dd") ?? "")')"
+                                                    style="min-width: 70px;">
+                                                Confirm
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-warning px-2"
+                                                    onclick="notConfirmEmployment('@record.ReferenceNumber','@record.MemberIdNumber', '@($"{record.FirstName} {record.Surname}".Trim())', '@record.NameOfEmployer', '@(record.FromDate?.ToString("yyyy-MM-dd") ?? "")')"
+                                                    style="min-width: 80px;">
+                                                Decline
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center text-muted">
+                                    No employment claim found for confirmation.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Not Confirm Modal -->
+<div class="modal fade" id="notConfirmModal" tabindex="-1" aria-labelledby="notConfirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="notConfirmModalLabel">Decline Employment Confirmation</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p id="modalMessage">Are you sure you want to decline  employment confirmation for <span id="employeeName"></span>?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-sm btn-secondary me-2 px-2" id="cancelDeclineBtn" style="min-width: 70px;">Cancel</button>
+                <button type="button" class="btn btn-sm btn-warning px-2" id="confirmNotKnow" style="min-width: 80px;">Yes, Decline</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let currentReferenceNumber = null;
+        let currentMemberIdNumber = null;
+        let currentSSRNumber = null;
+        let currentEmployerName = null;
+        let currentNameOfEmployer = null;
+        let currentFromDate = null;
+        let isConfirmingExistingRecord = false;
+
+        function hideEmploymentForm() {
+            document.getElementById('employmentForm').style.display = 'none';
+            clearForm();
+        }
+
+        function clearForm() {
+            const fields = [
+                'input[name="MemberIdNumber"]',
+                'input[name="NameOfEmployer"]',
+                'select[name="Currency"]',
+                'input[name="LastSalary"]',
+                'input[name="FromDate"]',
+                'input[name="ToDate"]'
+            ];
+
+            fields.forEach(selector => {
+                const field = document.querySelector(selector);
+                if (field) {
+                    field.value = '';
+                    field.readOnly = false;
+                    field.disabled = false;
+                    field.style.backgroundColor = '';
+
+                    // Special handling for datepicker fields
+                    if (field.name === 'FromDate' || field.name === 'ToDate') {
+                        field.classList.add('datepickers', 'bg-white', 'hasDatepicker');
+                        field.readOnly = true; // Datepickers should remain readonly
+                    }
+                }
+            });
+
+            const hiddenFieldIds = ['hiddenReferenceNumber', 'hiddenSSNNumber', 'hiddenFirstname', 'hiddenSurname', 'hiddenDateOfBirth', 'hiddenCauseOfClaim'];
+            hiddenFieldIds.forEach(fieldId => {
+                const field = document.getElementById(fieldId);
+                if (field) {
+                    field.value = '';
+                }
+            });
+
+            currentReferenceNumber = null;
+            currentMemberIdNumber = null;
+            currentSSRNumber = null;
+            currentEmployerName = null;
+            currentNameOfEmployer = null;
+            currentFromDate = null;
+            isConfirmingExistingRecord = false;
+        }
+
+        function confirmEmployment(referenceNumber, memberIdNumber, employerName, ssnNumber, firstName, surname, dateOfBirth, causeOfClaim, currency, lastSalary, fromDate, toDate) {
+            try {
+                clearForm();
+                isConfirmingExistingRecord = true;
+
+                // Store reference number
+                const referenceNumberField = document.getElementById('hiddenReferenceNumber');
+                if (referenceNumberField) {
+                    referenceNumberField.value = referenceNumber || '';
+                }
+
+                currentReferenceNumber = referenceNumber;
+                currentMemberIdNumber = memberIdNumber;
+                currentSSRNumber = '@Model.SSRNumber';
+                currentEmployerName = employerName;
+
+                const memberIdField = document.querySelector('input[name="MemberIdNumber"]');
+                const employerField = document.querySelector('input[name="NameOfEmployer"]');
+                const currencyField = document.querySelector('select[name="Currency"]');
+                const salaryField = document.querySelector('input[name="LastSalary"]');
+                const fromDateField = document.querySelector('input[name="FromDate"]');
+                const toDateField = document.querySelector('input[name="ToDate"]');
+
+                if (memberIdField) {
+                    memberIdField.value = memberIdNumber || '';
+                    memberIdField.readOnly = true;
+                    memberIdField.style.backgroundColor = '#f8f9fa';
+                }
+
+                if (employerField) {
+                    employerField.value = employerName || '';
+                    employerField.readOnly = true;
+                    employerField.style.backgroundColor = '#f8f9fa';
+                }
+
+                // Currency, salary, and dates should be editable for employer to verify/modify
+                if (currencyField && currency) {
+                    currencyField.value = currency;
+                    // Keep currency editable
+                }
+
+                if (salaryField && lastSalary) {
+                    salaryField.value = lastSalary;
+                    // Keep salary editable
+                }
+
+                if (fromDateField && fromDate) {
+                    fromDateField.value = formatDateForDatepicker(fromDate);
+                    // Keep start date editable for employer to verify/modify
+                }
+
+                if (toDateField && toDate && toDate !== '' && toDate !== 'undefined') {
+                    toDateField.value = formatDateForDatepicker(toDate);
+                    // Keep end date editable for employer to verify/modify
+                }
+
+                const hiddenFields = {
+                    'hiddenSSNNumber': ssnNumber || memberIdNumber || 'N/A',
+                    'hiddenFirstname': firstName || 'Portal',
+                    'hiddenSurname': surname || 'User',
+                    'hiddenDateOfBirth': dateOfBirth || '1900-01-01',
+                    'hiddenCauseOfClaim': causeOfClaim || 'Employment Confirmation'
+                };
+
+                Object.entries(hiddenFields).forEach(([fieldId, value]) => {
+                    const field = document.getElementById(fieldId);
+                    if (field) {
+                        field.value = value;
+                    }
+                });
+
+                document.getElementById('employmentForm').style.display = 'block';
+
+                // Focus on currency field since it's the first editable field
+                const currencyField2 = document.querySelector('select[name="Currency"]');
+                if (currencyField2) {
+                    currencyField2.focus();
+                }
+            } catch (error) {
+                console.error('Error in confirmEmployment:', error);
+                alert('Error opening confirmation form. Please try again.');
+            }
+        }
+
+        function validateForm() {
+            const memberIdNumber = document.querySelector('input[name="MemberIdNumber"]')?.value?.trim() || '';
+            const employerName = document.querySelector('input[name="NameOfEmployer"]')?.value?.trim() || '';
+            const currency = document.querySelector('select[name="Currency"]')?.value || '';
+            const lastSalary = document.querySelector('input[name="LastSalary"]')?.value || '';
+            const fromDate = document.querySelector('input[name="FromDate"]')?.value || '';
+            const toDate = document.querySelector('input[name="ToDate"]')?.value || '';
+
+            const ssnField = document.getElementById('hiddenSSNNumber');
+            if (ssnField && (!ssnField.value || ssnField.value === 'N/A') && memberIdNumber) {
+                ssnField.value = memberIdNumber;
+            }
+
+            if (!memberIdNumber) {
+                alert('Member ID Number is required.');
+                document.querySelector('input[name="MemberIdNumber"]')?.focus();
+                return false;
+            }
+            if (!employerName) {
+                alert('Employer Name is required.');
+                document.querySelector('input[name="NameOfEmployer"]')?.focus();
+                return false;
+            }
+            if (!currency) {
+                alert('Currency is required.');
+                document.querySelector('select[name="Currency"]')?.focus();
+                return false;
+            }
+            if (!lastSalary) {
+                alert('Last Salary is required.');
+                document.querySelector('input[name="LastSalary"]')?.focus();
+                return false;
+            }
+            if (!fromDate) {
+                alert('Employment Start Date is required.');
+                document.querySelector('input[name="FromDate"]')?.focus();
+                return false;
+            }
+
+            const salaryAmount = parseFloat(lastSalary);
+            if (isNaN(salaryAmount) || salaryAmount <= 0) {
+                alert('Please enter a valid last salary amount greater than 0.00.');
+                document.querySelector('input[name="LastSalary"]')?.focus();
+                return false;
+            }
+
+            if (salaryAmount < 0.01) {
+                alert('Last salary amount must be at least 0.01.');
+                document.querySelector('input[name="LastSalary"]')?.focus();
+                return false;
+            }
+
+            if (salaryAmount > 999999999.99) {
+                alert('Last salary amount cannot exceed 999,999,999.99.');
+                document.querySelector('input[name="LastSalary"]')?.focus();
+                return false;
+            }
+
+            // Check if salary has more than 2 decimal places
+            const decimalPlaces = (salaryAmount.toString().split('.')[1] || '').length;
+            if (decimalPlaces > 2) {
+                alert('Last salary amount can have maximum 2 decimal places.');
+                document.querySelector('input[name="LastSalary"]')?.focus();
+                return false;
+            }
+
+            // Date validation for datepicker format (assuming dd/mm/yyyy or similar format)
+            if (toDate && fromDate) {
+                try {
+                    const fromDateObj = parseDate(fromDate);
+                    const toDateObj = parseDate(toDate);
+
+                    if (toDateObj < fromDateObj) {
+                        alert('Employment end date cannot be before start date.');
+                        document.querySelector('input[name="ToDate"]')?.focus();
+                        return false;
+                    }
+                } catch (error) {
+                    console.warn('Date validation error:', error);
+                }
+            }
+
+            if (fromDate) {
+                try {
+                    const fromDateObj = parseDate(fromDate);
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0); // Reset time for comparison
+
+                    if (fromDateObj > today) {
+                        alert('Employment start date cannot be in the future.');
+                        document.querySelector('input[name="FromDate"]')?.focus();
+                        return false;
+                    }
+                } catch (error) {
+                    console.warn('Date validation error:', error);
+                }
+            }
+
+            return true;
+        }
+
+        // Helper function to parse date from datepicker format
+        function parseDate(dateString) {
+            if (!dateString) return null;
+
+            // Try different date formats that datepickers commonly use
+            const formats = [
+                /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/, // dd/mm/yyyy or d/m/yyyy
+                /^(\d{4})-(\d{1,2})-(\d{1,2})$/, // yyyy-mm-dd
+                /^(\d{1,2})-(\d{1,2})-(\d{4})$/, // dd-mm-yyyy
+            ];
+
+            for (let format of formats) {
+                const match = dateString.match(format);
+                if (match) {
+                    if (format === formats[1]) { // yyyy-mm-dd
+                        return new Date(parseInt(match[1]), parseInt(match[2]) - 1, parseInt(match[3]));
+                    } else { // dd/mm/yyyy or dd-mm-yyyy formats
+                        return new Date(parseInt(match[3]), parseInt(match[2]) - 1, parseInt(match[1]));
+                    }
+                }
+            }
+
+            // Fallback: try native Date parsing
+            return new Date(dateString);
+        }
+
+        // Helper function to format date for datepicker (assuming dd/mm/yyyy format)
+        function formatDateForDatepicker(dateString) {
+            if (!dateString || dateString === '' || dateString === 'undefined') return '';
+
+            try {
+                const date = new Date(dateString);
+                if (isNaN(date.getTime())) return '';
+
+                const day = String(date.getDate()).padStart(2, '0');
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const year = date.getFullYear();
+
+                return `${day}/${month}/${year}`;
+            } catch (error) {
+                console.warn('Date formatting error:', error);
+                return '';
+            }
+        }
+
+        // Updated notConfirmEmployment function to capture all required data including reference number
+        function notConfirmEmployment(referenceNumber, memberIdNumber, employeeName, nameOfEmployer, fromDate) {
+            currentReferenceNumber = referenceNumber;
+            currentMemberIdNumber = memberIdNumber;
+            currentSSRNumber = '@Model.SSRNumber';
+            currentEmployerName = employeeName; // Display name for the modal
+            currentNameOfEmployer = nameOfEmployer; // Actual employer name for the database
+            currentFromDate = fromDate;
+
+            document.getElementById('employeeName').textContent = employeeName;
+
+            const modal = new bootstrap.Modal(document.getElementById('notConfirmModal'));
+            modal.show();
+        }
+
+        // Function to close the decline modal
+        function closeDeclineModal() {
+            try {
+                // Method 1: Try Bootstrap's getInstance method
+                const modal = bootstrap.Modal.getInstance(document.getElementById('notConfirmModal'));
+                if (modal) {
+                    modal.hide();
+                } else {
+                    // Method 2: If getInstance doesn't work, create new instance and hide
+                    const modalElement = document.getElementById('notConfirmModal');
+                    if (modalElement) {
+                        const newModal = new bootstrap.Modal(modalElement);
+                        newModal.hide();
+                    }
+                }
+
+                // Method 3: Direct DOM manipulation as fallback
+                const modalElement = document.getElementById('notConfirmModal');
+                if (modalElement) {
+                    modalElement.style.display = 'none';
+                    modalElement.classList.remove('show');
+                    modalElement.setAttribute('aria-hidden', 'true');
+                    modalElement.removeAttribute('aria-modal');
+
+                    // Remove backdrop
+                    const backdrop = document.querySelector('.modal-backdrop');
+                    if (backdrop) {
+                        backdrop.remove();
+                    }
+
+                    // Remove modal-open class from body
+                    document.body.classList.remove('modal-open');
+                    document.body.style.removeProperty('padding-right');
+                }
+            } catch (error) {
+                console.error('Error closing modal:', error);
+                // Force close the modal
+                const modalElement = document.getElementById('notConfirmModal');
+                if (modalElement) {
+                    modalElement.style.display = 'none';
+                    const backdrop = document.querySelector('.modal-backdrop');
+                    if (backdrop) {
+                        backdrop.remove();
+                    }
+                    document.body.classList.remove('modal-open');
+                }
+            }
+
+            // Clear the stored data when canceling
+            currentReferenceNumber = null;
+            currentMemberIdNumber = null;
+            currentSSRNumber = null;
+            currentEmployerName = null;
+            currentNameOfEmployer = null;
+            currentFromDate = null;
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Format last salary input to show only 2 decimal places
+            const salaryInput = document.querySelector('input[name="LastSalary"]');
+            if (salaryInput) {
+                // Format on blur (when user leaves the field)
+                salaryInput.addEventListener('blur', function() {
+                    if (this.value && !isNaN(this.value)) {
+                        const value = parseFloat(this.value);
+                        this.value = value.toFixed(2);
+                    }
+                });
+
+                // Format on input (as user types)
+                salaryInput.addEventListener('input', function() {
+                    let value = this.value;
+
+                    // Remove any non-numeric characters except decimal point
+                    value = value.replace(/[^0-9.]/g, '');
+
+                    // Ensure only one decimal point
+                    const parts = value.split('.');
+                    if (parts.length > 2) {
+                        value = parts[0] + '.' + parts.slice(1).join('');
+                    }
+
+                    // Limit to 2 decimal places
+                    if (parts[1] && parts[1].length > 2) {
+                        value = parts[0] + '.' + parts[1].substring(0, 2);
+                    }
+
+                    this.value = value;
+                });
+            }
+
+            // Initialize datepickers with multiple library support
+            function initializeDatepickers() {
+                const dateFields = document.querySelectorAll('.datepickers');
+
+                // Method 1: Try jQuery UI Datepicker
+                if (typeof $ !== 'undefined' && typeof $.fn.datepicker !== 'undefined') {
+                    try {
+                        $('.datepickers').datepicker({
+                            format: 'dd/mm/yyyy',
+                            dateFormat: 'dd/mm/yy', // jQuery UI format
+                            autoclose: true,
+                            todayHighlight: true,
+                            orientation: 'bottom auto',
+                            changeYear: true,
+                            changeMonth: true,
+                            yearRange: '1950:+0'
+                        });
+                        console.log('jQuery UI Datepicker initialized');
+                        return true;
+                    } catch (error) {
+                        console.warn('jQuery UI Datepicker failed:', error);
+                    }
+                }
+
+                // Method 2: Try Bootstrap Datepicker
+                if (typeof $ !== 'undefined' && typeof $.fn.datepicker !== 'undefined') {
+                    try {
+                        $('.datepickers').datepicker({
+                            format: 'dd/mm/yyyy',
+                            autoclose: true,
+                            todayHighlight: true,
+                            orientation: 'bottom auto',
+                            startView: 0,
+                            minViewMode: 0
+                        });
+                        console.log('Bootstrap Datepicker initialized');
+                        return true;
+                    } catch (error) {
+                        console.warn('Bootstrap Datepicker failed:', error);
+                    }
+                }
+
+                // Method 3: Try Flatpickr (modern alternative)
+                if (typeof flatpickr !== 'undefined') {
+                    try {
+                        dateFields.forEach(field => {
+                            flatpickr(field, {
+                                dateFormat: 'd/m/Y',
+                                allowInput: true,
+                                clickOpens: true
+                            });
+                        });
+                        console.log('Flatpickr initialized');
+                        return true;
+                    } catch (error) {
+                        console.warn('Flatpickr failed:', error);
+                    }
+                }
+
+                // Method 4: Fallback - Make fields clickable to show browser date picker
+                dateFields.forEach(field => {
+                    field.addEventListener('click', function() {
+                        // Temporarily change to date input to show browser picker
+                        this.type = 'date';
+                        this.showPicker();
+
+                        // Convert back to text after selection
+                        this.addEventListener('change', function() {
+                            const selectedDate = new Date(this.value);
+                            if (!isNaN(selectedDate.getTime())) {
+                                const day = String(selectedDate.getDate()).padStart(2, '0');
+                                const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
+                                const year = selectedDate.getFullYear();
+                                this.value = `${day}/${month}/${year}`;
+                            }
+                            this.type = 'text';
+                        }, { once: true });
+                    });
+
+                    field.addEventListener('focus', function() {
+                        if (!this.value) {
+                            this.type = 'date';
+                        }
+                    });
+
+                    field.addEventListener('blur', function() {
+                        if (this.type === 'date' && this.value) {
+                            const selectedDate = new Date(this.value);
+                            if (!isNaN(selectedDate.getTime())) {
+                                const day = String(selectedDate.getDate()).padStart(2, '0');
+                                const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
+                                const year = selectedDate.getFullYear();
+                                this.value = `${day}/${month}/${year}`;
+                            }
+                            this.type = 'text';
+                        }
+                    });
+                });
+
+                console.log('Fallback date picker initialized');
+                return true;
+            }
+
+            // Try to initialize datepickers
+            setTimeout(initializeDatepickers, 100);
+
+            const form = document.getElementById('addEmploymentForm');
+
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    if (!validateForm()) {
+                        e.preventDefault();
+                        return false;
+                    }
+
+                    const memberIdField = document.querySelector('input[name="MemberIdNumber"]');
+                    const ssnField = document.getElementById('hiddenSSNNumber');
+                    if (memberIdField && ssnField && (!ssnField.value || ssnField.value === 'N/A')) {
+                        ssnField.value = memberIdField.value || 'N/A';
+                    }
+                });
+            }
+
+            setTimeout(function() {
+                const alerts = document.querySelectorAll('.alert');
+                alerts.forEach(function(alert) {
+                    if (typeof bootstrap !== 'undefined') {
+                        const bsAlert = new bootstrap.Alert(alert);
+                        bsAlert.close();
+                    }
+                });
+            }, 5000);
+
+            // Handle Cancel button click
+            const cancelButton = document.getElementById('cancelDeclineBtn');
+            if (cancelButton) {
+                cancelButton.addEventListener('click', function() {
+                    closeDeclineModal();
+                });
+            }
+
+            // Updated confirmNotKnow event handler
+            const confirmButton = document.getElementById('confirmNotKnow');
+            if (confirmButton) {
+                confirmButton.addEventListener('click', async function() {
+                    try {
+                        // Validate that we have all required data
+                        if (!currentMemberIdNumber || !currentNameOfEmployer || !currentFromDate) {
+                            showAlert('Missing required information. Please try again.', 'danger');
+                            return;
+                        }
+
+                        // Convert the fromDate string to a proper date format
+                        const fromDateObject = new Date(currentFromDate);
+                        if (isNaN(fromDateObject.getTime())) {
+                            showAlert('Invalid employment start date. Please try again.', 'danger');
+                            return;
+                        }
+
+                        const response = await fetch('@Url.Action("RejectEmploymentConfirmation", "EmploymentsConfirmation")', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                            },
+                            body: JSON.stringify({
+                                ReferenceNumber: currentReferenceNumber,
+                                MemberIdNumber: currentMemberIdNumber,
+                                NameOfEmployer: currentNameOfEmployer,
+                                FromDate: currentFromDate,
+                                SSRNumber: currentSSRNumber,
+                                UserName: '@User.Identity.Name'
+                            })
+                        });
+
+                        const result = await response.json();
+                        if (result.success) {
+                            showAlert(result.message || 'Employment confirmation has been declined successfully.', 'success');
+                            setTimeout(() => location.reload(), 1500);
+                        } else {
+                            showAlert('Error: ' + (result.errorMessage || 'Failed to update record'), 'danger');
+                        }
+                    } catch (error) {
+                        console.error('Network error:', error);
+                        showAlert('Network error: ' + error.message, 'danger');
+                    }
+
+                    closeDeclineModal();
+                });
+            }
+        });
+
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+            alertDiv.innerHTML = `${message}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+
+            const cardBody = document.querySelector('.card-body');
+            cardBody.insertBefore(alertDiv, cardBody.firstChild);
+
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.remove();
+                }
+            }, 5000);
+        }
+    </script>
+}

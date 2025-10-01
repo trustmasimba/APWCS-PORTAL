@@ -1,0 +1,361 @@
+﻿@model Portal.RegisterEmployer.Models.SupportingDocuments
+@{ ViewData["Title"] = "Employer Registration";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+    var employerDocuments = Model.EmployerDocuments;
+    int documentCounter = 1; }
+
+<div class="content-wrapper p-sm-5">
+
+    <h3><i class="fa fa-edit"></i> @ViewData["Title"]</h3>
+    <div class="row">
+        <div class="col-md-3">
+            <ul class="nav nav-pills flex-column">
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" id="profile" href="#">
+                        1. Main Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" id="profile" href="#">
+                        2. Contact Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" id="profile" href="#">
+                        3. Banking Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" id="profile" href="#">
+                        4. Directors & Contact Person <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item"><a class="nav-link mb-1 active text-dark" style="background-color: #ffc107;" id="personal-data">5. Supporting Documents</a></li>
+            </ul>
+        </div>
+        <div class="col-md-9">
+
+            <form enctype="multipart/form-data" asp-controller="RegisterEmployer" asp-action="SupportingDocuments" method="post" class="mt-3" id="beneficiaryBankDetails">
+                <div asp-validation-summary="All" class="text-danger"></div>
+                <div class="row">
+                    <div class="col-md-9">
+                        <div class="card card-light">
+                            <div class="card-header">
+                                <h3 class="card-title">Upload Documents</h3>
+                            </div>
+                            @*/.card-header
+                                form start*@
+                            <div class="form-horizontal">
+                                <div class="card-body" id="cardBodyDiv">
+                                    <input class="form-control custom-file-input " type="hidden" id="documentDetails" name="documentDetails">
+                                    @foreach (var item in employerDocuments)
+                                    {
+                                        <div class="form-group-sm row">
+                                            <label class="col-sm-4 col-form-label "> @item.DocumentTypeDescription<font class="text-danger">*</font></label>
+                                            <div class="col-sm-8">
+                                                <div class="custom-file ">
+                                                    <div class="row" style="margin-bottom: 5px !important;">
+                                                        @*<div class="col-md-2">
+                                                                <h6 class="mb-0 text-sm">
+                                                                    <strong>@item.DocumentTypeDescription</strong>
+                                                                    <font class="text-danger"></font>
+                                                                </h6>
+                                                            </div>*@
+                                                        <div class="text-secondary">
+                                                            @if (@item.DocumentTypeCode != "P3")
+                                                            {
+                                                                <input name="FileUploads" accept="application/pdf" type="file" id="@("file"+documentCounter)" value="@item.DocumentTypeCode" class="btn btn-sm btn-default" onchange="validateFile()">
+                                                                <button style="padding: 7px 18px;" class="btn btn-sm btn-default cancel-button" type="button" id="pseudoCancel"> Cancel </button> }
+                                                            else
+                                                            {
+                                                                <input asp-for="FileUploads" accept=".xls, .xlsx" type="file" id="filetwo" value="@item.DocumentTypeCode" class="btn btn-sm btn-default" onchange="validateFile2()">
+                                                                <button style="padding: 7px 18px;" class="btn btn-sm btn-default cancel-button" type="button" id="pseudoCancel"> Cancel </button>}
+                                                        </div>
+                                                    </div>
+
+                                                    @*@if (@item.DocumentTypeCode != "P3")
+                                                            {
+                                                        <input asp-for="FileUploads" accept="application/pdf" class="form-control custom-file-input" type="file" id="file" value="@item.DocumentTypeCode" onchange="checkFile()">
+                                                                            <label class="custom-file-label">Choose File ....</label>
+                                                                            } else {
+                                                                            <input asp-for="FileUploads" accept=".xls, .xlsx" class="form-control custom-file-input" type="file" id="file" value="@item.DocumentTypeCode" onchange="checkFile()">
+                                                                            <label class="custom-file-label">Choose File ....</label>
+                                                                            }*@
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <br>documentCounter += 1;
+                                    }
+
+
+                                    <div>
+                                        <center>
+                                            <a class="text-info" href="/theme/dist/P4 Example.xlsx" download><i class="fa fa-file-excel fa-2x" aria-hidden="true"></i> <u>Download Employee Details Template</u></a>
+
+                                        </center>
+                                    </div>
+                                </div>
+                                <!-- /.card -->
+                            </div>
+                        </div>
+
+
+                    </div>
+
+                </div>
+                <div class="">
+                    <a asp-controller="RegisterEmployer" asp-action="Close" class="btn btn-warning btn-md">Cancel</a>
+                    <a asp-controller="RegisterEmployer" asp-action="ContactPersonAndDirectorsDetails" class="btn btn-info btn-md"><i class="fas fa-step-backward"></i> Previous</a>
+                    <button type="submit" value="submit" class="btn btn-info btn-md" id="btnMainDetailsNext" onclick="myFunction()">Submit <i class="fas fa-paper-plane"></i></button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+<script>
+    function myFunction() {
+        alert("Do you want to Submit the Details");
+    }
+</script>
+
+    @section Scripts {
+        <script>
+            $(document).ready(function () {
+                $('.custom-file-input').on("change", function () {
+                    var fileLabel = $(this).next('.custom-file-label');
+                    var files = $(this)[0].files;
+                    if (files.length > 1) {
+                        fileLabel.html(files.length + ' files selected');
+                    } else if (files.length == 1) {
+                        fileLabel.html(files[0].name);
+                    }
+                });
+            });
+
+            let fileDetails = [];
+
+            $('input[type=file]').change(function (e) {
+                console.log("document attached");
+
+                let selectedFiles = [];
+                const file = $(this)[0].files[0];
+                const documentType = $(this).attr("value");
+
+
+                $('input[type=file]').each(function (index, element) {
+
+                    if (typeof element.files[0] !== 'undefined' && !selectedFiles.includes(element.files[0].name)) {
+                        selectedFiles.push(element.files[0].name);
+                    }
+                });
+
+                if (typeof file !== 'undefined') {
+
+                    if (fileDetails.filter(e => e.filename === file.name).length === 0) {
+
+                        if ($('#msgCannotAttach').length) {
+                            $('#msgCannotAttach').remove();
+                        }
+
+                        fileDetails.push({ filename: file.name, documentType: documentType });
+                    } else {
+                        $(this).val('');
+                        $('#cardBodyDiv').prepend('<div id="msgCannotAttach" class="text-danger text-sm">You cannot attach the same document twice</div>');
+                    }
+                }
+
+                let fileDetailsNames = fileDetails.map(fileDetail => fileDetail.filename);
+
+                let removedElement = fileDetailsNames.filter(x => !selectedFiles.includes(x));
+
+                if (removedElement.length !== 0) {
+                    let index = fileDetails.findIndex(selectedFile => selectedFile.filename === removedElement[0].toString());
+                    fileDetails.splice(index, 1);
+                }
+                console.log(fileDetails);
+                $('#documentDetails').val(JSON.stringify(fileDetails));
+            });
+
+            $('.cancel-button').click(function (event) {
+
+                const $fileElement = $(this).closest('.text-secondary').children('input');
+
+                let file = $fileElement[0].files[0];
+
+                if (typeof file !== 'undefined') {
+
+                    let index = fileDetails.findIndex(fileDetail => fileDetail.filename === file.name);
+
+                    $fileElement.val('');
+
+                    fileDetails.splice(index, 1);
+
+                    $('#documentDetails').val(JSON.stringify(fileDetails));
+                }
+            });
+
+
+            $("#beneficiaryBankDetails").submit(function (event) {
+
+                let notValidNumberOfDocuments = fileDetails.length < 6;
+
+
+                if (notValidNumberOfDocuments) {
+
+                    if ($('#msgTotalDocumentFile').length) {
+                        $('#msgTotalDocumentFile').remove();
+                    }
+
+                    $('#cardBodyDiv').prepend('<span id="msgTotalDocumentFile" class="text-danger text-sm">Please attach all the documents</span>');
+                }
+
+                if (notValidNumberOfDocuments) {
+
+                    event.preventDefault();
+                }
+            });
+
+        </script>
+
+    }
+
+    <script>
+        Filevalidation = () => {
+            const fi = document.getElementById('file');
+            // Check if any file is selected.
+            if (fi.files.length > 0) {
+                for (const i = 0; i <= fi.files.length - 1; i++) {
+
+                    const fsize = fi.files.item(i).size;
+                    const file = Math.round((fsize / 1024));
+                    // The size of the file.
+                    if (file >= 2048) {
+                        alert("File too Big, please select a file less than 2mb");
+                    } else if (file < 1) {
+                        alert("File too small, please select a file greater than 1kb");
+                    } else {
+                        document.getElementById('size').innerHTML = '<b>' + file + '</b> KB';
+                    }
+                }
+            }
+        }
+    </script>
+    <script>
+
+
+        //attaching "change" event to the file upload button
+        document.getElementById("filetwo").addEventListener("change", validateFile2)
+
+        function validateFile2() {
+            const allowedExtensions = ['xls', 'xlsx'],
+                sizeLimit = 2000000; // 1 megabyte
+
+            // destructuring file name and size from file object
+            const { name: fileName, size: fileSize } = this.files[0];
+
+            /*
+            * if the filename is apple.png, we split the string to get ["apple","png"]
+            * then apply the pop() method to return the file extension (png)
+            *
+            */
+            const fileExtension = fileName.split(".").pop();
+
+            /*
+              check if the extension of the uploaded file is included
+              in our array of allowed file extensions
+            */
+            if (!allowedExtensions.includes(fileExtension)) {
+                alert("please upload excel  files only");
+                this.value = null;
+            } else if (fileSize > sizeLimit) {
+                alert("file size too large")
+                this.value = null;
+            }
+        }
+
+        //attaching "change" event to the file upload button
+        document.getElementById("file1").addEventListener("change", validateFile)
+        document.getElementById("file2").addEventListener("change", validateFile)
+        document.getElementById("file3").addEventListener("change", validateFile)
+        document.getElementById("file4").addEventListener("change", validateFile)
+        document.getElementById("file5").addEventListener("change", validateFile)
+
+        function validateFile() {
+            console.log("tryone two");
+            const allowedExtensions = ['pdf', 'PDF', 'pdF'],
+                sizeLimit = 2000000; // 1 megabyte
+
+            // destructuring file name and size from file object
+            const { name: fileName, size: fileSize } = this.files[0];
+
+            /*
+            * if the filename is apple.png, we split the string to get ["apple","png"]
+            * then apply the pop() method to return the file extension (png)
+            *
+            */
+            const fileExtension = fileName.split(".").pop();
+
+            /*
+              check if the extension of the uploaded file is included
+              in our array of allowed file extensions
+            */
+            if (!allowedExtensions.includes(fileExtension)) {
+                alert("please upload pdf  files only");
+                this.value = null;
+            } else if (fileSize > sizeLimit) {
+                alert("file size too large")
+                this.value = null;
+            }
+        }
+
+
+    </script>
+
+
+
+
+    <script>
+        document.getElementById("file").addEventListener("change", validateFile)
+
+        function validateFile() {
+            const allowedExtensions = ['pdf', 'xls'],
+                sizeLimit = 2_000_000; // 1 megabyte
+
+            // destructuring file name and size from file object
+            const { name: fileName, size: fileSize } = this.files[0];
+
+            /*
+            * if filename is apple.png, we split the string to get ["apple","png"]
+            * then apply the pop() method to return the file extension
+            *
+            */
+            const fileExtension = fileName.split(".").pop();
+
+            /*
+              check if the extension of the uploaded file is included
+              in our array of allowed file extensions
+            */
+            if (!allowedExtensions.includes(fileExtension)) {
+                alert("file type not allowed,upload PDF and xls");
+                this.value = null;
+            } else if (fileSize > sizeLimit) {
+                alert("file size too large")
+                this.value = null;
+            }
+        }
+
+    </script>
+
+    <script>
+
+        $(function () {
+            $("input[type='submit']").click(function () {
+                var $fileUpload = $("input[type='file']");
+                if (parseInt($fileUpload.get(0).files.length) < 6) {
+                    alert("You can only upload a minimum  of 6 files");
+                }
+            });
+        });
+
+    </script>

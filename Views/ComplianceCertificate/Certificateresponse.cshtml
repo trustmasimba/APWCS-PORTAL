@@ -1,0 +1,96 @@
+﻿@model Portal.ComplianceCertificate.Models.CertificateResponse
+@{
+    ViewData["Title"] = "Certificate Verification";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+}
+<br />
+<br />
+<h4>@ViewData["Title"]</h4>
+<br />
+
+    @if (Model == null)
+    {
+<div class="col-sm-12 text-success">
+    <div class="text-danger row">
+        <i class="far fa-times-circle fa-4x style='red;'"></i>
+        <h1 class="text-black-50">
+            Certificate Not Valid !
+        </h1>
+    </div>
+
+    <br />
+    <h4 class="text-black-50">Details provided are not for a valid Certificate.</h4>
+    <br />
+    <br />
+    <br />
+    <br />
+    <br />
+    <br />
+    <br />
+    <br />
+    <br />
+    <br />
+    <br />
+    <br /><br />
+    <br />
+    <br />
+    <br />
+  
+</div>
+    }
+    else
+    {
+<div class="col-sm-12 text-success">
+    <div class="text-info row">
+        <i class="far fa-check-circle fa-4x style='green;'"></i>
+        <h1 class="text-black-50">
+            Valid Certificate !
+        </h1>
+    </div>
+
+    <br />
+    <h4 class="text-black-50">The Certificate issuance details are as follows:</h4>
+ 
+    <div class="card">
+        <div class="card-body text-dark">
+            <div class="form-group row">
+                <label class="col-sm-2 col-sm-4 col-form-label">Trade Name:</label>
+                <div class="col-sm-6">
+                    <span class="text-dark" id="">@Model.TradeName</span>
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <label class="col-sm-2 col-sm-4 col-form-label">Social Security Registration Number:</label>
+                <div class="col-sm-6">
+                    <span class="text-dark" id="">@Model.SSRNumber</span>
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <label class="col-sm-2 col-sm-4 col-form-label">Certificate Number:</label>
+                <div class="col-sm-6">
+                    <span class="text-dark" id="">@Model.CertificateNumber</span>
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <label class="col-sm-2 col-sm-4 col-form-label">Verification Code:</label>
+                <div class="col-sm-6">
+                    <span class="text-dark" id="">@Model.VerificationCode.ToUpper()</span>
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <label class="col-sm-2 col-sm-4 col-form-label">Validity:</label>
+                <div class="col-sm-6">
+                    <span class="text-dark" id="">@Model.ValidFrom.ToString("dd MMMM yyyy")  To  @Model.ValidTo.ToString("dd MMMM yyyy")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+    <br />
+</div>
+       
+    }

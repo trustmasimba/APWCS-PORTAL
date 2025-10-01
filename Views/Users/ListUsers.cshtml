@@ -1,0 +1,84 @@
+﻿@model IEnumerable<Portal.Services.Documents.PrepareViewDocumentsService.Models.UserModel>
+
+@{
+    ViewData["Title"] = "Users";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="fas fa-users"></i> Users</h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item active"> Users</li>
+                </ol>
+            </div>
+        </div>
+    </div><!-- /.container-fluid -->
+</section>
+
+<div class="table-responsive-sm">
+    @if (Model != null && Model.Count() != 0)
+    {
+    <table id="usertable" class="display table-hover table-sm table-striped" style="width:100%; font-size:11px">
+        <thead>
+            <tr>
+                <th scope="col">User</th>
+                <th scope="col">Full Name</th>
+                <th scope="col" width="15%">ID Number</th>
+                <th scope="col">Phone</th>
+                <th scope="col">Organisation</th>
+                <th scope="col">SSR No.</th>
+                <th scope="col">Email Confirmed</th>
+                <th scope="col">Date Created</th>
+                <th scope="col">Active</th>
+                <th scope="col">Roles</th>
+                <th scope="col" width="10%">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Usernames</td>
+                    <td>@item.FullName</td>
+                    <td>@item.IDNo</td>
+                    <td>@item.PhoneNumber</td>
+                    <td>@item.Organiation</td>
+                    <td>@item.SSRNumber</td>
+                    <td>@item.EmailConfirmed</td>
+                    <td>@item.DateEntered</td>
+                    <td>@item.Active</td>
+                    <td>@item.userRoles</td>
+                    <td>
+                        <div class="row">
+
+                            @if (item.Active)
+                            {
+                                <form asp-action="AccountMgr" asp-route-id="@item.userId" method="post">
+                                    <button type="submit" class="btn btn-sm btn-danger text-white" onclick="return confirm('Are you sure to de-activate?')">
+                                        <i class="fas fa-trash"></i> De-activate
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <form asp-action="AccountMgr" asp-route-id="@item.userId" method="post">
+                                    <button type="submit" class="btn btn-sm btn-info text-white" onclick="return confirm('Are you sure to activate?')">
+                                        <i class="fas fa-trash"></i> Activate
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    }
+    </div>

@@ -1,0 +1,56 @@
+﻿@model System.Collections.Generic.List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>
+@{
+    ViewData["Title"] = "Reason for claiming";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+}
+<br/>
+<br/>
+<br/>
+<br/>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+<div class="container">
+    <div class="row justify-content-md-center">
+        <form class="col-md-10 my-auto login-form" id="employer-login" 
+              asp-controller="NonMemberClaimRegistration" asp-action="GetPrincipalMemberIdentification">
+            <div class="card card-info" style="padding: 15px;">
+                <div class="card-header" style="border-radius: 0px !important;">
+                    <h3 class="card-title">Select Reason For Claiming</h3>
+                </div>
+                <div class="panel-body">
+                    <div style="margin: 20px 0;">
+                        <div class="form-group row" style="padding: 0 0 0 10px !important; !important;">
+                            <label class="col-sm-3 col-sm-3 col-form-label control-label text-sm">
+                                Claiming Reason
+                            </label>
+                            <div class="col-sm-9">
+                                <div class="col-sm-12 text-secondary" id="regionDiv">
+                                    @Html.DropDownList("claimReason", Model,
+                                        "Select Claiming Reason",
+                                        new
+                                        {
+                                            @class = "form-control form-control-sm bg-white",
+                                            style = "border-radius: 0 !important;",
+                                            id = "claimingReason",
+                                            name = "claimingReason"
+                                        })
+                                </div>
+                            </div>
+                        </div>
+                        
+                    </div>
+                    <div>
+                        <button type="submit" class="btn-block btn btn-info col-sm-12" disabled="true" style="border-radius: 0 !important;">
+                            Submit
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+    $('select').on('change', function() {
+      $(':input[type="submit"]').prop('disabled', false);
+    });
+</script>

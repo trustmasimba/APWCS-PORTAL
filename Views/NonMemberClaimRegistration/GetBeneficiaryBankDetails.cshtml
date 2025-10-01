@@ -1,0 +1,337 @@
+﻿@model Portal.Claims.Dtos.BeneficiaryBankDropDownElements;
+@using Portal.Services.Employments.Dtos;
+@using Portal.Services.PrincipalMember.Dtos
+@using Microsoft.AspNetCore.Http
+@using Microsoft.AspNetCore.Mvc.TagHelpers
+@using System.Text.Json.Serialization
+@using Newtonsoft.Json
+@using Portal.Claims.Dtos
+@using Portal.Claims.Enums
+@using Portal.RegisterEmployer.Models
+@inject IHttpContextAccessor HttpContextAccessor
+
+@{
+    ViewData["Title"] = "Beneficiary's Bank Details";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+    
+    ISession session = HttpContextAccessor.HttpContext?.Session;
+    
+    string nameOfEvent = session?.GetString(ClaimSessionVariables.ClaimReason);
+    bool isDeathClaimReason = nameOfEvent.Equals(nameof(ClaimReasonType.Death));
+    
+    string textColorClass = isDeathClaimReason ? "" : "text-dark";
+}
+
+<div class="content-wrapper p-sm-5">
+
+    <h3>
+        <i class="fa fa-edit"></i> @ViewData["Title"]
+    </h3>
+    <div class="row">
+        <div class="col-md-3">
+            <ul class="nav nav-pills flex-column">
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" id="profile" href="#">
+                        1. Principal Member Main Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" id="profile" href="#">
+                        2. Principal Member Employment Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" id="profile" href="#">
+                        3. Supporting Documents <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" id="profile" href="#">
+                        4. Beneficiary's Personal Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" id="profile" href="#">
+                        5. Beneficiary's Contact Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item" id="lastBornChildDetails">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" id="two-factor">
+                        6. Last Born Child's Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active text-dark" 
+                       style="background-color: @(isDeathClaimReason ? "#FFC107" : "#FFC107");" id="zwg-personal-data">
+                        @(isDeathClaimReason ? 7 : 6). Beneficiary ZWG Bank Details
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active" style="background-color: #B5B6B7;" id="personal-data">
+                        @(isDeathClaimReason ? 8 : 7). Beneficiary USD Bank Details
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <div class="col-md-9">
+            <form asp-controller="NonMemberClaimRegistration" asp-action="SaveBeneficiaryZwgBankDetails" 
+                  method="post" id="beneficiaryBankDetails">
+                <div class="row">
+                    <div class="col-md-9">
+                        <div class="card card-light">
+                            <div class="card-header">
+                                <h3 class="card-title">Beneficiary ZWG Bank Details</h3>
+                            </div>
+                            <div class="form-horizontal">
+                                <div class="card-body">
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-sm-4 col-form-label">
+                                            Bank Name: <font class="text-danger">*</font>
+                                        </label>
+                                        <div class="col-sm-8" id="surnameDiv">
+                                            @Html.DropDownList("BankCode", Model.BanksDropDownElements,
+                                                "Select Bank Name", 
+                                                new { @class = "form-control form-control-sm bg-white", 
+                                                    id = "BankName", 
+                                                    name = "BankCode" })
+                                        </div>
+                                        <div class="col-sm-4"></div>
+                                        <div class="invalid-email text-sm text-danger col-sm-8"></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-sm-4 col-form-label">
+                                            Branch: <font class="text-danger">*</font>
+                                        </label>
+                                        <div class="col-sm-8" id="forenamesDiv">
+                                            <select name="BranchCode" id="Branch" class="form-control form-control-sm bg-white">
+                                                <option value="">Select Bank First</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-sm-4"></div>
+                                        <div class="invalid-email text-sm text-danger col-sm-8"></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-sm-4 col-form-label">
+                                            Account Name: <font class="text-danger">*</font>
+                                        </label>
+                                        <div class="col-sm-8" id="dateOfBirthDiv">
+                                            <input name="AccountName" class="form-control form-control-sm bg-white" id="AccountName"/>
+                                            <span id="AccountNameErrorMessage" class="text-danger text-sm">
+                                                You are only allowed to enter letters.
+                                            </span>
+                                        </div>
+                                        <div class="col-sm-4"></div>
+                                        <div class="invalid-email text-sm text-danger col-sm-8"></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-sm-4 col-form-label">
+                                            Account Number: <font class="text-danger">*</font>
+                                        </label>
+                                        <div class="col-sm-8">
+                                            <input name="AccountNumber" class="form-control form-control-sm bg-white" id="AccountNumber"/>
+                                            <span id="AccountNumberErrorMessage" class="text-danger text-sm">
+                                                Please enter numbers only
+                                            </span>
+                                        </div>
+                                        <div class="col-sm-4"></div>
+                                        <div class="invalid-email text-sm text-danger col-sm-8"></div>
+                                    </div>
+                                    
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-sm-4 col-form-label">
+                                            Currency: <font class="text-danger">*</font>
+                                        </label>
+                                        <div class="col-sm-8">
+                                            <input value="ZWG" readonly="readonly" class="form-control form-control-sm bg-white" id="Currency" name="Currency"/>
+                                        </div>
+                                        <div class="col-sm-4"></div>
+                                        <div class="invalid-email text-sm text-danger col-sm-8"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="">
+                    <a asp-controller="NonMemberClaimRegistration" asp-action="Close" class="btn btn-warning btn-md">
+                        Cancel
+                    </a>
+                    <a asp-controller="NonMemberClaimRegistration"
+                       asp-action="GetBeneficiaryContactDetails" class="btn btn-info btn-md">
+                        <i class="fas fa-step-backward"></i> Previous
+                    </a>
+                    <button type="submit" class="btn btn-info btn-md" disabled="true" id="btnBeneficiaryZwgBankDetails">
+                        Next <i class="fas fa-step-forward"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+
+    userHasBankDetails = false;
+    
+    let $lastBornChildDetails = $('#lastBornChildDetails');
+    @isDeathClaimReason.ToString().ToLower() ? $lastBornChildDetails.show() : $lastBornChildDetails.hide();
+    
+    $(document).ready(function () {      
+            
+        $('#BankName').on('change', function () {
+            
+            $.ajax({
+                type: "GET",
+                url: "/NonMemberClaimRegistration/GetBankBranches/",
+                data: { bankCode: $(this).val() },
+                success: function (bankBranches) {	
+                    
+                    if ($('#Branch option').length > 1) {
+                        $('#Branch').empty();
+                    }
+                    
+                    $.each(bankBranches, function(val, bankBranch) {
+                        $('#Branch').append( $('<option></option>').val(bankBranch.value).html(bankBranch.text) )
+                    }); 
+                },
+                failure: function (response) {
+                    alert(response.responseText);
+                },
+                error: function (response) {
+                    alert(response.responseText);
+               }
+            });
+        }); 
+    });
+    
+    $('#contributorsChildSubmit').click(function () {
+        $('#Branch').empty().append(new Option('Select Bank First', ''));      
+    });
+</script>
+
+
+<script>
+
+
+$("#AccountNameErrorMessage").hide();
+$("#AccountNumberErrorMessage").hide();
+
+
+    let accountNameHasValue = false;
+    let accountNumberHasValue = false;       
+     let isBankNameSelected = false;
+     let isBranchSelected = false;
+     let isCurrencySelected = false;
+    // let AccountNameHasValue = false; 
+    // let AccountNumberHasValue = false; 
+   
+    $('input').on('keyup paste keydown',function() {    
+       
+        accountNameHasValue = typeof $("#AccountName").val() !== 'undefined' && $("#AccountName").val().length > 0;
+       accountNumberHasValue = typeof $("#AccountNumber").val() !== 'undefined' && $("#AccountNumber").val().length > 0;
+
+        checkFormValidation();
+    });
+    
+    $("#BankName,#Branch,#Currency").change(function() {
+         isBankNameSelected = typeof $("#BankName").val() !== 'Select Bank Name' && $("#BankName").val().length > 0;
+         isBranchSelected = typeof $("#Branch").val() !== 'Select Bank First' && $("#Branch").val().length > 0;
+         isCurrencySelected = typeof $("#Currency").val() !== 'Select Currency' && $("#Currency").val().length > 0;
+         
+         checkFormValidation();
+         enableSubmitButton();
+    });
+    
+    
+  $("#AccountName").on("input", function() {
+      let stringControl = $(this).attr('id').toLowerCase();
+        var regexp = /[^a-zA-Z\s]+/;
+    if($(this).val().match(regexp)){
+      $(this).val( $(this).val().replace(regexp,'') );   
+      if ("AccountNameErrorMessage".toLowerCase().indexOf(stringControl) !== -1) {
+          $("#AccountNameErrorMessage").show();
+      }
+    } else {
+           console.log("AccountNameErrorMessage".toLowerCase().indexOf(stringControl));
+              if ("AccountNameErrorMessage".toLowerCase().indexOf(stringControl) === 0) {
+                  $("#AccountNameErrorMessage").hide();
+              } /*lse if ("otherNamesErrorMessage".toLowerCase().indexOf(stringControl) === 0) {
+                  $("#otherNamesErrorMessage").hide();
+              } else if ("lastNameErrorMessage".toLowerCase().indexOf(stringControl) === 0) {
+                  $("#lastNameErrorMessage").hide();
+              } */
+    }
+    enableSubmitButton();
+  });
+  
+  $("#AccountNumber").on("input", function() {
+          
+      let stringControl = $(this).attr('id').toLowerCase();
+      let stringControlLength = $(this).val().length;
+      let regexp = /[^0-9]/g;
+      
+      if($(this).val().match(regexp)) {
+          $(this).val( $(this).val().replace(regexp, '')); 
+          
+          if ("AccountNumberErrorMessage".toLowerCase().indexOf(stringControl) !== -1) {
+              $("#AccountNumberErrorMessage").show();
+          } 
+      } else {
+          
+          if (stringControlLength > 10) {  
+              if ("AccountNumberErrorMessage".toLowerCase().indexOf(stringControl) === -1) {
+                  $("#AccountNumberErrorMessage").show();
+              } 
+          } else {
+              if ("AccountNumberErrorMessage".toLowerCase().indexOf(stringControl) === 0) {
+                  $("#AccountNumberErrorMessage").hide();
+              } 
+          }
+          
+          if ("AccountNumberErrorMessage".toLowerCase().indexOf(stringControl) === 0) {
+              $("#AccountNumberErrorMessage").hide();
+          } 
+      }
+        console.log($(this).val());
+      enableSubmitButton();
+  });
+               
+    function checkFormValidation() {
+        
+      if (accountNameHasValue && accountNumberHasValue && isBankNameSelected && isBranchSelected && isCurrencySelected) {
+          $(':input[type="submit"]').prop('disabled', false);
+      } else {
+          $(':input[type="submit"]').prop('disabled', true);
+      }
+    }
+               
+    function enableSubmitButton() {  
+        
+       //  let numberOfSavedBanks = 0;
+       // $.ajax({
+       //     type: "GET",
+       //     url: "/NonMemberClaimRegistration/GetNumberOfBeneficiaryBankDetails/",
+       //     data: { },
+       //     success: function (bankBranches) {
+       //
+       //         // console.log(bankBranches);
+       //         numberOfSavedBanks = bankBranches;
+       //     },
+       //     failure: function (response) {
+       //         alert(response.responseText);
+       //     },
+       //     error: function (response) {
+       //         alert(response.responseText);
+       //     }
+       // });
+       //        
+       //  console.log(numberOfSavedBanks);
+    
+        if (isBankNameSelected && isBranchSelected && accountNameHasValue && accountNumberHasValue && isCurrencySelected) {
+            console.log('if BankDetails');
+            $('#contributorsChildSubmit').prop('disabled', false);
+        } else {
+            console.log('else BankDetails');
+            $('#contributorsChildSubmit').prop('disabled', true);
+        }
+    }
+</script>

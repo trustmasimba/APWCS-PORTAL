@@ -1,0 +1,109 @@
+﻿@using Portal.Models
+@model Portal.Models.SchemeRates
+@using Microsoft.VisualBasic
+
+@if (Model != null)
+
+{
+    <div class="row">
+        @*left column*@
+        <div class="col-md-6">
+            <div class="card card-gray text-white">
+                <div class="card-header">
+                    <h3 class="card-title">EMPLOYER POBS CONTRIBUTIONS CALCULATOR</h3>
+                </div>
+
+                <div class="form-horizontal">
+                    <div class="card-body">
+
+                        <div class="form-group text-black-50">
+                            <span class=" text-md"><strong class="text-dark">Insurable earnings (Rate: @Model.PobsRate%/ Maximum $@Model.MaximumInsurableEarnings All Employees)*</strong></span>
+                            <div class="col-sm-12">
+                                <input type="text" class="form-control form-control-sm" id="txtNPsEarnings" placeholder="Basic Earnings" onkeyup="checkDec1(this);">
+                                <input asp-for="PobsEERate" type="text" class="form-control form-control-sm" id="PobsEERate" name="PobsEERate" placeholder="Total Basic Earnings" hidden>
+                                <input asp-for="PobsERRate" type="text" class="form-control form-control-sm" id="PobsERRate" name="PobsERRate" placeholder="Total Basic Earnings" hidden>
+                                <input asp-for="PobsRate" type="text" class="form-control form-control-sm" id="PobsRate" name="PobsRate" placeholder="Total Basic Earnings" hidden>
+                                <input asp-for="MaximumInsurableEarnings" type="text" class="form-control form-control-sm" id="MaxIns" name="MaxIns" placeholder="Total Basic Earnings" hidden>
+                                <span class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="form-group text-black-50">
+                            <span class="text-dark text-md"><strong>Contributions</strong></span>
+                            <table class="table">
+                                <tbody>
+                                    <tr>
+                                        <td>Employee</td>
+                                        <td><span class="text-black-50 text-md" id="EEContribution"></span></td>
+                                    </tr>
+                                    <tr>
+
+                                        <td>Employer</td>
+                                        <td><span class="text-black-50 text-md" id="ERContribution"></span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Total</td>
+                                        <td><span class="text-black-50 text-md" id="PBSContribution"></span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+
+        <div class="col-md-6">
+
+            <div class="card card-gray text-white">
+                <div class="card-header">
+                    <h3 class="card-title">APWCS PREMIUM CALCULATOR</h3>
+                </div>
+                @*card-header
+                    form start*@
+                <div class="form-horizontal">
+                    <div class="card-body">
+
+                        <div class="form-group text-black-50">
+                            <span class=" text-md"><strong class="text-dark">Total Basic Earnings (All Employees)*</strong></span>
+                            <div class="col-sm-12">
+                                <input type="text" class="form-control form-control-sm" id="txtBasicWCIF" placeholder="Insert total bill for the month" onkeyup="checkDec3(this);">
+                                <span class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group text-black-50">
+                            <span class=" text-md"><strong class="text-dark">Industry*</strong></span>
+                            <div class="col-sm-12">
+                                <input asp-for="IndustryCode" type="text" class="form-control form-control-sm bg-white" id="txtIndustryCode" placeholder="Company's Industry" readonly>
+                                <span class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group text-black-50">
+                            <span class="text-dark text-md"><strong>Premiums</strong></span>
+                            <table class="table">
+                                <tbody>
+                                    <tr>
+
+                                        <td>Rate</td>
+                                        <td><span class="text-black-50 text-md" id="wcifRate">@Model.WCIFRate</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Monthly Premiums</td>
+                                        <td><span class="text-black-50 text-md" id="APWCSPremium"></span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}

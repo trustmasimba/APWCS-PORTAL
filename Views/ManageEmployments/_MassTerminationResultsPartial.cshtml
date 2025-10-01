@@ -1,0 +1,198 @@
+﻿@using Portal.Models
+@model List<Portal.ManageEmployments.Dto.MassTerminationEmployeeDto>
+
+
+@if (Model != null && Model.Count() != 0)
+{
+    <div class="text-center">
+        <label class="text-info"><i class="fa fa-info-circle fa-1x" aria-hidden="true"></i> File processing complete!!</label> <br />
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Batch Number: <strong>@ViewData["UPBATCHNO"]</strong></h3>
+
+            @if ((int)ViewData["TOTALUPERRORS"] == 0 && ViewData["ERRMSG"].ToString().Length == 0)
+            {
+                <button asp-controller="Home" asp-action="Index" type="submit" class="btn btn-sm btn-success text-white pull-right" id="btnp4back">
+                    <i class="fa fa-arrow-left" aria-hidden="true"></i> Back
+                </button>
+            }
+            else
+            {
+                <button type="submit" class="btn btn-sm btn-danger text-white pull-right" id="savep4" disabled>
+                    <i class="fa fa-upload" aria-hidden="true"></i>
+                    Upload
+                </button>
+            }
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body p-0">
+            <table class="table" style="width:100%">
+                <thead>
+                    <tr>
+
+                        <th>Submitted Records </th>
+                        <th>Success Count</th>
+                        <th>Failure Count</th>
+                        <th>Success Graph</th>
+                        <th style="width: 50px">Percentage</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>@ViewData["TOTALUPREC"]</td>
+                        <td>@ViewData["TOTALUPSUCCESS"]</td>
+                        <td>@ViewData["TOTALUPERRORS"]</td>
+                        <td>
+
+                            @if ((int)ViewData["TOTALUPERRORS"] == 0)
+                            {
+                                <div class="progress progress-xs">
+                                    <div class="progress-bar bg-success" style="width: @ViewData["sPercentage"]"></div>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="progress progress-xs">
+                                    <div class="progress-bar bg-danger" style="width: @ViewData["sPercentage"]"></div>
+                                </div>
+                            }
+                        </td>
+                        <td>
+                            @if ((int)ViewData["TOTALUPERRORS"] == 0)
+                            {
+                                <span class="badge bg-success">@ViewData["sPercentage"]</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">@ViewData["sPercentage"]</span>
+                            }
+
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <!-- /.card-body -->
+    </div>
+    <!-- /.card -->
+
+    <div class="text-left">
+        @if (ViewData["ERRMSG"].ToString().Length > 0)
+        {
+            <label class="text-danger"><small><i class="fa fa-exclamation" aria-hidden="true"></i>&nbsp;&nbsp; @ViewData["ERRMSG"].ToString()</small></label> <br />
+        }
+    </div>
+
+    <br />
+
+    <table id="massEmployeerResultsDatatable" class="display table-hover table-sm table-striped" style="width:100%; font-size:13px">
+        <thead>
+            <tr>
+                <th class="text-center"><small><b>ID Number</b></small></th>
+                <th class="text-center"><small><b>SsrNumber</b></small></th>
+                <th class="text-center"><small><b>SSNumber</b></small></th>
+                <th class="text-center"><small><b>Termination Date</b></small></th>
+                <th class="text-center"><small><b>Nationality</b></small></th>
+                <td hidden><small><b>ErrorMsg</b></small></td>
+                <td><small><b>Is Successful</b></small></td>
+                <td hidden><small><b>BatchNo</b></small></td>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                if (item.IsOK.ToLower().Equals("true"))
+                {
+                    <tr class="text-success">
+                        <td class="text-center">
+                            @item.NationalIdNumber
+                        </td>
+                        <td class="text-center">
+                            @item.SSRNumber
+                        </td>
+                        <td class="text-center">
+                            @item.SSNNumber
+                        </td>
+                        <td class="text-center">
+                            @item.TerminationDate
+                        </td>
+                        <td class="text-center">
+                            @item.Nationality
+                        </td>
+                        <td hidden>
+                            <small>@item.ErrMsg</small>
+                        </td>
+                        <td data-toggle="tooltip" data-html="true" title="Error: @item.ErrMsg">
+                            <small>@item.IsOK</small>
+                        </td>
+                        <td hidden>
+                            <small>@item.BatchNo</small>
+                            @item.BatchNo
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    <tr class="text-danger">
+                        <td class="text-center">
+                            @item.NationalIdNumber
+                        </td>
+                        <td class="text-center">
+                            @item.SSRNumber
+                        </td>
+                        <td class="text-center">
+                            @item.SSNNumber
+                        </td>
+                        <td class="text-center">
+                            @item.TerminationDate
+                        </td>
+                        <td class="text-center">
+                            @item.Nationality
+                        </td>
+                        <td hidden>
+
+                            <small>@item.ErrMsg</small>
+                        </td>
+                        <td data-toggle="tooltip" data-html="true" title="Error: @item.ErrMsg">
+                            <small>@item.IsOK</small>
+                        </td>
+                        <td hidden>
+                            <small>@item.BatchNo</small>
+                            @item.BatchNo
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+}
+<script type="text/javascript">
+    var table = $('#massEmployeerResultsDatatable').DataTable({
+        "scrollX": true,
+        dom: 'lBfrtip',
+        buttons: [
+            {
+                extend: 'print',
+                text: '<i class="fa fa-print fa-lg"></i>',
+                titleAttr: 'Copy'
+            },
+            {
+                extend: 'copyHtml5',
+                text: '<i class="fa fa-clone fa-lg"></i>',
+                titleAttr: 'Copy'
+            },
+            {
+                extend: 'excelHtml5',
+                text: '<i class="fa fa-file-excel fa-lg"></i>',
+                titleAttr: 'Excel'
+            },
+            {
+                extend: 'csvHtml5',
+                text: '<i class="fa fa-list-alt fa-lg"></i>',
+                titleAttr: 'CSV'
+            },
+        ]
+    });
+</script>

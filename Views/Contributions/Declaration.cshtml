@@ -1,0 +1,71 @@
+﻿@{
+    ViewData["Title"] = "Contributions Declaration";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="fas fa-upload"></i> Contributions Declaration</h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item active">Contributions Declaration</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="card">
+    <div class="card-header bg-info text-white">
+        <i class="text-white fas fa-square-check"></i> Select Period
+    </div>
+
+    <div class="card-body text-sm">
+        <div class="loadingMask" id="loadingMask" style="visibility: hidden;">
+        </div>
+        <div class="text-danger text-sm" id="divDeclarationError" name="divDeclarationError">
+        </div>
+        <div class="row">
+            <div class="col-sm-2">
+                <label>Currency: <font class="text-danger">*</font></label>
+            </div>
+            <div class="col-sm-3">
+                <select asp-items="@ViewBag.currency" class="form-control form-control-sm selectpicker" data-width="fit" id="declarationCurrency" name="declarationCurrency">
+                    <option value="">Select Currency</option>
+                </select>
+                <span id="declarationCurrencyError" class="text-danger text-xs"></span>
+            </div>
+            <div class="col-sm-2">
+                <label>Period:</label>
+            </div>
+            <div class="col-sm-3">
+                <input type="text" class="form-control form-control-sm bg-white periodDeclarationPicker" required
+                       placeholder="Period (Format M yyyy)." id="dcperiod" name="dcperiod" readonly/>
+                <span id="spPeriod" name="spPeriod" class="text-danger text-xs"></span>
+            </div>
+        </div>
+        <br />
+        <div class="text-primary">
+            <strong>Contributions(P4) Template</strong> <a id="downloadP4template" download class="btn btn-sm btn-warning" data-toggle="tooltip" data-placement="bottom" title="Download contributions template"><i class=" text-dark fas fa-cloud-download-alt"></i></a>
+        </div>
+    </div>
+</div>
+
+   
+    @*<br />*@
+    <div id="contrib">
+       
+    </div>
+  
+    
+  @*  <br />*@
+
+<button class="btn btn-info btn-sm" id="btnPreview" name="btnPreview"><i class="fa fa-send" aria-hidden="true"></i> Submit</button>
+    <br />
+    <br />
+
+@*</form>*@

@@ -1,0 +1,455 @@
+﻿<div class="modal fade" id="addEmploymentModal" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel">
+    <form id="form1" name="form1" method="post" asp-controller="ManageEmployments" asp-action="AddEmployments" enctype="multipart/form-data">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="myModalLabel"><i class="fa fa-user-plus"></i> Add Employment</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+
+                </div>
+
+                <div class="modal-body">
+                    <div class="text-danger" id="divAddEmpError" name="divDeclarationError"></div>
+                    <div class="row input-sm">
+                        <div class="col-md-4">
+                            <!-- text input -->
+                            <div class="form-group">
+                                <label class="col-form-label">Start Date: <font class="text-danger">*</font></label>
+                                <input type="text" class="form-control form-control-sm datepickers bg-white" placeholder="Start Date" readonly id="empStartDate" name="StartDate">
+                                <span id="spStartDate" name="spStartDate" class="text-danger text-xs"></span>
+                                <span id="errorMsg" class="text-danger text-xs"></span>
+                                <span id="startDateErrorMessage" class="text-danger text-xs">
+                                    Start date must be in the format (dd/mm/yyyy).
+                                </span>
+                                <span id="nleDateErrorMessage" class="text-danger text-xs">
+                                    Employee Commencement Date falls on dates when Employer was not active.
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-md-4 .col-md-offset-3">
+                            <div class="form-group">
+                                <label class="col-form-label">End Date :</label>
+                                <input type="text" class="form-control form-control-sm bg-white" readonly placeholder="End Date" id="empEndDate" name="EndDate">
+                                <span id="spEndDate" name="spEndDate" class="text-danger text-xs"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4 col-md-offset-4">
+                            <div class="form-group">
+                                <label class="col-form-label">Currency: <font class="text-danger">*</font></label>
+                                <select asp-items="ViewBag.CurrencySelectList" class="form-control form-control-sm select2" id="empCurrency" name="Currency">
+                                    <option value="">Please Select</option>
+                                </select>
+                                <span id="spCurrency" name="spCurrency" class="text-danger text-xs"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row input-sm">
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="col-form-label">Starting Salary: <font class="text-danger">*</font></label>
+                                <input type="text" class="form-control form-control-sm" placeholder="Starting Salary" onkeyup="checkDec(this);" id="empStartSalary" name="StartSalary">
+                                <span id="spStartSalary" name="spStartSalary" class="text-danger text-xs"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-4 .col-md-offset-3">
+                            <div class="form-group">
+                                <label class="col-form-label">Works Number :</label>
+                                <input type="text" class="form-control form-control-sm" placeholder="Works Number" id="empWorksNumber" name="WorksNumber">
+                                <span id="spWorksNumber" name="spWorksNumber" class="text-danger text-xs"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-4 .col-md-offset-4">
+                            <div class="form-group">
+                                <label class="col-form-label">Work Station :</label>
+                                <input type="text" class="form-control form-control-sm" placeholder="Work Station" id="empWorkStation" name="WorkStation">
+                                <span id="spWorkStation" name="spWorkStation" class="text-danger text-xs"></span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="row input-sm">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="col-form-label">Status Of Employment: <font class="text-danger">*</font></label>
+                                <select asp-items="ViewBag.StatusOfEmploymentSelectList" class="form-control form-control-sm select2" id="empStatusEmp" name="EmploymentStatus">
+                                    <option value="">Please Select</option>
+                                </select>
+                                <span id="spEmpStatus" name="spEmpStatus" class="text-danger text-xs"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4 col-md-offset-4">
+                            <div class="form-group">
+                                <label class="col-form-label">Ministry :</label>
+                                <select asp-items="ViewBag.MinistrySelectList" class="form-control form-control-sm select2" id="empMinistry" name="Ministry">
+                                    <option value="">Please Select</option>
+                                </select>
+                                <span id="spMinistry" name="spMinistry" class="text-danger text-xs"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4 col-md-offset-4">
+                            <div class="form-group">
+                                <label class="col-form-label">Nature Of Employment: <font class="text-danger">*</font></label>
+                                <select asp-items="ViewBag.NatureOfEmploymentSelectList" class="form-control form-control-sm select2" id="empNatureOfEmp" name="NatureOfEmployment">
+                                    <option value="">Please Select</option>
+                                </select>
+                                <span id="spEmpNature" name="spEmpNature" class="text-danger text-xs"></span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="row input-sm">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label class="col-form-label">Occupation: <font class="text-danger">*</font></label>
+                                <input type="text" class="form-control form-control-sm" placeholder="Occupation" id="empOccupation" name="Occupation">
+                                <span id="spOccupation" name="spOccupation" class="text-danger text-xs"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <input type="text" class="form-control form-control-sm col-sm-2" value="@ViewBag.businessPartnerNumber" hidden id="personBP" name="EmployeeBusinessPartnerNumber">
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-info btn-sm" id="empAdd">
+                        <i class="fa fa-paper-plane" aria-hidden="true"></i> Submit
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script type="text/javascript">
+
+    let hasError = false;
+    let eStartDate = null;
+    $("#dobErrorMessage").hide();
+    let isDateNotFuturistic = false;
+    $("#nleDateErrorMessage").hide();
+    $("#lastNameErrorMessage").hide();
+    $("#startDateErrorMessage").hide();
+    $("#firstNameErrorMessage").hide();
+    $("#otherNamesErrorMessage").hide();
+    $("#dobGreaterErrorMessage").hide();
+    
+    let zigDate = new Date("04/05/2024");
+
+    function validateDateRageCurrency(selectedCurrencyType) {  
+        
+        if (selectedCurrencyType === "ZiG") 
+        {
+            if (new Date(eStartDate) <= zigDate) {
+                if (!$("#startDateErrorMsg").length) {
+                    $("#spStartDate").append('<div id="startDateErrorMsg">You can not choose ZiG Currency for periods before 05/04/2024.</div>');
+                    hasError = true;
+                    $('#empAdd').prop('disabled', true);
+                }
+            } else {               
+                $("#startDateErrorMsg").remove();
+                $('#empAdd').prop('disabled', false);
+            }
+        }
+        else if (selectedCurrencyType === "ZWL")
+        {
+            if (new Date(eStartDate) >= zigDate) {
+                if (!$("#startDateErrorMsg").length) {
+                    $("#spStartDate").append('<div id="startDateErrorMsg">You can not choose ZWL Currency for periods after 04/04/2024.</div>');
+                    hasError = true;
+                    $('#empAdd').prop('disabled', true);
+                }
+            } else {               
+                $("#startDateErrorMsg").remove();
+                $('#empAdd').prop('disabled', false);
+            }
+        } else {
+            $("#startDateErrorMsg").remove();
+            $('#empAdd').prop('disabled', false);
+        }
+    }
+    
+    function checkIfDateIsFuturistic(date) {      
+        
+        let day = date.split("/")[1];
+        let year = date.split("/")[2];
+        let month = date.split("/")[0];
+        
+        let formattedDate = day + "/" + month + "/" + year;
+        
+        isDateNotFuturistic = new Date() >= new Date(formattedDate);
+        
+        eStartDate = formattedDate;
+        
+        if (isDateNotFuturistic) {
+            
+            $("#startdateErrorMessage").hide();             
+            
+            let selectedCurrencyType = $('#empCurrency option:selected').text();
+            validateDateRageCurrency(selectedCurrencyType);
+
+           
+            let personBPNumber = $('#personBP').val();
+            $.ajax({
+                type: "GET",
+                url: "/ManageEmployments/ValidateEmployeeCommencementDate/",
+                data: { bPNumber: personBPNumber, valueDate: eStartDate },
+                success: function (response) {
+
+                    if (!response)
+                    {
+                        console.log(response == false);
+                        $("#NLEdateErrorMessage").show();
+                    }
+                        
+                        else
+                        $("#NLEdateErrorMessage").hide();
+
+                },
+                failure: function (response) {
+                    alert(response.responseText);
+                },
+                error: function (response) {
+                    alert(response.responseText);
+                }
+            });
+
+            
+
+        } else {
+            $("#startdateErrorMessage").show();
+        }
+    }
+
+    $('#empStartDate').datepicker({
+        dateFormat: 'dd/mm/yy',
+        onSelect: function(date) {            
+            checkIfDateIsFuturistic(date);
+        },maxDate:0,
+    });
+
+    $('#empEndDate').datepicker({
+        dateFormat: 'dd/mm/yy',
+        onSelect: function(date) {            
+            checkIfDateIsFuturistic(date);
+        },maxDate:0,
+    });
+    
+    $('#empStartDate').on('keyup paste keydown',function() {  
+        checkIfDateIsFuturistic($('#empStartDate').val());
+    });
+        
+    $("#empCurrency").on('change', function () { 
+        
+        let selectedCurrencyType = $('#empCurrency option:selected').text();
+        validateDateRageCurrency(selectedCurrencyType);
+        }
+    );
+
+    $("#empAdd").click(function () {
+        // var eStartDate = $("#empStartDate").val();
+        var eEndDate = $("#empEndDate").val();
+        var eStartSalary = $("#empStartSalary").val();
+        var eWorksNumber = $("#empWorksNumber").val();
+        var eWorkStation = $("#empWorkStation").val();
+        var eOccupation = $("#empOccupation").val();
+        var x = document.getElementById("empNatureOfEmp");
+        var eNatureOfEmp = x.options[x.selectedIndex].value;
+        var y = document.getElementById("empStatusEmp");
+        var etatusEmp = y.options[y.selectedIndex].value;
+        var p = document.getElementById("empCurrency");
+        var eCurrency = p.options[p.selectedIndex].value;
+        var z = document.getElementById("empMinistry");
+        var eMinistry = z.options[z.selectedIndex].value;
+        var reg = /(0[1-9]|[12][0-9]|3[01])[- /.](0[1-9]|1[012])[- /.](19|20)\d\d/;
+        var personBpn = $("#personBP").val();
+        var regex = /^[A-Za-z0-9 '-.]+$/;
+        // var hasError = false;
+
+        var start_date = $('#empStartDate').val();  //
+        var s_d = new Date(start_date.split("/").reverse().join("-"));
+        var s_dd = s_d.getDate();
+        var s_mm = s_d.getMonth() + 1;
+        var s_yy = s_d.getFullYear();
+        var formattedStartDate = s_mm + "/" + s_dd + "/" + s_yy
+        // var formattedStartDate = s_yy + "/" + s_mm + "/" + s_dd;
+        var date1 = new Date(formattedStartDate);
+
+        var end_date = eEndDate;
+        var e_d = new Date(end_date.split("/").reverse().join("-"));
+        var e_dd = e_d.getDate();
+        var e_mm = e_d.getMonth() + 1;
+        var e_yy = e_d.getFullYear();
+        var formattedEndDate = e_yy + "/" + e_mm + "/" + e_dd;
+        var date2 = new Date(formattedEndDate);
+
+        var now = new Date();
+        var d = new Date();
+        // var zigdate = new Date("05/04/2024");
+        
+        
+
+        // var futuremonths3Date = new Date(now.setMonth(now.getMonth() + 3));
+        var futuremonths3Date = new Date();
+        var historicalmonths3Date = new Date(d.setMonth(d.getMonth() - 3));
+
+        //  alert(futuremonths3Date + ' ' + historicalmonths3Date + ' ' + date1)
+
+        $("#divAddEmpError").empty();
+        $("#spOccupation").empty();
+        $("#spEmpStatus").empty();
+        $("#spEmpNature").empty();
+        $("#spCurrency").empty();
+        $("#spWorkStation").empty();
+        $("#spWorksNumber").empty();
+        $("#spStartSalary").empty();
+        $("#spEndDate").empty();
+        $("#spStartDate").empty();
+
+        if (eNatureOfEmp.length < 1) {
+            $("#spEmpNature").empty();
+            $("#spEmpNature").append('Please select the Nature of Employment.');
+            $('#empNatureOfEmp').focus();
+            hasError = true;
+        }
+
+        if (eOccupation.length < 2) {
+            $("#spOccupation").empty();
+            $("#spOccupation").append('Please select the Occupation.');
+            $('#empOccupation').focus();
+            hasError = true;
+        }
+
+        if (regex.test(eOccupation) == false && eOccupation > 1) {
+            $("#spOccupation").empty();
+            $("#spOccupation").append("Occupation should not contain special characters. Valid characters:(A-Z)(a-z)(0-9)('.-)");
+            $('#empOccupation').focus();
+            hasError = true;
+        }
+
+        if ((eOccupation.match(/'/g) || []).length > 1) {
+            $("#spOccupation").empty();
+            $("#spOccupation").append("Occupation should only contain one semi-colon.");
+            $('#empOccupation').focus();
+            hasError = true;
+        }
+
+        if (etatusEmp.length < 1) {
+            $("#spEmpStatus").empty();
+            $("#spEmpStatus").append('Please select the Status of Employment.');
+            $('#empStatusEmp').focus();
+            hasError = true;
+        }
+
+
+        if ((eWorksNumber.match(/'/g) || []).length > 1) {
+            $("#spWorksNumber").empty();
+            $("#spWorksNumber").append('Works Number should only contain one semi-colon.');
+            $('#empWorksNumber').focus();
+            hasError = true;
+        }
+
+        if (regex.test(eWorksNumber) == false && eWorksNumber > 1) {
+            $("#spWorksNumber").empty();
+            $("#spWorksNumber").append("Works Number should not contain special characters. Valid characters:(A-Z)(a-z)(0-9)('.-)");
+            $('#empWorksNumber').focus();
+            hasError = true;
+        }
+
+        if ((eWorkStation.match(/'/g) || []).length > 1) {
+            $("#spWorkStation").empty();
+            $("#spWorkStation").append('Work Station should only contain one semi-colon.');
+            $('#empWorkStation').focus();
+            hasError = true;
+        }
+
+        if (regex.test(eWorkStation) == false && eWorkStation > 1) {
+            $("#spWorkStation").empty();
+            $("#spWorkStation").append("Work Station should not contain special characters. Valid characters:(A-Z)(a-z)(0-9)('.-)");
+            $('#empWorkStation').focus();
+            hasError = true;
+        }
+
+        if (eStartDate.length < 1) {
+            $("#spStartDate").empty();
+            $("#spStartDate").append('Please select the employment Start Date.');
+            $('#empStartDate').focus();
+            hasError = true;
+        }
+       
+
+
+        if (eStartSalary.length < 1) {
+            $("#spStartSalary").empty();
+            $("#spStartSalary").append('Please select the employment starting salary.');
+            $('#empStartSalary').focus();
+            hasError = true;
+        }
+        
+        console.log(eStartDate);
+        console.log(start_date);
+        console.log(eStartDate.match(reg));
+
+        if (!start_date.match(reg) && start_date.length > 0) {
+            
+            $("#spStartDate").empty();
+            $("#spStartDate").append('Please enter a valid Start Date (format: dd/mm/yyyy)');
+            $('#empStartDate').focus();
+            hasError = true;
+        }
+
+        if (!eEndDate.match(reg) && eEndDate.length > 0) {
+            $("#spEndDate").empty();
+            $("#spEndDate").append('Please enter a valid End Date (format: dd/mm/yyyy)');
+            $('#empEndDate').focus();
+            hasError = true;
+        }
+
+        if (date1 > date2) {
+            $("#spEndDate").empty();
+            $("#spEndDate").append('End Date cannot be less than the Start Date');
+            $('#empEndDate').focus();
+            hasError = true;
+        }
+
+        if (Date.parse(date1) > Date.parse(futuremonths3Date)) {
+            $("#spStartDate").empty();
+            $("#spStartDate").append('Employment date cannot be greater than now.');
+            $('#empStartDate').focus();
+            hasError = true;
+        }
+
+        //if (date1 < historicalmonths3Date) {
+        //    $("#spStartDate").empty();
+        //    $("#spStartDate").append('Employment date should be within three months from today, please contact NSSA if employment range is more than 3 months.');
+        //    $('#empStartDate').focus();
+        //    hasError = true;
+        //}
+
+        if (hasError == true) {
+            return false;
+        }
+    });
+
+    //$(".datepickers").datepicker({
+    //    todayBtn: "linked",
+    //    language: "it",
+    //    clearBtn: true,
+    //    autoclose: true,
+    //    changeMonth: true,
+    //    changeYear: true,
+    //    todayHighlight: true,
+    //    //maxDate: "+3m",
+    //    dateFormat: 'dd/mm/yy'
+    //});
+
+</script>

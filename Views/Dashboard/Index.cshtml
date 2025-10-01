@@ -1,0 +1,114 @@
+﻿
+@{
+    ViewData["Title"] = "Home";
+    
+    Layout = "~/Views/Shared/_LayoutEmployee.cshtml";
+}
+
+<main>
+    <!-- Main page content-->
+    <div class="container mt-5">
+        <!-- Custom page header alternative example-->
+        <div class="d-flex justify-content-between align-items-sm-center flex-column flex-sm-row mb-4">
+            <div class="mr-4 mb-3 mb-sm-0">
+                <h1 class="mb-0">Home</h1>
+                <div class="small">
+                    <span class="font-weight-500 text-primary">@DateTime.Now.ToLongDateString()</span>
+                </div>
+            </div>
+        </div>
+
+        @*<br />*@
+        <div class="container mt-n10">
+            <div class="row">
+                <div class="col-xl-4 mb-4">
+                    <a class="card lift h-100" asp-controller="MyProfile" asp-action="Index">
+                        <div class="card-body d-flex justify-content-center flex-column">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div class="mr-3">
+                                    <i class="fas fa-user fa-2x text-info"></i>
+                                    <h5 class="text text-info">Member Details</h5>
+                                    <div class="text-muted small">View and amend  personal and contact details.</div>
+                                </div>
+                                <img src="~/img/profile.svg" alt="..." style="width: 8rem">
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-xl-4 mb-4">
+                    <a class="card lift h-100" asp-controller="MyDependants" asp-action="Index">
+                        <div class="card-body d-flex justify-content-center flex-column">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div class="mr-3">
+                                    <i class="fas fa-users fa-2x text-info"></i>
+                                    <h5 class="text text-info">Dependants</h5>
+                                    <div class="text-muted small">Add, amend and remove dependant details. You can also upload dependant supporting documents.</div>
+                                </div>
+                                <img src="~/img/Family.svg" alt="..." style="width: 8rem">
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-xl-4 mb-4">
+                    <a class="card lift h-100" asp-controller="MemberContributions" asp-action="Index">
+                        <div class="card-body d-flex justify-content-center flex-column">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div class="mr-3">
+                                    <i class="fa fa-fw fa-donate fa-2x text-info"></i>
+                                    <h5 class="text text-info">Contributions</h5>
+                                    <div class="text-muted small">View monthly contributions made to NSSA. You can generate annual contribution statement. </div>
+                                </div>
+                                <img src="~/img/salary.svg" alt="..." style="width: 8rem">
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-xl-4 mb-4">
+                    <a class="card lift h-100" asp-controller="MemberEmployments" asp-action="Index">
+                        <div class="card-body d-flex justify-content-center flex-column">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div class="mr-3">
+                                    <i class="fas fa-people-carry fa-2x text-info"></i>
+                                    <h5 class="text text-info">My Employments</h5>
+                                    <div class="text-muted small">View current and previous employments. You can generate employment history statement.</div>
+                                </div>
+                                <img src="~/img/browser-stats.svg" alt="..." style="width: 8rem">
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-xl-4 mb-4">
+                    <a class="card lift h-100" asp-controller="Claims" asp-action="Index">
+                        <div class="card-body d-flex justify-content-center flex-column">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div class="mr-3">
+                                    @*<i class="fas fa-file-invoice-dollar fa-2x text-info"></i>*@
+                                    <i class="fas fa-money-check-alt fa-2x text-info"></i>
+                                    <h5 class="text text-info">My Claims</h5>
+                                    <div class="text-muted small">View current and previous claims. You can view and submit claims.</div>
+                                </div>
+                                <img src="~/img/claim.svg" alt="..." style="width: 8rem">
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <!--Start of Tawk.to Script-->
+                <!--Start of Tawk.to Script-->
+                <script type="text/javascript">
+                    var Tawk_API = Tawk_API || {}, Tawk_LoadStart = new Date();
+                    (function () {
+                        var s1 = document.createElement("script"), s0 = document.getElementsByTagName("script")[0];
+                        s1.async = true;
+                        s1.src = 'https://embed.tawk.to/5fd07c96a1d54c18d8f1d60a/default';
+                        s1.charset = 'UTF-8';
+                        s1.setAttribute('crossorigin', '*');
+                        s0.parentNode.insertBefore(s1, s0);
+                    })();
+                </script>
+                <!--End of Tawk.to Script-->
+            </div>
+        </div>
+
+
+    </div>
+</main>

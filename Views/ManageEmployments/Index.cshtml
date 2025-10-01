@@ -1,0 +1,100 @@
+﻿@{
+    ViewData["Title"] = "Manage Employment";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- Content Header (Page header) -->
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="fas fa-users" aria-hidden="true"></i> Manage Employment</h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item active">Manage Employment</li>
+                </ol>
+            </div>
+        </div>
+    </div><!-- /.container-fluid -->
+</section>
+
+
+<div class="loadingSearch" id="loadingSearch" style="visibility: hidden;"></div>
+<div class="card card-info">
+    <div class="card-header">
+        <h3 class="card-title"><i class="fa fa-search"></i> Find Person</h3>
+    </div>
+    <div class="card-body">
+
+        <div class="row">
+            <div class="col-sm-1">
+                <label>Search By:</label>
+            </div>
+            <div class="col-sm-2">
+                <select class="form-control form-control-sm select2" id="selectFilterBy" name="selectFilterBy">
+                    <option value="SSN">Social Security Number</option>
+                    <option value="BPN">Business Partner Number</option>
+                    <option value="NID">Zimbabwe Identity Number</option>
+                    <option value="FID">Foreign Identity Number</option>
+                </select>
+            </div> &nbsp;
+            <div class="col-sm-3">
+                <div class="input-group input-group-sm">
+                    <input type="text" class="form-control" placeholder="Enter Social Security Number(SSN)" id="searchPhrase" name="searchPhrase" required min="5">
+                    <span class="input-group-append">
+                        <button type="button" class="btn btn-info btn-flat" id="btnPersonSearch" name="btnPersonSearch"><i class="fa fa-search"></i></button>
+                    </span>
+                </div>
+            </div>
+
+        </div>
+        <br />
+        <div id="PersonDet"></div>
+    </div>
+</div>
+
+<div class="modal fade" id="aModal" tabindex="-1" role="dialog" aria-labelledby="aModalLabel"
+     aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="aModalLabel">Message</h4>
+            </div>
+            <div class="modal-body">
+                @ViewBag.Result
+            </div>
+            <div class="modal-footer">
+                <a asp-controller="Employees" asp-action="ManageEmployment" class="btn btn-info">OK</a>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $("#selectFilterBy").change(function () {
+        var hasHdr = $("#selectFilterBy").val();
+        if (hasHdr === "SSN") {
+            $('#searchPhrase').attr('placeholder', 'Enter Social Security Number(SSN)');
+            $("#searchPhrase").removeAttr('readonly');
+        }
+        else if (hasHdr === "BPN") {
+            $('#searchPhrase').attr('placeholder', 'Enter Business Partner Number(BPN)');
+            $("#searchPhrase").removeAttr('readonly');
+        }
+        else if (hasHdr === "NID") {
+            $('#searchPhrase').attr('placeholder', 'Enter National Identity Number(e.g 63-123456A63)');
+            $("#searchPhrase").removeAttr('readonly');
+        }
+        else if (hasHdr === "FID") {
+                $('#searchPhrase').attr('placeholder', 'Enter National Identity Number');
+                $("#searchPhrase").removeAttr('readonly');
+        }
+        else {
+            $('#searchPhrase').attr('placeholder', '');
+            $("#searchPhrase").removeAttr('readonly');
+        }
+    });
+</script>

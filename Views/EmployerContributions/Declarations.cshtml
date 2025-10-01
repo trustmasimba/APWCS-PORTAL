@@ -1,0 +1,74 @@
+﻿@{
+    ViewData["Title"] = "Contribution Declarations";
+
+    Layout = "~/Views/Shared/_LayoutStaff.cshtml";
+}
+
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="fas fa-user"></i> @ViewData["Title"]</h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    @*<li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                        <li class="breadcrumb-item active">Company Details</li>*@
+                </ol>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<div class="card">
+    <div class="loadingMask" id="loadingMask" style="visibility: hidden;"></div>
+    <div class="card-header bg-info text-white">
+        <i class="fa fa-filter" aria-hidden="true"></i> Contribution Declarations Filter
+    </div>
+    <div class="card-body text-sm">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="row">
+            <div class="col-sm-2">
+                <label>
+                    SSR Number:
+                </label>
+            </div>
+            <div class="col-sm-3">
+                <input type="text" class="form-control form-control-sm bg-white" placeholder="SSR Number" id="txtSSR" name="txtSSR" onblur="FindActiveEmployerBySSR(this)" />
+            </div>
+            <div class="col-sm-6">
+                <span class="text-black-50" id="spTradeName" name="spTradeName"></span>
+            </div>
+        </div>
+        <span class="text-danger" id="spEmployerSSRError" name="spEmployerSSRError"></span>
+        <br />
+        <div class="row">
+            <div class="col-sm-2">
+                <label>
+                    BP Number:
+                </label>
+            </div>
+            <div class="col-sm-3">
+            <input type="text" class="form-control form-control-sm bg-white" placeholder="BP Number" id="txtEmployerBPN" name="txtEmployerBPN" onblur="FindActiveEmployerByBPN(this)" />
+            </div>
+            <div class="col-sm-6">
+                    
+            </div>
+        </div>
+        <span class="text-danger" id="spEmployerBPError" name="spEmployerBPError"></span>
+        <br />
+        <div class="row">
+                
+            <div class="col-sm-4 col-md-offset-4">
+                <button class="btn btn-sm btn-info text-white btnSubmit" id="btnGetDeclarations" name="btnGetDeclarations" @*disabled*@>
+                    <i class="fa fa-paper-plane"></i> Submit
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="placeHolder">
+
+</div>

@@ -1,0 +1,71 @@
+ALTER   procedure [P4Portal].[uspGetContributionsHeaderWithMultiCurrencyOld]
+(	
+
+
+           @Period   nvarchar(4),
+           @SSRNumber   nvarchar(9),
+						@Currency varchar(10)   
+
+)
+as
+begin
+	
+		set dateformat dmy;	   
+	   --declare @Period   nvarchar(4)
+	   declare @perioddate datetime;
+	   declare @YearPrefix nvarchar(4);
+
+	   --set  @Currency   = (select top 1 [CurrencyName] from [COL].[tblCurrency] where [IsBaseCurrency]= 1)
+	   --set @Period='2005'
+	   if  left(@Period,2)>= 94
+	   begin 
+	    set @YearPrefix='19'
+	   end 
+	   else 
+	   begin
+	   	    set @YearPrefix='20'
+	   end
+
+	  set @perioddate= Concat('01/',right(@Period,2),'/',@YearPrefix+left(@Period,2));
+
+
+	  IF EXISTS(Select Period, SSRNumber, NumberOfEmployeesPOBS, NumberOfEmployeesAPWCS,
+	 TotalInsurableEarningsPOBS, TotalInsurableEarningsAPWCS, DateCaptured,IsNull(InspectionStatus, 'N') As InspectionStatus
+	 ,[Currency],[Rate],[CreationSource]
+	  from REG.tblContributionsHeader
+	  where  SSRNumber = @SSRNumber and Period =@Period and Currency = @Currency)
+
+
+	   with mycet as
+	   (
+         Select @Period as Period, ContributionPercentage,MaximumInsurableEarnings from Reg.tblP4Settings 
+		 where @perioddate>=FromDate and  @perioddate<=ToDate 
+		)
+
+	Select  h.Period, SSRNumber, NumberOfEmployeesPOBS, NumberOfEmployeesAPWCS,
+	 TotalInsurableEarningsPOBS, TotalInsurableEarningsAPWCS, DateCaptured,IsNull(InspectionStatus, 'N') As InspectionStatus, p.ContributionPercentage,p.MaximumInsurableEarnings
+	       --,IsNull(h.[Currency],'ZWL') as Currency
+			,case 
+			when	h.[Currency]= '' or 
+			h.[Currency] is null  then @Currency 
+			else h.[Currency]
+			end as Currency 
+
+		   ,IsNull(h.[Rate],1.00) as ContributionsConversionRate,IsNull(h.[CreationSource],'') as CreationSource
+	  from REG.tblContributionsHeader h inner join mycet p
+	  on h.Period=p.Period
+	  where  SSRNumber = @SSRNumber and h.Period =@Period and h.Currency = @Currency
+
+	  ELSE
+
+	   with mycet as
+	   (
+         Select @Period as Period, ContributionPercentage,MaximumInsurableEarnings from Reg.tblP4Settings 
+		 where @perioddate>=FromDate and  @perioddate<=ToDate 
+		)
+
+	Select  p.Period, @SSRNumber As SSRNumber, 0 As NumberOfEmployeesPOBS, 0 As NumberOfEmployeesAPWCS,
+	 0.00 As TotalInsurableEarningsPOBS, 0.00 As TotalInsurableEarningsAPWCS, getdate() As DateCaptured,'N' As InspectionStatus, p.ContributionPercentage,p.MaximumInsurableEarnings
+	        ,@Currency as Currency,1.00 as ContributionsConversionRate,'' CreationSource     
+	  from mycet p
+end

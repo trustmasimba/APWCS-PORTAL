@@ -1,0 +1,67 @@
+﻿@model bool
+
+@{
+    ViewData["Title"] = "Certificate Verification";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="card-title">Certificate Verification</h3>
+                </div>
+                <div class="card-body text-center">
+                    @if (Model)
+                    {
+                        <div class="alert alert-success">
+                            <i class="fas fa-check-circle fa-3x mb-3"></i>
+                            <h4>This certificate is valid</h4>
+                            <p>The certificate has been verified and is authentic.</p>
+                        </div>
+                        <div class="certificate-details mt-4">
+                            <h5>Certificate Details</h5>
+                            <p>Verified on: @DateTime.Now.ToString("f")</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-danger">
+                            <i class="fas fa-times-circle fa-3x mb-3"></i>
+                            <h4>Certificate Not Valid</h4>
+                            <p>The certificate could not be verified or may have been tampered with.</p>
+                        </div>
+                    }
+
+                    <div class="mt-4">
+                        <a href="/" class="btn btn-primary">
+                            <i class="fas fa-home"></i> Return Home
+                        </a>
+                        <a href="mailto:certificates@nssa.org.zw" class="btn btn-secondary">
+                            <i class="fas fa-envelope"></i> Report Issue
+                        </a>
+                    </div>
+                </div>
+                <div class="card-footer text-muted">
+                    <small>NSSA Zimbabwe Certificate Verification System</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .certificate-details {
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .alert i {
+            margin-bottom: 15px;
+        }
+    </style>
+}

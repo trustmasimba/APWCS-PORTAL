@@ -1,0 +1,41 @@
+﻿@model Portal.Accidents.Dtos.APWCSSubmissionResultViewModel
+@{
+    ViewData["Title"] = "Claim Submission Result";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+        
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            @if (Model.Success)
+            {
+                <div class="alert alert-success mt-5">
+                    <h4 class="alert-heading">Success!</h4>
+                    <p>@Model.Message</p>
+                    <hr>
+                    <p class="mb-0">
+                        <strong>Reference Number:</strong> @(Model.ReferenceNumber ?? "Pending")<br>
+                        <strong>Submission Date:</strong> @Model.SubmissionDate.ToString("f")
+                    </p>
+                </div>
+
+                <div class="text-center mt-4">
+                    <a href="@Url.Action("Index", "APWCSNonMemberClaimRegistration")" class="btn btn-primary">Return to Home</a>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-danger mt-5">
+                    <h4 class="alert-heading">Submission Failed</h4>
+                    <p>@Model.Message</p>
+                </div>
+
+                <div class="text-center mt-4">
+                    <a href="javascript:history.back()" class="btn btn-secondary">Go Back</a>
+                    <a href="@Url.Action("DisplayAPWCSContactDetails", "APWCSNonMemberClaimRegistration")" class="btn btn-primary">Try Again</a>
+                </div>
+            }
+        </div>
+    </div>
+</div>

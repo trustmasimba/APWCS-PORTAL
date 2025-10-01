@@ -1,0 +1,211 @@
+﻿@using Portal.Claims.Dtos;
+
+@{
+    ViewData["Title"] = "Claims";
+    Layout = "~/Views/Shared/_LayoutEmployee.cshtml";
+}
+
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4>
+                    <i class="fas fa-user-edit" aria-hidden="true"></i> @ViewData["Title"]
+                </h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item">
+                        <a asp-controller="Dashboard" asp-action="Index">Home</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-controller="MemberContributions" asp-action="Index">@ViewData["Title"] </a>
+                    </li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</section>
+
+@*<br />*@
+
+<div class="row mb-2">
+    <button id="trick" type="button" hidden class="btn btn-sm btn-info" data-toggle="modal" data-target="#claimStatementModal">Claim Statement</button>
+</div>
+
+<div id="placeHolderHere"></div>
+
+
+@if (ViewBag.Claims != null)
+{
+
+    <div class="table-responsive-sm">
+        <table id="ClaimsTable" class="display table-hover table-sm table-striped" style="width:100%; font-size:12px">
+            <thead>
+                <tr>
+                    <th class="text-center">
+                        <b>Full Name</b>
+                    </th>
+                    <th class="text-center">
+                        <b>SSN Number</b>
+                    </th>
+                    <th class="text-center">
+                        <b>Pension Amount</b>
+                    </th>
+                    <th class="text-center">
+                        <b>Scheme Type</b>
+                    </th>
+                    <th class="text-center">
+                        <b>Claim Type</b>
+                    </th>
+                    <th class="text-center">
+                        <b>Effective Date</b>
+                    </th>
+                    <th class="text-center">
+                        <b>Claim Status</b>
+                    </th>
+                    <th class="text-center">
+                        <b>Action</b>
+                    </th>
+                    <th class="text-center" hidden>
+                        <b>Principal BP</b>
+                    </th>
+                    <th class="text-center" hidden>
+                        <b>Claim Sequence</b>
+                    </th>
+                    <th class="text-center" hidden>
+                        <b>ClaimTypeCode</b>
+                    </th>
+                    <th class="text-center" hidden>
+                        <b>BeneficiaryBP</b>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+
+                @foreach (ClaimsResponseDto item in (IEnumerable<ClaimsResponseDto>)ViewBag.Claims)
+                {
+
+                    <tr>
+                        <td class="text-center">@String.Concat(item.BeneficiaryFirstName, " ", item.BeneficiarySurname)</td>
+                        <td class="text-center">@item.BeneficiarySSNumber</td>
+                        <td class="text-center">@item.PensionAmount</td>
+                        <td class="text-center">@item.SchemeType</td>
+                        <td class="text-center">@item.ClaimType</td>
+                        <td class="text-center">@item.EffectiveDate.ToShortDateString()</td>
+                        <td class="text-center">@item.StatusDescription</td>
+
+
+                        <td class="text-center">
+                            <div class="row text-center">
+                                @*@Html.ActionLink(" Payment Details", "GetPensionerPayments", "Claims", new { BeneficiaryBPNumber = item.BeneficiaryBPNumber, ClaimSequence = item.ClaimSequence, ClaimTypeCode = item.ClaimTypeCode },
+                                new { @class = "btn btn-sm btn-success fas fa-eye", title = "Confirm" })
+                                &nbsp;*@
+                                <button type="button" class="btn btn-sm btn-warning text-dark modal-toggle" data-toggle="ajax-modal" data-target="#claimStatementModal"
+                                        data-url="@Url.Action("GetStatementFilter", "Claims",
+                                                    new { BeneficiaryBP = item.BeneficiaryBPNumber, claimTypeCode = item.ClaimTypeCode,
+                                                        claimSequence = item.ClaimSequence, BeneficiarySSNumber=item.BeneficiarySSNumber,
+                                                        BeneficiaryFirstName=item.BeneficiaryFirstName, BeneficiarySurame=item.BeneficiarySurname,
+                                                        PrincipalMemberBPNumber=item.PrincipalMemberBPNumber, PrincipalMemberSSNumber=item.PrincipalMemberSSNumber,
+                                                        PrincipalMemberFirstName=item.PrincipalMemberFirstName, PrincipalMemberSurname=item.PrincipalMemberSurname,
+                                                        SchemeType=item.SchemeType, TotalRate=item.TotalRate, PensionAmount=item.PensionAmount,
+                                                        StatusDescription=item.StatusDescription, DateReceived=item.DateReceived,
+                                                        EffectiveDate=item.EffectiveDate, StartDate=item.StartDate, EndDate=item.EndDate,
+                                                        RegionName=item.RegionName, LastPaymentDate=item.LastPaymentDate, DateCaptured=item.DateCaptured,
+                                                        CapturedBy=item.CapturedBy, OfficeName=item.OfficeName, PayeeSequence=item.PayeeSequence })">
+                                    <i class="fas fa-print"></i> Statement
+                                </button> &nbsp;
+                            </div>
+                        </td>
+                        <td class="text-center" hidden>@item.PrincipalMemberBPNumber</td>
+                        <td class="text-center" hidden>@item.ClaimSequence</td>
+                        <td class="text-center" hidden>@item.ClaimTypeCode</td>
+                        <td class="text-center" hidden>@item.BeneficiaryBPNumber</td>
+
+                    </tr>
+
+                    @*<tr>
+                            <td colspan="9" class="hiddenRow">
+                                <div class="accordian-body collapse" id="demo1">
+                                    <div class="row" style="width:1000px;height:40px">
+                                        <div class="col-md-3">
+                                            <ul class="nav nav-pills flex-column bg-gradient-white">
+                                                <li class="nav-item">
+                                                    @Html.ActionLink("Claim Status History", "GetClaimStatusHistory", "Claims", new { PrincipalMemberBPNumber = item.PrincipalMemberBPNumber, ClaimSequence = item.ClaimSequence, ClaimTypeCode = item.ClaimTypeCode })
+                                                </li>
+
+                                            </ul>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>*@
+                }
+            </tbody>
+        </table>
+     </div>
+
+}
+else
+{
+<hr />
+<br />
+<div class="text-center">
+    <h4><i class="fas fa-exclamation-triangle text-warning"></i> Ooops! No claims record found!.</h4>
+</div>
+}
+
+<div id="ClaimDetails">
+    
+</div>
+
+
+
+<script type="text/javascript">
+
+    $(function () {
+
+        let placeHolderHere = $('#placeHolderHere');
+        $('button[data-toggle="ajax-modal"]').click(function (event) {
+            var url = $(this).data('url');
+            var decodedUrl = decodeURIComponent(url);
+            //alert(decodedUrl);
+            $.get(decodedUrl).done(function (data) {
+                //alert(data);
+                placeHolderHere.html(data);
+                $('#trick').click();
+                //PlaceHolderElement.find('.modal').modal('show');
+            })
+
+        })
+
+        placeHolderHere.on('click', '[data-save="modal"]', function (event) {
+            event.preventDefault();
+            var actionUrl = form.attr('action');
+            var sendData = form.serialize();
+            $.post(actionUrl, sendData).done(function (data) {
+                placeHolderHere.find('.modal').modal('hide');
+            })
+        })
+    })
+</script>
+
+<script type="text/javascript">
+    $('.accordian-body').on('show.bs.collapse', function () {
+        $(this).closest("table")
+            .find(".collapse.in")
+            .not(this)
+            .collapse('toggle')
+    })
+
+   
+
+</script>
+<style>
+    .hiddenRow {
+        padding: 0 !important;
+    }
+
+   
+</style>

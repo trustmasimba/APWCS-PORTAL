@@ -1,0 +1,73 @@
+﻿@model List<Portal.Staff.WifiRequest.Dtos.WifiPasswordRequestDto>
+
+@{
+    ViewData["Title"] = "Wifi Access Request";
+
+    Layout = "~/Views/Shared/_LayoutStaff.cshtml";
+}
+
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="fas fa-list"></i> @ViewData["Title"]</h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    @*<li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                        <li class="breadcrumb-item active">Company Details</li>*@
+                </ol>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+@if (Model != null && Model.Count() != 0)
+{
+    <table id="wifitables" class="display table-hover table-sm table-striped" style="width:100%; font-size:12px">
+        <thead>
+            <tr>
+                <th class="text-center"><b>Request ID</b></th>
+                <th class="text-center"><b>Serial Number</b></th>
+                <th class="text-center"><b>Guest Name</b></th>
+                <th class="text-center"><b>Company Name</b></th>
+                <th class="text-center"><b>Person Visited</b></th>
+                <th class="text-center"><b>Reason For Access</b></th>
+                <th class="text-center"><b>Number Of Tickets</b></th>
+
+                <th class="text-center"><b>Approval Status</b></th>
+                <th class="text-center"><b>Approver Notes</b></th>
+                <th class="text-center"><b>Date Approved</b></th>
+
+            </tr>
+        </thead>
+        <tbody>
+
+            @foreach (Portal.Staff.WifiRequest.Dtos.WifiPasswordRequestDto item in Model)
+            {
+
+                <tr class="text-sm-center">
+                    <td class="text-center">@item.RequestID</td>
+                    <td class="text-center">@item.SerialNumber</td>
+                    <td class="text-center">@item.GuestName</td>
+                    <td class="text-center">@item.Companyname</td>
+                    <td class="text-center">@item.PersonVisited</td>
+                    <td class="text-center">@item.ReasonForAccess</td>
+                    <td class="text-center">@item.NumberOfTickets</td>
+                    <td class="text-center">@item.ApprovalStatus</td>
+                    <td class="text-center">@item.ApproverNotes</td>
+                    <td class="text-center">@item.DateApproved</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <div class="col-sm-4 col-sm-6 mx-auto text-center">
+        <img class="col-sm-4 col-sm-6 col-sm-8" src="~/img/no_data.svg" />
+        <h3 class="center"><strong>Ooops!... no results found.</strong></h3>
+    </div>
+    <br />
+}

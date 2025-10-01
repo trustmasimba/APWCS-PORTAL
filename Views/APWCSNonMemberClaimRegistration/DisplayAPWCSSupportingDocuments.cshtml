@@ -1,0 +1,705 @@
+﻿@using Microsoft.AspNetCore.Http
+@model Portal.Accidents.Dtos.APWCSDisplayPrincipalMemberDetailsViewModel
+@inject IHttpContextAccessor HttpContextAccessor
+
+@{
+    ViewData["Title"] = "Supporting Documents";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+
+    // Session handling
+    ISession session = HttpContextAccessor.HttpContext?.Session;
+    string eventName = session?.GetString("ClaimReason") ?? "Accident";
+}
+
+<style>
+    .answers-container {
+        padding-top: 5px !important;
+        font-size: 14px !important;
+    }
+
+    .col-sm-5 span {
+        margin-right: 10px !important;
+        font-size: 15px !important;
+    }
+
+    input[type="checkbox"], input[type="radio"] {
+        accent-color: #17a2b8;
+    }
+
+    .text-sm {
+        font-size: 14px !important;
+    }
+
+    .col-form-label {
+        font-weight: normal !important;
+    }
+
+    .button-container {
+        margin-top: 20px;
+        padding: 15px 0;
+        border-top: 1px solid #ddd;
+    }
+
+    .error-message {
+        display: none;
+        font-size: 13px;
+        margin-top: 5px;
+    }
+
+    .cancel-button {
+        display: none;
+        margin-left: 10px;
+    }
+
+    .file-info {
+        font-size: 12px;
+        color: #6c757d;
+        margin-top: 5px;
+    }
+
+    .additional-docs-section {
+        display: none;
+    }
+
+    .checkbox-container {
+        background-color: #f8f9fa;
+        padding: 10px 15px;
+        border-radius: 5px;
+        margin: 15px 0;
+    }
+
+    /* Compact layout styles */
+    .compact-row {
+        margin: 8px 0 !important;
+        border-bottom: 1px solid #f0f0f0;
+        padding-bottom: 8px;
+        align-items: center;
+    }
+
+        .compact-row:last-of-type {
+            border-bottom: none;
+        }
+
+    .compact-label {
+        padding-top: 6px;
+        padding-bottom: 6px;
+    }
+
+    .file-input-container {
+        padding-top: 6px;
+        padding-bottom: 6px;
+    }
+
+    .file-input-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 4px;
+    }
+
+    .section-divider {
+        margin: 12px 0;
+        border-bottom: 1px solid #eee;
+    }
+
+    .section-title {
+        font-size: 1rem;
+        margin-bottom: 8px;
+    }
+
+    /* Validation styles */
+    .is-invalid {
+        border-color: #dc3545 !important;
+    }
+
+    .invalid-feedback {
+        display: none;
+        width: 100%;
+        margin-top: 0.25rem;
+        font-size: 80%;
+        color: #dc3545;
+    }
+
+    .is-invalid ~ .invalid-feedback {
+        display: block;
+    }
+</style>
+
+<div class="content-wrapper p-sm-5">
+    <h3>
+        <i class="fa fa-edit"></i> @ViewData["Title"]
+    </h3>
+    <div class="row">
+        <div class="col-md-3">
+            <ul class="nav nav-pills flex-column">
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" href="#">
+                        1. Worker Main Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" href="#">
+                        2. Employment Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" href="#">
+                        3. Accident Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" href="#">
+                        4. Accident Description <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active text-dark" style="background-color: #ffc107;">
+                        5. Supporting Documents
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active" style="background-color: #b5b6b7;">
+                        6. Contact Details
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <div class="col-md-9">
+            <form method="post" asp-controller="APWCSNonMemberClaimRegistration"
+                  asp-action="SaveDocumentsDescriptionAndNavigate"
+                  id="supportingDocsForm"
+                  enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card card-light">
+                            <div class="card-header">
+                                <h3 class="card-title">Supporting Documents</h3>
+                            </div>
+                            <div class="form-horizontal">
+                                <div class="card-body" id="documentErrors">
+                                    <!-- Display TempData messages -->
+                                    @if (TempData["Error"] != null)
+                                    {
+                                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                            <i class="fas fa-exclamation-circle"></i> @TempData["Error"]
+                                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                                <span aria-hidden="true">&times;</span>
+                                            </button>
+                                        </div>
+                                    }
+
+                                    <div class="row compact-row">
+                                        <div class="col-sm-12 text-sm text-danger col-form-label">
+                                            <span class="text-danger">*</span>
+                                            Make sure that all your documents are certified before you upload them.
+                                        </div>
+                                    </div>
+
+                                    <!-- Validation Messages - Hidden by default -->
+                                    <div class="row mb-2">
+                                        <div class="col-12">
+                                            <div class="alert alert-danger d-none" id="duplicateFileErrorMsg">
+                                                <i class="fas fa-exclamation-circle"></i> You are not allowed to attach the same file more than once.
+                                            </div>
+                                            <div class="alert alert-danger d-none" id="fileSizeErrorMsg">
+                                                <i class="fas fa-exclamation-circle"></i> File size should not be greater than 2MB.
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Required Documents Section -->
+                                    <div class="section-divider">
+                                        <div class="col-12">
+                                            <h6 class="text-primary section-title">Required Documents</h6>
+                                        </div>
+                                    </div>
+
+                                    <!-- WCIF14 Form -->
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            WCIF14 Form:
+                                            <span class="text-danger">*</span>
+                                            <br>
+                                            <small class="text-muted" style="font-size: 90% !important;">
+                                                (Official WCIF14 claim form)
+                                            </small>
+                                        </label>
+
+                                        <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                            <div class="file-input-row">
+                                                <input type="file" name="WCIF14" class="btn btn-sm btn-default"
+                                                       id="wcif14" required>
+                                                <button style="padding: 4px 18px;"
+                                                        class="btn btn-sm btn-danger cancel-button" type="button" data-target="wcif14">
+                                                    Cancel
+                                                </button>
+                                            </div>
+
+                                            <div class="error-message text-danger" id="wcif14ErrorMsg">
+                                                File size should not be greater than 2MB
+                                            </div>
+                                            <div class="invalid-feedback">Please upload the WCIF14 form.</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Birth Certificate -->
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            Birth Certificate:
+                                            <span class="text-danger">*</span>
+                                            <br>
+                                            <small class="text-muted" style="font-size: 90% !important;">
+                                                (Certified copy of birth certificate)
+                                            </small>
+                                        </label>
+
+                                        <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                            <div class="file-input-row">
+                                                <input type="file" name="BirthCertificate" class="btn btn-sm btn-default"
+                                                       id="birthCertificate" required>
+                                                <button style="padding: 4px 18px;"
+                                                        class="btn btn-sm btn-danger cancel-button" type="button" data-target="birthCertificate">
+                                                    Cancel
+                                                </button>
+                                            </div>
+
+                                            <div class="error-message text-danger" id="birthCertificateErrorMsg">
+                                                File size should not be greater than 2MB
+                                            </div>
+                                            <div class="invalid-feedback">Please upload the birth certificate.</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- National ID -->
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            National ID:
+                                            <span class="text-danger">*</span>
+                                            <br>
+                                            <small class="text-muted" style="font-size: 90% !important;">
+                                                (Copy of valid national identification)
+                                            </small>
+                                        </label>
+
+                                        <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                            <div class="file-input-row">
+                                                <input type="file" name="NationalId" class="btn btn-sm btn-default"
+                                                       id="nationalId" required>
+                                                <button style="padding: 4px 18px;"
+                                                        class="btn btn-sm btn-danger cancel-button" type="button" data-target="nationalId">
+                                                    Cancel
+                                                </button>
+                                            </div>
+
+                                            <div class="error-message text-danger" id="nationalIdErrorMsg">
+                                                File size should not be greater than 2MB
+                                            </div>
+                                            <div class="invalid-feedback">Please upload the national ID.</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Pay Slip -->
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            Pay Slip:
+                                            <span class="text-danger">*</span>
+                                            <br>
+                                            <small class="text-muted" style="font-size: 90% !important;">
+                                                (Contributor's payslip)
+                                            </small>
+                                        </label>
+
+                                        <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                            <div class="file-input-row">
+                                                <input type="file" name="PaySlip" class="btn btn-sm btn-default"
+                                                       id="paySlip" required>
+                                                <button style="padding: 4px 18px;"
+                                                        class="btn btn-sm btn-danger cancel-button" type="button" data-target="paySlip">
+                                                    Cancel
+                                                </button>
+                                            </div>
+
+                                            <div class="error-message text-danger" id="paySlipErrorMsg">
+                                                File size should not be greater than 2MB
+                                            </div>
+                                            <div class="invalid-feedback">Please upload the pay slip.</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Bank Statement -->
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            Bank Statement:
+                                            <span class="text-danger">*</span>
+                                            <br>
+                                            <small class="text-muted" style="font-size: 90% !important;">
+                                                (Beneficiary's current bank statement)
+                                            </small>
+                                        </label>
+
+                                        <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                            <div class="file-input-row">
+                                                <input type="file" name="BankStatement" class="btn btn-sm btn-default"
+                                                       id="bankStatement" required>
+                                                <button style="padding: 4px 18px;"
+                                                        class="btn btn-sm btn-danger cancel-button" type="button" data-target="bankStatement">
+                                                    Cancel
+                                                </button>
+                                            </div>
+
+                                            <div class="error-message text-danger" id="bankStatement-info">
+                                                File size should not be greater than 2MB
+                                            </div>
+                                            <div class="invalid-feedback">Please upload the pay slip.</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Checkbox for Additional Documents -->
+                                    <div class="checkbox-container">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="additionalDocsCheckbox">
+                                            <label class="form-check-label" for="additionalDocsCheckbox">
+                                                Do you want to attach additional documents?
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <!-- Buttons Container - Will be positioned dynamically -->
+                                    <div class="row button-container" id="buttonsContainer">
+                                        <div class="col-12">
+                                            <a asp-controller="APWCSNonMemberClaimRegistration" asp-action="Close" class="btn btn-warning btn-md mr-2">
+                                                Cancel
+                                            </a>
+                                            <a class="btn btn-info btn-md mr-2"
+                                               asp-controller="APWCSNonMemberClaimRegistration"
+                                               asp-action="DisplayAPWCSAccidentDescription">
+                                                <i class="fas fa-step-backward"></i> Previous
+                                            </a>
+                                            <button type="submit" class="btn btn-info btn-md" id="btnSubmitSupportingDocs">
+                                                Next <i class="fas fa-step-forward"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Additional Documents Section -->
+                                    <div class="additional-docs-section" id="additionalDocumentsSection">
+                                        <div class="section-divider">
+                                            <div class="col-12">
+                                                <h6 class="text-primary section-title">Additional Documents (If Applicable)</h6>
+                                            </div>
+                                        </div>
+
+                                        <!-- Police Report -->
+                                        <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;">
+                                            <label class="col-sm-6 text-sm col-form-label">
+                                                Police Report:
+
+                                                <br>
+                                                <small class="text-muted" style="font-size: 90% !important;">
+                                                    (Official police report if applicable)
+                                                </small>
+                                            </label>
+
+                                            <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                                <div class="file-input-row">
+                                                    <input type="file" name="PoliceReport" class="btn btn-sm btn-default"
+                                                           id="policeReport">
+                                                    <button style="padding: 4px 18px;"
+                                                            class="btn btn-sm btn-danger cancel-button" type="button" data-target="policeReport">
+                                                        Cancel
+                                                    </button>
+                                                </div>
+
+                                                <div class="error-message text-danger" id="policeReportErrorMsg">
+                                                    File size should not be greater than 2MB
+                                                </div>
+
+                                            </div>
+                                        </div>
+
+                                        <!-- Marriage Certificate -->
+                                        <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;">
+                                            <label class="col-sm-6 text-sm col-form-label">
+                                                Marriage Certificate:
+
+                                                <br>
+                                                <small class="text-muted" style="font-size: 90% !important;">
+                                                    (Certified copy of marriage certificate)
+                                                </small>
+                                            </label>
+
+                                            <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                                <div class="file-input-row">
+                                                    <input type="file" name="MarriageCertificate" class="btn btn-sm btn-default"
+                                                           id="marriageCertificate">
+                                                    <button style="padding: 4px 18px;"
+                                                            class="btn btn-sm btn-danger cancel-button" type="button" data-target="marriageCertificate">
+                                                        Cancel
+                                                    </button>
+                                                </div>
+
+                                                <div class="error-message text-danger" id="marriageCertificateErrorMsg">
+                                                    File size should not be greater than 2MB
+                                                </div>
+
+                                            </div>
+                                        </div>
+
+                                        <!-- Death Certificate -->
+                                        <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;">
+                                            <label class="col-sm-6 text-sm col-form-label">
+                                                Death Certificate:
+
+                                                <br>
+                                                <small class="text-muted" style="font-size: 90% !important;">
+                                                    (Certified copy of death certificate if applicable)
+                                                </small>
+                                            </label>
+
+                                            <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                                <div class="file-input-row">
+                                                    <input type="file" name="DeathCertificate" class="btn btn-sm btn-default"
+                                                           id="deathCertificate">
+                                                    <button style="padding: 4px 18px;"
+                                                            class="btn btn-sm btn-danger cancel-button" type="button" data-target="deathCertificate">
+                                                        Cancel
+                                                    </button>
+                                                </div>
+
+                                                <div class="error-message text-danger" id="deathCertificateErrorMsg">
+                                                    File size should not be greater than 2MB
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Store uploaded files to check for duplicates
+            const uploadedFiles = new Set();
+
+            // Function to format file size
+            function formatFileSize(bytes) {
+                if (bytes === 0) return '0 Bytes';
+                const k = 1024;
+                const sizes = ['Bytes', 'KB', 'MB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+
+            // Function to show/hide cancel button and file info
+            function toggleFileUI(inputId) {
+                const input = $(`#${inputId}`);
+                const cancelBtn = $(`button[data-target="${inputId}"]`);
+                const fileInfo = $(`#${inputId}-info`);
+
+                if (input[0].files.length > 0) {
+                    const file = input[0].files[0];
+                    fileInfo.text(`${file.name} (${formatFileSize(file.size)})`);
+                    cancelBtn.show();
+                    input.removeClass('is-invalid'); // Remove invalid class when file is selected
+                } else {
+                    fileInfo.text('');
+                    cancelBtn.hide();
+                }
+            }
+
+            // Function to reposition buttons based on checkbox state
+            function repositionButtons() {
+                const buttonsContainer = $('#buttonsContainer');
+                const checkboxContainer = $('.checkbox-container');
+                const additionalDocsSection = $('#additionalDocumentsSection');
+
+                if ($('#additionalDocsCheckbox').is(':checked')) {
+                    // Move buttons after additional documents section
+                    buttonsContainer.detach().insertAfter(additionalDocsSection);
+                } else {
+                    // Move buttons after checkbox container
+                    buttonsContainer.detach().insertAfter(checkboxContainer);
+                }
+            }
+
+            // Initialize UI for all file inputs
+            $('input[type="file"]').each(function() {
+                toggleFileUI(this.id);
+            });
+
+            // Initialize button position
+            repositionButtons();
+
+            // File input change event
+            $('input[type="file"]').on('change', function() {
+                const input = $(this);
+                const inputId = this.id;
+                const errorMsg = $(`#${inputId}ErrorMsg`);
+                const file = this.files[0];
+
+                // Reset error messages
+                errorMsg.hide();
+                $('#duplicateFileErrorMsg').addClass('d-none');
+                $('#fileSizeErrorMsg').addClass('d-none');
+                input.removeClass('is-invalid');
+
+                // If no file selected, update UI and return
+                if (!file) {
+                    toggleFileUI(inputId);
+                    // Remove from uploaded files set
+                    uploadedFiles.delete(inputId);
+                    return;
+                }
+
+                // Check file size (max 2MB)
+                if (file.size > 2 * 1024 * 1024) {
+                    $('#fileSizeErrorMsg').removeClass('d-none');
+                    errorMsg.show();
+                    input.val('');
+                    input.addClass('is-invalid');
+                    toggleFileUI(inputId);
+                    return;
+                }
+
+                // Check for duplicate file names
+                let isDuplicate = false;
+                $('input[type="file"]').each(function() {
+                    if (this.id !== inputId && this.files.length > 0) {
+                        if (this.files[0].name === file.name) {
+                            isDuplicate = true;
+                            return false; // Break the loop
+                        }
+                    }
+                });
+
+                if (isDuplicate) {
+                    $('#duplicateFileErrorMsg').removeClass('d-none');
+                    input.val('');
+                    input.addClass('is-invalid');
+                    toggleFileUI(inputId);
+                    return;
+                }
+
+                // If all validations pass, add to uploaded files and update UI
+                uploadedFiles.add(inputId);
+                toggleFileUI(inputId);
+            });
+
+            // Cancel button click event
+            $('.cancel-button').on('click', function() {
+                const targetId = $(this).data('target');
+                const input = $(`#${targetId}`);
+                input.val('');
+                uploadedFiles.delete(targetId);
+                toggleFileUI(targetId);
+                input.removeClass('is-invalid');
+
+                // Hide error messages when canceling
+                $(`#${targetId}ErrorMsg`).hide();
+                $('#duplicateFileErrorMsg').addClass('d-none');
+                $('#fileSizeErrorMsg').addClass('d-none');
+            });
+
+            // Checkbox for additional documents
+            $('#additionalDocsCheckbox').on('change', function() {
+                if (this.checked) {
+                    $('#additionalDocumentsSection').slideDown(300, function() {
+                        // Reposition buttons after animation completes
+                        repositionButtons();
+                    });
+                } else {
+                    $('#additionalDocumentsSection').slideUp(300, function() {
+                        // Reposition buttons after animation completes
+                        repositionButtons();
+                    });
+
+                    // Clear additional document inputs when hiding
+                    $('#additionalDocumentsSection input[type="file"]').each(function() {
+                        $(this).val('');
+                        toggleFileUI(this.id);
+                        uploadedFiles.delete(this.id);
+                    });
+                }
+            });
+
+            // Form submission - SIMPLE VALIDATION ONLY
+            $('#supportingDocsForm').on('submit', function(e) {
+                // Check if all required fields are filled
+                let isValid = true;
+                const requiredFields = ['wcif14', 'birthCertificate', 'nationalId', 'paySlip', 'bankStatement'];
+
+                // Reset all invalid states
+                $('.is-invalid').removeClass('is-invalid');
+
+                requiredFields.forEach(fieldId => {
+                    const input = $(`#${fieldId}`);
+                    if (input[0].files.length === 0) {
+                        isValid = false;
+                        input.addClass('is-invalid');
+                    }
+                });
+
+                if (!isValid) {
+                    e.preventDefault(); // Only prevent default if validation fails
+
+                    // Scroll to first error
+                    const firstError = $('.is-invalid').first();
+                    if (firstError.length) {
+                        $('html, body').animate({
+                            scrollTop: firstError.offset().top - 100
+                        }, 500);
+                    }
+
+                    // Show alert message
+                    showToast('danger', 'Please upload all required documents before proceeding.');
+                    return;
+                }
+
+                // Show loading state but allow normal form submission
+                $('#btnSubmitSupportingDocs').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Processing...');
+
+                // Form will submit normally - no AJAX interference
+            });
+
+            // Enhanced toast notification function
+            function showToast(type, message) {
+                $('.toast-notification').remove();
+
+                var alertClass = 'alert-' + type;
+                var iconClass = '';
+
+                switch(type) {
+                    case 'success': iconClass = 'fas fa-check-circle'; break;
+                    case 'danger': iconClass = 'fas fa-exclamation-circle'; break;
+                    case 'warning': iconClass = 'fas fa-exclamation-triangle'; break;
+                    case 'info': iconClass = 'fas fa-info-circle'; break;
+                    default: iconClass = 'fas fa-info-circle';
+                }
+
+                const toast = `<div class="alert ${alertClass} alert-dismissible fade show toast-notification" role="alert"
+                                    style="position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 350px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                    <i class="${iconClass}"></i> ${message}
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>`;
+
+                $('body').append(toast);
+
+                setTimeout(() => {
+                    $('.toast-notification').alert('close');
+                }, 5000);
+            }
+        });
+    </script>
+}

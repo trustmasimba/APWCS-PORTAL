@@ -1,0 +1,744 @@
+﻿@model Portal.Staff.FactoryInspection.Dtos.FactoryInspectionViewModel
+
+@{
+    ViewData["Title"] = "Factory Inspection";
+    Layout = "~/Views/Shared/_LayoutStaff.cshtml";
+}
+
+<div class="container-fluid">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    <!-- Factory Search Form -->
+    <form asp-action="Search" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="border rounded p-2 mb-2">
+            <!-- Validation summary for model-level errors -->
+            <div class="text-danger mb-2">
+                @Html.ValidationSummary(excludePropertyErrors: true)
+            </div>
+
+            <div class="row g-2 align-items-center">
+                <!-- First Row -->
+                <div class="col-auto d-flex align-items-center">
+                    <label class="col-form-label me-1">Factory Number:</label>
+                    <input asp-for="FactoryNumber"
+                           class="form-control form-control-sm me-3"
+                           style="width:90px;" />
+                </div>
+
+                <div class="col-auto d-flex align-items-center">
+                    <label class="col-form-label me-1">Business Partner:</label>
+                    <input asp-for="BusinessPartner"
+                           class="form-control form-control-sm"
+                           style="width:130px;" />
+                    <span asp-validation-for="BusinessPartner" class="text-danger ms-1"></span>
+                </div>
+
+                <div class="col-auto d-flex align-items-center ms-5">
+                    <label class="col-form-label me-1">Address:</label>
+                    <input asp-for="Address"
+                           class="form-control form-control-sm"
+                           style="width:280px; margin-right: 20px;"
+                           readonly />
+
+                    <button type="submit" class="btn btn-sm btn-outline-secondary me-4">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                   
+                </div>
+
+                <div class="col-auto d-flex align-items-center ms-3">
+                    
+                    <button type="button" class="btn btn-sm btn-outline-info" data-toggle="collapse" data-target="#advancedSearch" aria-expanded="false">
+                        <i class="fas fa-filter"></i> Advanced Search
+                    </button>
+
+                </div>
+            </div>
+
+            <div class="row g-2 align-items-center mt-2">
+                <!-- Second Row -->
+                <div class="col-auto d-flex align-items-center">
+                    <label class="col-form-label me-1"> Name:</label>
+                    <input asp-for="FactoryName"
+                           class="form-control form-control-sm "
+                           style="min-width:280px;"
+                           readonly />
+                </div>
+                <div class="col-auto d-flex align-items-center">
+                    <label class="col-form-label me-1">Trading Status:</label>
+                    <input asp-for="TradingStatus"
+                           class="form-control form-control-sm"
+                           style="width:90px;"
+                           readonly />
+                </div>
+                <div class="col-auto d-flex align-items-center ms-auto">
+                    <label class="col-form-label me-1">Registration Year:</label>
+                    <input asp-for="RegistrationYear"
+                           class="form-control form-control-sm"
+                           style="width:70px;"
+                           readonly />
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <!-- Only show inspection form if we have factory results -->
+    @if (!string.IsNullOrEmpty(Model.FactoryName))
+    {
+        <!-- Inspection Form for Send for Approval -->
+        <form asp-action="SendForApproval" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+
+            <!-- Hidden fields to preserve factory search results -->
+            <input asp-for="FactoryNumber" type="hidden" />
+            <input asp-for="BusinessPartner" type="hidden" />
+            <input asp-for="FactoryName" type="hidden" />
+            <input asp-for="Address" type="hidden" />
+            <input asp-for="TradingStatus" type="hidden" />
+            <input asp-for="RegistrationYear" type="hidden" />
+
+            <!-- Inspection Details Tabs -->
+            <ul class="nav nav-tabs" id="inspectionTabs" role="tablist">
+                <li class="nav-item">
+                    <a class="nav-link active"
+                       data-toggle="tab"
+                       href="#details"
+                       role="tab"
+                       aria-controls="details"
+                       aria-selected="true">
+                        Inspection Details
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link"
+                       data-toggle="tab"
+                       href="#ablution-facilities"
+                       role="tab"
+                       aria-controls="ablution-facilities"
+                       aria-selected="false">
+                        Ablution Facilities
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link"
+                       data-toggle="tab"
+                       href="#notes-findings"
+                       role="tab"
+                       aria-controls="notes-findings"
+                       aria-selected="false">
+                        Notes on Findings
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link"
+                       data-toggle="tab"
+                       href="#documents"
+                       role="tab"
+                       aria-controls="documents"
+                       aria-selected="false">
+                        Documents
+                    </a>
+                </li>
+            </ul>
+
+            <div class="tab-content border p-2">
+                <!-- Inspection Details Tab -->
+                <div class="tab-pane fade show active" id="details" role="tabpanel">
+                    <div class="row">
+                        <!-- Defects Section -->
+                        <div class="col-8">
+                            <fieldset class="border p-2">
+                                <legend class="float-none w-auto" style="font-size: 1rem;">Tick where there are Defects</legend>
+
+                                @if (Model.Defects != null && Model.Defects.Any())
+                                {
+                                    <div class="row">
+                                        @for (int col = 0; col < 3; col++)
+                                        {
+                                            <div class="col-4">
+                                                @foreach (var defect in Model.Defects.Where((d, idx) => idx % 3 == col))
+                                                {
+                                                    var index = Model.Defects.IndexOf(defect);
+                                                    <div class="form-check" style="margin-bottom: 0.3rem;">
+                                                        <input asp-for="Defects[index].IsChecked"
+                                                               class="form-check-input"
+                                                               id="chk_@defect.DefectId" />
+                                                        <label class="form-check-label" for="chk_@defect.DefectId" style="font-size: 0.9rem;">
+                                                            @defect.DefectName
+                                                        </label>
+                                                        <!-- Hidden fields to preserve defect data -->
+                                                        <input asp-for="Defects[index].DefectId" type="hidden" />
+                                                        <input asp-for="Defects[index].DefectCode" type="hidden" />
+                                                        <input asp-for="Defects[index].DefectName" type="hidden" />
+                                                        <input asp-for="Defects[index].Category" type="hidden" />
+                                                        <input asp-for="Defects[index].DisplayOrder" type="hidden" />
+                                                    </div>
+                                                }
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    <p class="text-muted">No defects available. Please contact administrator.</p>
+                                }
+                            </fieldset>
+                        </div>
+
+                        <!-- Contact and Inspection Details -->
+                        <div class="col-4">
+                            <div class="mb-2">
+                                <label style="font-size: 0.9rem;">Contact Name:</label>
+                                <input asp-for="ContactName" class="form-control form-control-sm" />
+                            </div>
+                            <div class="mb-2">
+                                <label style="font-size: 0.9rem;">Email Address:</label>
+                                <input asp-for="EmailAddress" type="email" class="form-control form-control-sm" />
+                            </div>
+                            <div class="mb-2">
+                                <label style="font-size: 0.9rem;">Phone Number:</label>
+                                <input asp-for="PhoneNumber" class="form-control form-control-sm" />
+                            </div>
+
+                            <div class="row">
+                                <div class="col">
+                                    <label style="font-size: 0.9rem;">Inspection Date:</label>
+                                    <input asp-for="InspectionDate" type="date" class="form-control form-control-sm" />
+                                </div>
+                                <div class="col">
+                                    <label style="font-size: 0.9rem;">Inspected By:</label>
+                                    <input asp-for="InspectedBy" class="form-control form-control-sm" readonly />
+                                </div>
+                            </div>
+
+                            <div class="row mt-2">
+                                <div class="col">
+                                    <label style="font-size: 0.9rem;">Date of Next Inspection:</label>
+                                    <input asp-for="NextInspectionDate" type="date" class="form-control form-control-sm" />
+                                </div>
+                                <div class="col">
+                                    <label style="font-size: 0.9rem;">Currency:</label>
+                                    <select asp-for="Currency" class="form-select form-select-sm">
+                                        <option value="ZWL">ZWL</option>
+                                        <option value="USD">USD</option>
+                                    </select>
+                                    <input asp-for="CurrencyAmount" type="number" step="0.01" class="form-control form-control-sm mt-1" placeholder="Amount" />
+                                </div>
+                            </div>
+
+                            <div class="row mt-2">
+                                <div class="col">
+                                    <label style="font-size: 0.9rem;">Registration Fee:</label>
+                                    <input asp-for="RegistrationFee" type="number" step="0.01" class="form-control form-control-sm" />
+                                </div>
+                                <div class="col">
+                                    <label style="font-size: 0.9rem;">Receipt Number:</label>
+                                    <input asp-for="ReceiptNumber" class="form-control form-control-sm" />
+                                </div>
+                            </div>
+
+                            <div class="mt-2">
+                                <label style="font-size: 0.9rem;">Compliance status:</label>
+                                <select asp-for="ComplianceStatus" class="form-select form-select-sm">
+                                    <option value="">-- select --</option>
+                                    <option value="Pending">Pending</option>
+                                    <option value="Compliant">Compliant</option>
+                                    <option value="Non-Compliant">Non-Compliant</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ablution Facilities Tab -->
+                <div class="tab-pane fade" id="ablution-facilities" role="tabpanel">
+                    <div class="bg-light p-2 mb-2">
+                        <!-- Date Range and Comments -->
+                        <div class="row mb-2">
+                            <div class="col-md-2">
+                                <label class="form-label" style="font-size: 0.9rem;">From Date:</label>
+                                <input asp-for="AblutionFromDate" type="date" class="form-control form-control-sm" style="width: 130px;" />
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label" style="font-size: 0.9rem;">To Date:</label>
+                                <input asp-for="AblutionToDate" type="date" class="form-control form-control-sm" style="width: 130px;" />
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label" style="font-size: 0.9rem;">Comments:</label>
+                                <input asp-for="AblutionComments" class="form-control form-control-sm" />
+                            </div>
+                        </div>
+
+                        <!-- Number of Employees -->
+                        <div class="mb-2">
+                            <h6 style="font-size: 1rem; margin-bottom: 0.5rem;">Number of Employees</h6>
+                            <table class="table table-bordered table-sm">
+                                <thead class="table-secondary">
+                                    <tr>
+                                        <th style="width: 80px; font-size: 0.85rem;">Gender</th>
+                                        <th style="width: 100px; font-size: 0.85rem;">Management</th>
+                                        <th style="width: 80px; font-size: 0.85rem;">Staff</th>
+                                        <th style="width: 80px; font-size: 0.85rem;">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Male</strong></td>
+                                        <td><input asp-for="MaleManagement" type="number" class="form-control form-control-sm employee-calc" data-type="male" style="width: 70px;" /></td>
+                                        <td><input asp-for="MaleStaff" type="number" class="form-control form-control-sm employee-calc" data-type="male" style="width: 70px;" /></td>
+                                        <td><input type="number" class="form-control form-control-sm male-total" readonly style="width: 70px;" /></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Female</strong></td>
+                                        <td><input asp-for="FemaleManagement" type="number" class="form-control form-control-sm employee-calc" data-type="female" style="width: 70px;" /></td>
+                                        <td><input asp-for="FemaleStaff" type="number" class="form-control form-control-sm employee-calc" data-type="female" style="width: 70px;" /></td>
+                                        <td><input type="number" class="form-control form-control-sm female-total" readonly style="width: 70px;" /></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Toilet Facilities -->
+                        <div class="mb-2">
+                            <h6 style="font-size: 1rem; margin-bottom: 0.5rem;">Toilet Facilities</h6>
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-sm">
+                                    <thead class="table-secondary">
+                                        <tr>
+                                            <th rowspan="2" style="font-size: 0.8rem;"></th>
+                                            <th colspan="4" class="text-center" style="font-size: 0.8rem;">Management</th>
+                                            <th colspan="4" class="text-center" style="font-size: 0.8rem;">Staff</th>
+                                        </tr>
+                                        <tr>
+                                            <th style="font-size: 0.8rem;">Urinals</th>
+                                            <th style="font-size: 0.8rem;">Wash Basins</th>
+                                            <th style="font-size: 0.8rem;">Shower</th>
+                                            <th style="font-size: 0.8rem;">Water Cistern</th>
+                                            <th style="font-size: 0.8rem;">Urinals</th>
+                                            <th style="font-size: 0.8rem;">Wash Basins</th>
+                                            <th style="font-size: 0.8rem;">Shower</th>
+                                            <th style="font-size: 0.8rem;">Water Cistern</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>Count</strong></td>
+                                            <td><input asp-for="MgmtUrinals" type="number" class="form-control form-control-sm" style="width: 60px;" /></td>
+                                            <td><input asp-for="MgmtWashBasins" type="number" class="form-control form-control-sm" style="width: 60px;" /></td>
+                                            <td><input asp-for="MgmtShower" type="number" class="form-control form-control-sm" style="width: 60px;" /></td>
+                                            <td><input asp-for="MgmtWaterCistern" type="number" class="form-control form-control-sm" style="width: 60px;" /></td>
+                                            <td><input asp-for="StaffUrinals" type="number" class="form-control form-control-sm" style="width: 60px;" /></td>
+                                            <td><input asp-for="StaffWashBasins" type="number" class="form-control form-control-sm" style="width: 60px;" /></td>
+                                            <td><input asp-for="StaffShower" type="number" class="form-control form-control-sm" style="width: 60px;" /></td>
+                                            <td><input asp-for="StaffWaterCistern" type="number" class="form-control form-control-sm" style="width: 60px;" /></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Lockers/Change/Meal/Rest Room -->
+                        <div class="mb-2">
+                            <h6 style="font-size: 1rem; margin-bottom: 0.5rem;">Lockers/Change/Meal/Rest Room</h6>
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-sm">
+                                    <thead class="table-secondary">
+                                        <tr>
+                                            <th style="font-size: 0.8rem;">Gender</th>
+                                            <th colspan="4" class="text-center" style="font-size: 0.8rem;">Management</th>
+                                            <th colspan="4" class="text-center" style="font-size: 0.8rem;">Staff</th>
+                                            <th style="font-size: 0.8rem;">Seq:</th>
+                                        </tr>
+                                        <tr>
+                                            <th></th>
+                                            <th style="font-size: 0.8rem;">Change Room</th>
+                                            <th style="font-size: 0.8rem;">Lockers</th>
+                                            <th style="font-size: 0.8rem;">Meal Rooms</th>
+                                            <th style="font-size: 0.8rem;">Rest Rooms</th>
+                                            <th style="font-size: 0.8rem;">Change Room</th>
+                                            <th style="font-size: 0.8rem;">Lockers</th>
+                                            <th style="font-size: 0.8rem;">Meal Rooms</th>
+                                            <th style="font-size: 0.8rem;">Rest rooms</th>
+                                            <th rowspan="3"><input asp-for="AblutionSeq" type="number" class="form-control form-control-sm" style="width:50px;" /></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>Male</strong></td>
+                                            <td><input asp-for="MgmtChangeRoom" type="number" class="form-control form-control-sm" style="width: 60px;" /></td>
+                                            <td><input asp-for="MgmtLockers" type="number" class="form-control form-control-sm" style="width: 60px;" /></td>
+                                            <td><input asp-for="MgmtMealRooms" type="number" class="form-control form-control-sm" style="width: 60px;" /></td>
+                                            <td><input asp-for="MgmtRestRooms" type="number" class="form-control form-control-sm" style="width: 60px;" /></td>
+                                            <td><input asp-for="StaffChangeRoom" type="number" class="form-control form-control-sm" style="width: 60px;" /></td>
+                                            <td><input asp-for="StaffLockers" type="number" class="form-control form-control-sm" style="width: 60px;" /></td>
+                                            <td><input asp-for="StaffMealRooms" type="number" class="form-control form-control-sm" style="width: 60px;" /></td>
+                                            <td><input asp-for="StaffRestRooms" type="number" class="form-control form-control-sm" style="width: 60px;" /></td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Female</strong></td>
+                                            <td colspan="8" class="p-1">
+                                                <div class="d-flex">
+                                                    <input type="number" class="form-control form-control-sm me-1" readonly value="1" style="width: 60px;" />
+                                                    <input type="number" class="form-control form-control-sm" readonly value="1" style="width: 60px;" />
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-success btn-sm" id="update-ablution-btn">Update</button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="clear-ablution-btn">Clear</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notes on Findings Tab -->
+                <div class="tab-pane fade" id="notes-findings" role="tabpanel">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="mb-2">
+                                <label asp-for="GeneralFindings" style="font-size: 0.9rem; font-weight: 600;">General Findings:</label>
+                                <textarea asp-for="GeneralFindings" class="form-control form-control-sm" rows="2" placeholder="Enter general inspection findings..."></textarea>
+                            </div>
+                            <div class="mb-2">
+                                <label asp-for="SafetyObservations" style="font-size: 0.9rem; font-weight: 600;">Safety Observations:</label>
+                                <textarea asp-for="SafetyObservations" class="form-control form-control-sm" rows="2" placeholder="Enter safety-related observations..."></textarea>
+                            </div>
+                            <div class="mb-2">
+                                <label asp-for="ComplianceNotes" style="font-size: 0.9rem; font-weight: 600;">Compliance Notes:</label>
+                                <textarea asp-for="ComplianceNotes" class="form-control form-control-sm" rows="2" placeholder="Enter compliance-related notes..."></textarea>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-2">
+                                        <label asp-for="RecommendedActions" style="font-size: 0.9rem; font-weight: 600;">Recommended Actions:</label>
+                                        <textarea asp-for="RecommendedActions" class="form-control form-control-sm" rows="2" placeholder="Enter recommended corrective actions..."></textarea>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-2">
+                                        <label asp-for="TimelineForCorrections" style="font-size: 0.9rem; font-weight: 600;">Timeline for Corrections:</label>
+                                        <textarea asp-for="TimelineForCorrections" class="form-control form-control-sm" rows="2" placeholder="Enter timeline for corrections..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Documents Tab -->
+                <div class="tab-pane fade" id="documents" role="tabpanel">
+                    <div class="mb-2">
+                        <p class="text-muted">Please attach relevant documents for your inspection</p>
+                    </div>
+
+                    <div id="document-container">
+                        <div class="row mb-2 document-row">
+                            <div class="col-md-5">
+                                <label class="form-label" style="font-size: 0.9rem;">Document Name</label>
+                                <input type="text" class="form-control form-control-sm" name="DocumentNames[0]" placeholder="" />
+                            </div>
+                            <div class="col-md-5">
+                                <label class="form-label" style="font-size: 0.9rem;">Choose File</label>
+                                <input type="file" class="form-control form-control-sm" name="DocumentFiles[0]" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" />
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button type="button" class="btn btn-outline-danger btn-sm remove-document" style="display: none;">Remove</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-2">
+                        <button type="button" id="add-document-btn" class="btn btn-success btn-sm">Add Another Document</button>
+                    </div>
+
+                    <div class="mt-2">
+                        <small class="text-muted">Supported formats: PDF, DOC, DOCX, JPG, JPEG, PNG. Maximum file size: 5MB per file.</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-bar text-center mt-3">
+                <button type="submit" class="btn btn-success btn-sm">Send for Approval</button>
+                <button type="button" class="btn btn-light border btn-sm" onclick="window.location.href='@Url.Action("Index")'">Clear</button>
+                <button type="button" class="btn btn-danger btn-sm">Decline</button>
+            </div>
+        </form>
+    }
+</div>
+
+<style>
+    
+    .form-check {
+        margin-bottom: .3rem;
+    }
+
+    
+    .inspection-card {
+        background: white;
+        border: 2px solid #e9ecef;
+        border-radius: 12px;
+        padding: 1.5rem;
+        text-align: center;
+        transition: all 0.3s ease;
+        height: 180px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .inspection-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .inspection-card.clickable {
+            cursor: pointer;
+            border-color: #dee2e6;
+        }
+
+            .inspection-card.clickable:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+                border-color: #667eea;
+            }
+
+        .inspection-card.current-page {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border-color: #667eea;
+        }
+
+    .inspection-icon {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        color: #6c757d;
+        transition: all 0.3s ease;
+    }
+
+        .inspection-icon.boiler {
+            color: #dc3545;
+        }
+
+        .inspection-icon.elevator {
+            color: #17a2b8;
+        }
+
+    .inspection-card.clickable:hover .inspection-icon {
+        transform: scale(1.1);
+        color: #667eea;
+    }
+
+    .inspection-card h6 {
+        color: #495057;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        font-size: 1.1rem;
+    }
+
+    .inspection-card .badge {
+        font-size: 0.75rem;
+        padding: 0.35rem 0.8rem;
+        border-radius: 20px;
+    }
+
+   
+    .bg-gradient {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    
+    a:hover .inspection-card.clickable {
+        text-decoration: none;
+    }
+</style>
+
+@section Scripts {
+    <script>
+        // Add "Select All" / "Clear All" functionality for defects
+        function toggleAllDefects(checked) {
+            $('input[type="checkbox"][name*="Defects"]').prop('checked', checked);
+        }
+
+        // Add buttons dynamically if defects are present
+        $(document).ready(function() {
+            if ($('.form-check input[type="checkbox"]').length > 0) {
+                $('legend:contains("Tick where there are Defects")').after(
+                    '<div class="mb-2">' +
+                    '<button type="button" class="btn btn-sm btn-outline-primary me-2" onclick="toggleAllDefects(true)">Select All</button>' +
+                    '<button type="button" class="btn btn-sm btn-outline-secondary" onclick="toggleAllDefects(false)">Clear All</button>' +
+                    '</div>'
+                );
+            }
+
+            // Document upload functionality
+            let documentIndex = 1;
+
+            // Add another document row
+            $('#add-document-btn').click(function() {
+                const newRow = `
+                    <div class="row mb-2 document-row">
+                        <div class="col-md-5">
+                            <label class="form-label" style="font-size: 0.9rem;">Document Name</label>
+                            <input type="text" class="form-control form-control-sm" name="DocumentNames[${documentIndex}]" placeholder="e.g., CV, Cover Letter, Certificate" />
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label" style="font-size: 0.9rem;">Choose File</label>
+                            <input type="file" class="form-control form-control-sm" name="DocumentFiles[${documentIndex}]" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" />
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button type="button" class="btn btn-outline-danger btn-sm remove-document">Remove</button>
+                        </div>
+                    </div>
+                `;
+                $('#document-container').append(newRow);
+                documentIndex++;
+                updateRemoveButtons();
+            });
+
+            // Remove document row
+            $(document).on('click', '.remove-document', function() {
+                $(this).closest('.document-row').remove();
+                updateRemoveButtons();
+            });
+
+            // Update remove button visibility
+            function updateRemoveButtons() {
+                const rows = $('.document-row');
+                if (rows.length === 1) {
+                    $('.remove-document').hide();
+                } else {
+                    $('.remove-document').show();
+                }
+            }
+
+            // File size validation
+            $(document).on('change', 'input[type="file"]', function() {
+                const maxSize = 5 * 1024 * 1024; // 5MB in bytes
+                const file = this.files[0];
+
+                if (file && file.size > maxSize) {
+                    alert('File size exceeds 5MB limit. Please choose a smaller file.');
+                    $(this).val(''); // Clear the file input
+                }
+            });
+
+            // Ablution tab functionality
+            // Calculate employee totals
+            $(document).on('input', '.employee-calc', function() {
+                calculateEmployeeTotals();
+            });
+
+            function calculateEmployeeTotals() {
+                // Calculate male total
+                const maleManagement = parseInt($('input[name="MaleManagement"]').val()) || 0;
+                const maleStaff = parseInt($('input[name="MaleStaff"]').val()) || 0;
+                $('.male-total').val(maleManagement + maleStaff);
+
+                // Calculate female total
+                const femaleManagement = parseInt($('input[name="FemaleManagement"]').val()) || 0;
+                const femaleStaff = parseInt($('input[name="FemaleStaff"]').val()) || 0;
+                $('.female-total').val(femaleManagement + femaleStaff);
+            }
+
+            // Load existing ablution data from factory registration
+            $('a[href="#ablution-facilities"]').on('shown.bs.tab', function() {
+                loadAblutionData();
+            });
+
+            function loadAblutionData() {
+                const factoryNumber = $('input[name="FactoryNumber"]').val();
+                const businessPartner = $('input[name="BusinessPartner"]').val();
+
+                if (factoryNumber || businessPartner) {
+                    // Call controller action to get ablution data
+                    $.ajax({
+                        url: '@Url.Action("GetAblutionData", "FactoryInspection")',
+                        type: 'GET',
+                        data: {
+                            factoryNumber: factoryNumber,
+                            businessPartner: businessPartner
+                        },
+                        success: function(data) {
+                            if (data.success && data.ablutionData) {
+                                populateAblutionForm(data.ablutionData);
+                            }
+                        },
+                        error: function() {
+                            console.log('Could not load ablution data');
+                        }
+                    });
+                }
+            }
+
+            function populateAblutionForm(data) {
+                // Populate date and comments fields
+                if (data.fromDate) $('input[name="AblutionFromDate"]').val(data.fromDate);
+                if (data.toDate) $('input[name="AblutionToDate"]').val(data.toDate);
+                if (data.comments) $('input[name="AblutionComments"]').val(data.comments);
+
+                // Populate employee counts
+                if (data.maleManagement) $('input[name="MaleManagement"]').val(data.maleManagement);
+                if (data.femaleManagement) $('input[name="FemaleManagement"]').val(data.femaleManagement);
+                if (data.maleStaff) $('input[name="MaleStaff"]').val(data.maleStaff);
+                if (data.femaleStaff) $('input[name="FemaleStaff"]').val(data.femaleStaff);
+
+                // Populate toilet facilities
+                if (data.mgmtUrinals) $('input[name="MgmtUrinals"]').val(data.mgmtUrinals);
+                if (data.mgmtWashBasins) $('input[name="MgmtWashBasins"]').val(data.mgmtWashBasins);
+                if (data.mgmtShower) $('input[name="MgmtShower"]').val(data.mgmtShower);
+                if (data.mgmtWaterCistern) $('input[name="MgmtWaterCistern"]').val(data.mgmtWaterCistern);
+
+                if (data.staffUrinals) $('input[name="StaffUrinals"]').val(data.staffUrinals);
+                if (data.staffWashBasins) $('input[name="StaffWashBasins"]').val(data.staffWashBasins);
+                if (data.staffShower) $('input[name="StaffShower"]').val(data.staffShower);
+                if (data.staffWaterCistern) $('input[name="StaffWaterCistern"]').val(data.staffWaterCistern);
+
+                // Populate lockers/change/meal/rest rooms
+                if (data.mgmtChangeRoom) $('input[name="MgmtChangeRoom"]').val(data.mgmtChangeRoom);
+                if (data.mgmtLockers) $('input[name="MgmtLockers"]').val(data.mgmtLockers);
+                if (data.mgmtMealRooms) $('input[name="MgmtMealRooms"]').val(data.mgmtMealRooms);
+                if (data.mgmtRestRooms) $('input[name="MgmtRestRooms"]').val(data.mgmtRestRooms);
+
+                if (data.staffChangeRoom) $('input[name="StaffChangeRoom"]').val(data.staffChangeRoom);
+                if (data.staffLockers) $('input[name="StaffLockers"]').val(data.staffLockers);
+                if (data.staffMealRooms) $('input[name="StaffMealRooms"]').val(data.staffMealRooms);
+                if (data.staffRestRooms) $('input[name="StaffRestRooms"]').val(data.staffRestRooms);
+
+                // Calculate totals after populating
+                calculateEmployeeTotals();
+            }
+
+            // Clear ablution form
+            $('#clear-ablution-btn').click(function() {
+                if (confirm('Are you sure you want to clear all ablution data?')) {
+                    $('#ablution-facilities input[type="number"]').val('');
+                    $('#ablution-facilities input[type="date"]').val('');
+                    $('#ablution-facilities input[type="text"]').val('');
+                    calculateEmployeeTotals();
+                }
+            });
+
+            // Update ablution data
+            $('#update-ablution-btn').click(function() {
+                alert('Ablution data will be updated when you submit the inspection form.');
+            });
+        });
+    </script>
+}

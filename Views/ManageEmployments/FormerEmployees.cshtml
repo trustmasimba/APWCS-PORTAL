@@ -1,0 +1,42 @@
+﻿@{
+    ViewData["Title"] = "Former Employees Listing";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="nav-icon fa fa-user-times"></i> Former Employees Listing</h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item active"> Former Employees Listing</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="table-responsive-sm">
+    
+        <table id="formerEmployeeTable" class="display table-hover table-sm table-striped" style="width:100%; font-size:12.5px">
+            <thead>
+                <tr>
+                    <th scope="col"><p>SSN</p></th>
+                    <th scope="col"><p>Surname</p></th>
+                    <th scope="col"><p>First Name</p></th>
+                    <th scope="col"><p>Id Number</p></th>
+                    <th scope="col"><p>Works Number</p></th>
+                    <th scope="col"><p>Sex</p></th>
+                    <th scope="col"><p>DOB</p></th>
+                    <th scope="col"><p>Start Date</p></th>
+                    <th scope="col"><p>End Date</p></th>
+                </tr>
+            </thead>
+        </table>
+</div>
+

@@ -1,0 +1,145 @@
+﻿<div id="massRegistrationModal" class="modal fade">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content" style="border: none !important;">
+            <form method="post" asp-controller="ManageEmployments" id="submitMassRegistrationModal" asp-action="MassRegistrationValidations" enctype="multipart/form-data">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="myModalLabel">
+                        <i class="fa fa-users"></i> Mass Registration
+                    </h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+
+                    <a href="~/theme/dist/MassRegistrationTemplate.xlsx" class="btn-link text-sm" download><i class="far fa-fw fa-file-excel"></i> Mass Employeee Registration Template</a>
+                    
+                    <div class="form-group-sm row">
+                        <div class="col-sm-12">
+                            <label class="col-sm-4 col-form-label "> Employees File<font class="text-danger">*</font></label>
+                            <div class="col-sm-12">
+                                <div class="custom-file ">
+                                    <input class="form-control custom-file-input " type="file" id="massRegistrationFile" name="massRegistrationFile">
+                                    <label class="custom-file-label">Choose File ....</label>
+                                </div>
+                            </div>
+                            <span id="spMRFile" name="spMRFile" class="text-danger text-xs"></span>
+                        </div>
+                        <div class="col-sm-12">
+                            &nbsp;
+
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="autoSizingCheck" name="hasHeader" checked>
+                                <label class="form-check-label" for="autoSizingCheck">
+                                    First row contains <u>column names</u>
+                                </label>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="modal-footer">
+                   <input type="button" class="btn btn-default btn-sm" data-dismiss="modal" value="Cancel">
+                    <input id="massRegistrationSubmit" type="submit" style="background-color: #17a2b8 !important; border-color: #17a2b8 !important;" class="btn btn-sm btn-success" value="Submit">
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        $('.custom-file-input').on("change", function () {
+            var fileLabel = $(this).next('.custom-file-label');
+            var files = $(this)[0].files;
+            if (files.length > 1) {
+                fileLabel.html(files.length + ' files selected');
+            } else if (files.length == 1) {
+                fileLabel.html(files[0].name);
+            }
+        });
+
+        document.getElementById("massRegistrationFile").addEventListener("change", validateFile2)
+        function validateFile2() {
+            const allowedExtensions = ['xls', 'xlsx', 'xlsb', 'csv'],
+                sizeLimit = 2000000;
+
+            const { name: fileName, size: fileSize } = this.files[0];
+
+            const fileExtension = fileName.split(".").pop();
+            $("#spMRFile").empty();
+            if (!allowedExtensions.includes(fileExtension)) {
+                $("#spMRFile").empty();
+                $("#spMRFile").append('Please upload excel or csv files only.');
+                $('#massRegistrationFile').focus();
+                $('#massRegistrationFile').value = null;
+            } else if (fileSize > sizeLimit) {
+                $("#spMRFile").empty();
+                $("#spMRFile").append('File size too large.');
+                $('#massRegistrationFile').focus();
+            }
+        }
+
+        $('#submitMassRegistrationModal').submit(function (event) {
+
+            var filepdetils = $("#massRegistrationFile").val();
+            var errmsg = $("#spMRFile").text();
+
+            if (errmsg.length > 0) {
+                return false;
+            }
+            if (filepdetils.length < 4 || filepdetils == "undefined") {
+                $("#spMRFile").empty();
+                $("#spMRFile").append('<p>Please please select a file. File name must be csv, xls or xlsx and file name must be 4 characters long.</p>');
+                $('#massRegistrationFile').focus();
+                return false;
+            }
+
+            if (idNumberTextValue) {
+                event.preventDefault();
+            }
+        });
+
+
+        //$("#massRegistrationSubmit").click(function (event) {
+        //    var formData = new FormData();
+
+        //    var filepdetils = $("#massRegistrationFile").val();
+        //    var hasHrds = "";
+        //    if ($('#customCheckbox2').is(":checked")) {
+        //        hasHrds = "true"
+        //    } else {
+        //        hasHrds = "false"
+        //    }
+        //    var errmsg = $("#spMRFile").text();
+
+        //    if (errmsg.length > 0) {
+        //        return false;
+        //    }
+        //    if (filepdetils.length < 4 || filepdetils == "undefined") {
+        //        $("#spMRFile").empty();
+        //        $("#spMRFile").append('<p>Please please select a file. File name must be csv, xls or xlsx and file name must be 4 characters long.</p>');
+        //        $('#massRegistrationFile').focus();
+        //        return false;
+        //    }
+
+        //    formData.append('hasHdr', hasHrds);
+        //    formData.append("file", document.getElementById('massRegistrationFile').files[0]);
+        //    $('#massRegistrationModal').modal('hide');
+        //    event.preventDefault();
+        //    //$.ajax({
+        //    //    url: "/ManageEmployments/MassRegistrationValidations",
+        //    //    type: 'POST',
+        //    //    cache: false,
+        //    //    contentType: false,
+        //    //    processData: false,
+        //    //    data: formData
+        //    //    //,
+        //    //    //success: function (response) {
+        //    //    //    //alert(response);
+        //    //    //}
+        //    //});
+        //});
+
+    });
+</script>

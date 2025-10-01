@@ -1,0 +1,28 @@
+﻿@{
+    ViewData["Title"] = "New Company Registration";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+}
+
+
+<script>
+    $('#btnMainDetailsNext').on('click', function (e) {
+        alert('here')
+        e.preventDefault();
+        var formData = $('#frmMainDetails').serialize();
+        $.post('/RegisterEmployer/MainDetails', formData, function (response) {
+            alert('res')
+            $("#partialBodyContent").empty().append(response);
+        });
+    });
+</script>
+
+<script>
+    $(function () {
+        $("input[type = 'submit']").click(function () {
+            var $fileUpload = $("input[type='file']");
+            if (parseInt($fileUpload.get(0).files.length) > 3) {
+                alert("You are only allowed to upload a maximum of 3 files");
+            }
+        });
+    });
+</script>

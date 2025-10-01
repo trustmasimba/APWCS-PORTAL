@@ -1,0 +1,64 @@
+﻿@using Portal.Services.PrincipalMember.Dtos
+@model Portal.Controllers.MemberClaims.ViewModels.DisplayPrincipalMemberDetailsViewModel
+
+@{
+    ViewBag.Title = "Claim Registration";
+    Layout = "~/Views/Shared/_LayoutEmployee.cshtml";
+
+    PrincipalMemberDetailsDto modelPrincipalMemberDetails = Model.FindPrincipalMemberResponseDto.PrincipalMemberDetails;
+}
+
+<!DOCTYPE html>
+
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="fas fa-user-edit" aria-hidden="true"></i>Principal Member not Found</h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item">
+                        <a asp-controller="Dashboard" asp-action="Index">Home</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-controller="MyProfile" asp-action="Index">Member Details</a>
+                    </li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</section>
+
+<form name="formUpdateProfile" asp-controller="BeneficiaryBankDetails" asp-action="DisplayBeneficiaryBankDetails" enctype="multipart/form-data" method="post" autocomplete="off">
+
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="main-body">
+        <div class="row gutters-sm">
+            <div class="col-md-12">
+                <div class="card mb-3">
+                    <div class="card-header bg-info">
+                        <span class="text-sm">Error Message</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            Could not find a principal member with ID Number: @modelPrincipalMemberDetails.IdNumber
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @Html.ActionLink("Back to Dashboard",
+        "Index",
+        "Dashboard",
+        null,
+        new { @class = "btn btn-md btn-info btn-sp btn-sm" })
+    @* <button class="btn btn-md btn-info btn-sp btn-sm" type="submit"> *@
+    @*     Back to Dashboard &nbsp;<i class="fa fa-chevron-right" aria-hidden="true"></i> *@
+    @* </button> *@
+    <br/>
+    <br/>
+</form>

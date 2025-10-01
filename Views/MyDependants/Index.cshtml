@@ -1,0 +1,107 @@
+﻿@model Portal.Services.Documents.PrepareViewDocumentsService.Models.DependantResponseDto
+
+
+
+@{
+    Layout = "~/Views/Shared/_LayoutEmployee.cshtml";
+    ViewData["Title"] = "Member Dependants";
+}
+
+
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="fas fa-user-edit" aria-hidden="true"></i> Member Dependants</h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item"><a asp-controller="MyDependants" asp-action="Index">@ViewData["Title"]</a></li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<div class="row mb-2">
+    <a asp-controller="MyDependants" asp-action="DependantLookup" class="btn btn-sm btn-info text-white pull-right">
+        <i class="fas fa-user-plus" aria-hidden="true"></i> Add Dependant
+    </a>
+</div>
+
+<br />
+
+@if (Model.dependants != null)
+{
+
+    <table id="tblDependant" class="display table-hover table-sm table-striped" style="width:100%; font-size:12px">
+        <thead>
+            <tr>
+                <th class="text-center"><b>First Name</b></th>
+                <th class="text-center"><b>Surname</b></th>
+                <th class="text-center"><b>Gender</b></th>
+                <th class="text-center"><b>RelationShip</b></th>
+                <th class="text-center"><b>D.O.B</b></th>
+                <th class="text-center"><b>Social Security Number </b></th>
+                <th class="text-center"><b>Business Partner Number</b></th>
+                <th scope="col">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.dependants)
+            {
+                <tr class="text-sm-center">
+                    <td class="text-center">@item.FirstName</td>
+                    <td class="text-center">@item.Surname</td>
+                    <td class="text-center">@item.Sex</td>
+                    <td class="text-center">@item.Relationship</td>
+                    <td class="text-center">@item.BirthDate.ToShortDateString()</td>
+                    <td class="text-center">@item.DependentSsn</td>
+                    <td class="text-center">@item.DependentBpNumber</td>
+                    <td class="text-center">
+                        <a href="@Url.Action("Edit", "MyDependants", new { dependantSsnNumber = item.DependentSsn, memberSsnNumber = item.SsnNumber })" class="btn btn-sm btn-warning"><i class="fa fa-user-edit"></i>Edit</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    @*<hr />
+        <br />
+        <div class="text-center">
+            <h3><i class="fas fa-exclamation-triangle text-warning"></i> Ooops! No dependant record found!.</h3>
+        </div>*@
+
+    <div class="col-sm-4 col-sm-6 mx-auto text-center">
+        <img class="col-sm-4 col-sm-6 col-sm-8" src="~/img/no_data.svg" />
+        @*<br />*@
+        <h3 class="center"><strong>Ooops!... no results found.</strong></h3>
+        <h5 class="center text-black-50"><strong>Please try another search.</strong></h5>
+    </div>
+    <br />
+}
+
+
+
+<div class="modal fade" id="aModal" tabindex="-1" role="dialog" aria-labelledby="aModalLabel"
+     aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="aModalLabel">Message</h4>
+            </div>
+            <div class="modal-body">
+                @ViewBag.Result
+            </div>
+            <div class="modal-footer">
+                <a asp-controller="Dashboard" asp-action="Index" class="btn btn-info">OK</a>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+

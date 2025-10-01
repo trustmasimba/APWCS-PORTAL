@@ -1,0 +1,60 @@
+﻿@model Portal.Services.Documents.PrepareViewDocumentsService.Models.PersonSearch
+@{
+    ViewData["Title"] = "Dependant Look-up";
+    Layout = "~/Views/Shared/_LayoutEmployee.cshtml";
+}
+
+<br />
+
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="fas fa-file-alt"></i> Add Dependant</h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item active">Add Dependant</li>
+                </ol>
+            </div>
+        </div>
+    </div><!-- /.container-fluid -->
+</section>
+
+
+
+<div class="card">
+    <div class="card-header bg-info text-white">
+        Dependant Look-up
+    </div>
+    <div class="card-body text-sm">
+        <form enctype="multipart/form-data" asp-controller="MyDependants" asp-action="FindDependant" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="row">
+                <div class="col-sm-1">
+                    <label>Criteria:<font class="text-danger">*</font></label>
+                </div>
+                <div class="col-sm-3">
+                    <select asp-for="criteria" asp-items="@ViewBag.identityTypes" class="form-control form-control-sm select2" id="selIDType">
+                        <option value="">Please Select</option>
+                    </select>
+                    <span asp-validation-for="criteria" class="text-danger text-xs"></span>
+                </div> &nbsp;
+                <div class="col-sm-3">
+                    <div class="input-group input-group-sm">
+                        <input asp-for="searchText" class="form-control" placeholder="">
+                        <span class="input-group-append">
+                            <button type="submit" class="btn btn-info btn-flat bnt-sm"><i class="fa fa-search"></i></button>
+                        </span>
+                    </div>
+                    <span asp-validation-for="searchText" class="text-danger text-xs"></span>
+                </div>
+            </div>
+        </form>
+    </div>
+
+</div>
+
+<br />
+<br />

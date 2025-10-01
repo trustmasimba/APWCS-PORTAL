@@ -1,0 +1,63 @@
+﻿@*@model Portal.Models.EmployerEstimateBillRequest*@
+@{
+    ViewData["Title"] = "Employer Bill Estimate";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<style>
+    #yearPicker {
+        padding: 10px;
+        font-size: 16px;
+        width: 150px;
+    }
+
+    .ui-datepicker-calendar, .ui-datepicker-month {
+        display: none !important; /* Hide calendar and month dropdown */
+    }
+
+    .ui-datepicker-title select {
+        width: 100px !important; /* Adjust width for the year dropdown */
+    }
+</style>
+    <section class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h4><i class="nav-icon fa fa-fw fa-donate"></i> Employer Bill Estimate Report</h4>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                        <li class="breadcrumb-item active"> Employer Bill Estimate Report</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </section>
+    <form enctype="multipart/form-data" asp-controller="EmployerEstimateBill" asp-action="GetEmployerEstimateBills" method="post" class="mt-3" id="frmEmployerBillEstimate">
+       @* <div asp-validation-summary="All" class="text-danger"></div>*@
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                Filter Criteria
+            </div>
+            <div class="card-body text-sm">
+
+                <div class="row">
+                    <div class="col-2">
+                        <label>Period:</label>
+                    </div>
+                    <div class="col-sm-2">
+                        <label>
+                        <input class="form-control monthPickerFullPeriod bg-white" placeholder="Start Period" id="startPeriod" name="startPeriod" readonly required />
+                        <span @*asp-validation-for="SelectedPeriod"*@ class="text-danger text-xs">@ViewData["error"]</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer text-left bg-white">
+                <button type="submit" class="btn btn-sm btn-info text-white pull-left" id="filtercontribution1" name="filtercontribution1">
+                    <i class="fa fa-eye" aria-hidden="true"></i>
+                    Preview
+                </button>
+            </div>
+        </div>
+    </form>

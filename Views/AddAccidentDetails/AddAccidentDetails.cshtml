@@ -1,0 +1,753 @@
+﻿@using Portal.Accidents.Dtos
+@using Portal.Accidents.ViewModels
+@model Portal.Accidents.ViewModels.AccidentRequestViewModel
+
+@{
+    bool attachDocuments = false;
+    ViewBag.Title = "Add Accident Details";
+    Layout = "~/Views/Shared/_LayoutEmployee.cshtml";
+    AccidentRequestViewModel accidentRequestViewModel = @Model;
+    AccidentRequestDto accidentRequestDto = accidentRequestViewModel.AccidentRequestDto;
+}
+
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="fas fa-user-edit" aria-hidden="true"></i> Add Accident Details</h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item">
+                        <a asp-controller="Dashboard" asp-action="Index">Home</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-controller="MyProfile" asp-action="Index">Member Details</a>
+                    </li>
+                </ol>
+            </div>
+        </div>
+    </div> @*/.container-fluid*@
+</section>
+
+<form name="formUpdateProfile" asp-controller="SubmitAccidentDetails" asp-action="SubmitAccidentDetails" enctype="multipart/form-data" method="post" autocomplete="off" id="accidentDetails">
+
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="main-body" id="mainBody">
+        <div class="row gutters-sm">
+            <div class="col-md-12">
+                <div class="card mb-3">
+                    <div class="card-header bg-info">
+                        <span class="text-sm">Accident Details</span>
+                    </div>
+                    <div class="card-body">
+
+                        <div class="" id="restOfForm">
+
+                            <input type="hidden" name="Fatal" value="@accidentRequestDto.Fatal" />
+                            <input type="hidden" name="Region" value="@accidentRequestDto.Region" />
+                            <input type="hidden" name="Currency" value="@accidentRequestDto.Currency" />
+                            <input type="hidden" name="Occupation" value="@accidentRequestDto.Occupation" />
+                            <input type="hidden" name="BaseSalary" value="@accidentRequestDto.BaseSalary" />
+                            <input type="hidden" name="MaritalStatus" value="@accidentRequestDto.MaritalStatus" />
+                            <input type="hidden" name="DateOfAccident" value="@accidentRequestDto.DateOfAccident" />
+                            <input type="hidden" name="TimeOfAccident" value="@accidentRequestDto.TimeOfAccident" />
+                            <input type="hidden" name="EmployerBPNumber" value="@accidentRequestDto.EmployerBPNumber" />
+                            <input type="hidden" id="numberOfDaysOfLateSubmission" name="NumberOfDaysOfLateSubmission" />
+                            <input type="hidden" name="ContributorBPNumber" value="@accidentRequestDto.ContributorBPNumber" />
+                            <div class="row" id="documentErrors">
+                                <div class="col-sm-2">
+                                    <h6 class="mb-0  text-sm">
+                                        <strong>Cause of Claim</strong><font class="text-danger">*</font>
+                                    </h6>
+                                </div>
+                                <div class="col-sm-3 text-secondary" id="causeOfClaimDiv">
+                                    @Html.DropDownList("CauseOfClaim", accidentRequestViewModel.ClaimTypes, "Select Cause", new { @class = "form-control form-control-sm bg-white", @id = "eventType" })
+                                </div>
+                                <div class="col-sm-2"></div>
+                                <div class="col-sm-2">
+                                    <h6 class="mb-0  text-sm">
+                                        <strong>Place of occurrence</strong><font class="text-danger">*</font>
+                                    </h6>
+                                </div>
+                                <div class="col-sm-3 text-secondary" id="placeOfOccurrenceDiv">
+                                    @Html.DropDownList("PlaceOfOccurance", accidentRequestViewModel.PlaceOfOccurrenceDictionaries, "Select Place", new { @class = "form-control form-control-sm bg-white", @id = "placeOfOccurrence" })
+                                </div>
+                            </div>
+                            <br />
+                            <div class="row">
+                                <div class="col-sm-2">
+                                    <h6 class="mb-0  text-sm">
+                                        <strong>Activity of workman</strong><font class="text-danger">*</font>
+                                    </h6>
+                                </div>
+                                <div class="col-sm-3 text-secondary" id="activityOfWorkmanDiv">
+                                    @Html.DropDownList("ActivityOfWorkman", accidentRequestViewModel.ActivityOfWorkmanCodes, "Select Activity", new { @class = "form-control form-control-sm bg-white", @id = "activityOfWorkman" })
+                                    @* <span asp-validation-for="" class="text-danger text-xs"></span> *@
+                                </div>
+                                <div class="col-sm-2"></div>
+                                <div class="col-sm-2">
+                                    <h6 class="mb-0  text-sm">
+                                        <strong>Agency of Accident</strong><font class="text-danger">*</font>
+                                    </h6>
+                                </div>
+                                <div class="col-sm-3 text-secondary" id="agencyOfAccidentDiv">
+                                    @Html.DropDownList("AgencyOfAccident", accidentRequestViewModel.AgencyOfAccidentCodes, "Select Agency", new { @class = "form-control form-control-sm bg-white", @id = "agencyOfAccident" })
+                                    @* <span asp-validation-for="" class="text-danger text-xs"></span> *@
+                                </div>
+                            </div>
+                            <br />
+                            <div class="row">
+                                <div class="col-sm-2">
+                                    <h6 class="mb-0  text-sm">
+                                        <strong>Type of accident</strong><font class="text-danger">*</font>
+                                    </h6>
+                                </div>
+                                <div class="col-sm-3 text-secondary" id="typeOfAccidentDiv">
+                                    @Html.DropDownList("TypeOfAccident", accidentRequestViewModel.TypeOfAccidentCodes, "Select Type", new { @class = "form-control form-control-sm bg-white", @id = "typeOfAccident" })
+                                    @* <span asp-validation-for="" class="text-danger text-xs"></span> *@
+                                </div>
+                                <div class="col-sm-2"></div>
+                                <div class="col-sm-2">
+                                    <h6 class="mb-0  text-sm">
+                                        <strong>Unsafe Factor</strong><font class="text-danger">*</font>
+                                    </h6>
+                                </div>
+                                <div class="col-sm-3 text-secondary" id="unsafeFactorDiv">
+                                    @Html.DropDownList("UnsafeFactor", accidentRequestViewModel.UnsafeFactorCodes, "Select Factor", new { @class = "form-control form-control-sm bg-white", @id = "unsafeFactor" })
+                                    @* <span asp-validation-for="" class="text-danger text-xs"></span> *@
+                                </div>
+                            </div>
+                            <br />
+                            <div class="row">
+                                <div class="col-sm-2">
+                                    <h6 class="mb-0  text-sm">
+                                        <strong>Body part injured</strong><font class="text-danger">*</font>
+                                    </h6>
+                                </div>
+                                <div class="col-sm-3 text-secondary" id="bodyPartInjuredDiv">
+                                    @* @Html.DropDownList("BodyPartInjured", accidentRequestViewModel.BodyPartInjuredCodes, "Select Body Part", new { @class = "form-control form-control-sm bg-white", @id = "bodyPartInjured" }) *@
+                                    @* <span asp-validation-for="" class="text-danger text-xs"></span> *@
+                                    <input class="form-control form-control-sm bg-white" name="BodyPartInjured" type="text" id="bodyPartInjured" />
+                                </div>
+                                <div class="col-sm-2"></div>
+                                <div class="col-sm-2">
+                                    <h6 class="mb-0  text-sm">
+                                        <strong>Nature of injury</strong><font class="text-danger">*</font>
+                                    </h6>
+                                </div>
+                                <div class="col-sm-3 text-secondary" id="natureOfInjuryDiv">
+                                    @Html.DropDownList("NatureOfInjury", accidentRequestViewModel.NatureOfInjuryCodes, "Select Nature", new { @class = "form-control form-control-sm bg-white", @id = "natureOfInjury" })
+                                    @* <span asp-validation-for="" class="text-danger text-xs"></span> *@
+                                </div>
+                            </div>
+                            <br />
+                            <div class="row">
+                                <div class="col-sm-2">
+                                    <h6 class="mb-0  text-sm">
+                                        <strong>Details of how the accident happened</strong><font class="text-danger">*</font>
+                                    </h6>
+                                </div>
+                                <div class="col-sm-3 text-secondary" id="howAccidentOccuredDiv">
+                                    <textarea class="form-control" id="howAccidentOccured" name="HowAccidentOccured" placeholder="Description..." rows="3"></textarea>
+                                </div>
+                                <div class="col-sm-2"></div>
+                                <div class="col-sm-2">
+                                    <h6 class="mb-0 text-sm">
+                                        <strong>Was the action of the injured worker inline with his/her duties</strong><font class="text-danger"></font>
+                                    </h6>
+                                </div>
+                                <div class="col-sm-3 text-secondary" id="actingInLineOfDutyDiv">
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="ActingInLineOfDuty" id="ActingInLineOfDutyYes" value="Yes">
+                                        <label class="form-check-label" for="inlineRadio1"><strong>Yes</strong></label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="ActingInLineOfDuty" id="ActingInLineOfDutyNo" value="No">
+                                        <label class="form-check-label" for="inlineRadio2"><strong>No</strong></label>
+                                    </div>
+                                </div>
+                            </div>
+                            <br />
+                            <div class="row">
+                                <div class="col-sm-2">
+                                    <h6 class="mb-0 text-sm">
+                                        <strong>Normal working hours from</strong><font class="text-danger">*</font>
+                                    </h6>
+                                </div>
+                                <div class="col-sm-3 text-secondary" id="normalWorkingHoursFromDiv">
+                                    <input class="form-control form-control-sm bg-white" name="NormalWorkingHoursFrom" type="time" id="normalWorkingHoursFrom" />
+                                </div>
+                                <div class="col-sm-2"></div>
+                                <div class="col-sm-2">
+                                    <h6 class="mb-0 text-sm">
+                                        <strong>Normal working hours to</strong><font class="text-danger">*</font>
+                                    </h6>
+                                </div>
+                                <div class="col-sm-3 text-secondary" id="normalWorkingHoursToDiv">
+                                    <input class="form-control form-control-sm bg-white" name="NormalWorkingHoursTo" type="time" id="normalWorkingHoursTo" />
+                                </div>
+                            </div>
+                            <br />
+                            <div class="row">
+                                <div class="col-sm-2">
+                                    <h6 class="mb-0 text-sm">
+                                        <strong>Overtime hours from</strong>
+                                        @*<font class="text-danger">*</font>*@
+                                    </h6>
+                                </div>
+                                <div class="col-sm-3 text-secondary">
+                                    <input class="form-control form-control-sm bg-white" name="OvertimeHoursFrom" type="time" />
+                                </div>
+                                <div class="col-sm-2"></div>
+                                <div class="col-sm-2">
+                                    <h6 class="mb-0 text-sm">
+                                        <strong>Overtime hours to</strong>.
+                                        @*<font class="text-danger">*</font>*@
+                                    </h6>
+                                </div>
+                                <div class="col-sm-3 text-secondary">
+                                    <input class="form-control form-control-sm bg-white" name="OvertimeHoursTo" type="time" />
+                                </div>
+                            </div>
+                            <br />
+                        </div>
+                        <div class="" id="documentControls">
+                            <div class="row" style="margin: 10px 0px !important;border-bottom: 1px solid #ccc;">
+                                <div class="col-sm-2">
+                                    <h6 class="mb-0  text-sm">
+                                        <strong>WCIF 14</strong><font class="text-danger"></font>
+                                    </h6>
+                                </div>
+                                <div class="col-sm-4 text-secondary" style="margin-bottom: 10px !important;">
+                                    <input type="file" name="files" id="wcif14" class="btn btn-sm btn-default">
+                                    <button style="padding: 7px 18px;" class="btn btn-sm btn-default cancel-button" type="button"> Cancel </button>
+                                </div>
+                                <div class="col-sm-2">
+                                    <h6 class="mb-0  text-sm">
+                                        <strong>Police Report</strong><font class="text-danger"></font>
+                                    </h6>
+                                </div>
+                                <div class="col-sm-4 text-secondary">
+                                    <input type="file" name="files" id="policeReport" class="btn btn-sm btn-default">
+                                    <button style="padding: 7px 18px;" class="btn btn-sm btn-default cancel-button" type="button"> Cancel </button>
+                                </div>
+                            </div>
+                            <div class="row" style="margin: 10px 0px !important;">
+                                <div class="col-sm-2">
+                                    <h6 class="mb-0  text-sm">
+                                        <strong>Birth Certificate</strong><font class="text-danger"></font>
+                                    </h6>
+                                </div>
+                                <div class="col-sm-4 text-secondary">
+                                    <input type="file" name="files" id="birthCertificate" class="btn btn-sm btn-default">
+                                    <button style="padding: 7px 18px;" class="btn btn-sm btn-default cancel-button" type="button"> Cancel </button>
+                                </div>
+                                <div class="col-sm-2">
+                                    <h6 class="mb-0  text-sm">
+                                        <strong>Marriage Certificate</strong><font class="text-danger"></font>
+                                    </h6>
+                                </div>
+                                <div class="col-sm-4 text-secondary">
+                                    <input type="file" name="files" id="marriageCertificate" class="btn btn-sm btn-default">
+                                    <button style="padding: 7px 18px;" class="btn btn-sm btn-default cancel-button" type="button"> Cancel </button>
+                                </div>
+                            </div>
+                            <div class="row" style="margin: 10px 0px !important;">
+                                <div class="col-sm-2">
+                                    <h6 class="mb-0  text-sm">
+                                        <strong>National Id</strong><font class="text-danger"></font>
+                                    </h6>
+                                </div>
+                                <div class="col-sm-4 text-secondary">
+                                    <input type="file" name="files" id="nationalId" class="btn btn-sm btn-default">
+                                    <button style="padding: 7px 18px;" class="btn btn-sm btn-default cancel-button" type="button"> Cancel </button>
+                                </div>
+                                <div class="col-sm-2">
+                                    <h6 class="mb-0  text-sm">
+                                        <strong>Bank Statement</strong><font class="text-danger"></font>
+                                    </h6>
+                                </div>
+                                <div class="col-sm-4 text-secondary">
+                                    <input type="file" name="files" id="bankStatement" class="btn btn-sm btn-default">
+                                    <button style="padding: 7px 18px;" class="btn btn-sm btn-default cancel-button" type="button"> Cancel </button>
+                                </div>
+                            </div>
+                            <div class="row" style="margin: 10px 0px !important;">
+                                <div class="col-sm-2">
+                                    <h6 class="mb-0  text-sm">
+                                        <strong>Pay Slip</strong><font class="text-danger"></font>
+                                    </h6>
+                                </div>
+                                <div class="col-sm-4 text-secondary">
+                                    <input type="file" name="files" id="paySlip" class="btn btn-sm btn-default">
+                                    <button style="padding: 7px 18px;" class="btn btn-sm btn-default cancel-button" type="button"> Cancel </button>
+                                </div>
+                                <div class="col-sm-2">
+                                    <h6 class="mb-0  text-sm">
+                                        <strong>Death Certificate</strong><font class="text-danger"></font>
+                                    </h6>
+                                </div>
+                                <div class="col-sm-4 text-secondary">
+                                    <input type="file" name="files" id="deathCertificate" class="btn btn-sm btn-default">
+                                    <button style="padding: 7px 18px;" class="btn btn-sm btn-default cancel-button" type="button"> Cancel </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <button class="btn btn-md btn-info btn-sm" type="button" id="attachDocumentsButton" onclick="onAttachDocuments()">
+        Attach Documents &nbsp; &nbsp;<i class="fa fa-paperclip" aria-hidden="true"></i>
+    </button>
+    <button class="btn btn-md btn-info btn-sm" type="button" id="completedAttachmentsButton" onclick="onCompletedAttachments()">
+        Completed &nbsp; &nbsp;<i class="fa fa-paperclip" aria-hidden="true"></i>
+    </button>
+    <button class="btn btn-md btn-info btn-sm pull-right" type="submit" id="submitReport">
+        Submit &nbsp; &nbsp;<i class="fa fa-paperclip" aria-hidden="true"></i>
+    </button>
+    <br />
+    <br />
+</form>
+
+<div id="attachDocumentsModal" class="modal fade">
+    <div class="modal-dialog" style="max-width: 50% !important;">
+        <div class="modal-content" style="border: none !important;">
+            <form method="post" asp-controller="FindPrincipalMember" id="attachDocumentsModalForm" asp-action="ViewPrincipalMemberDetails">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle">
+                        <i class="fa fa-paperclip"></i> Attach Documents
+                    </h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body" style="padding: 1.75rem 1rem 1rem !important;;">
+
+                </div>
+                <div class="modal-footer">
+                    <input type="button" class="btn btn-default btn-sm" data-dismiss="modal" value="Cancel">
+                    <input id="modalPrincipalIdSubmit" type="submit" style="background-color: #17a2b8 !important; border-color: #17a2b8 !important;" class="btn btn-sm btn-success" value="Submit">
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>   
+
+    // let nationalIdValue = null;
+    let causeOfClaimValue = null;
+    let unsafeFactorValue = null;
+    let natureOfInjuryValue = null;
+    let typeOfAccidentValue = null;
+    let bodyPartInjuredValue = null;
+    let agencyOfAccidentValue = null;
+    let placeOfOccurrenceValue = null;
+    let activityOfWorkmanValue = null;
+    let actingInLineOfDutyValue = null;
+    let howAccidentOccuredValue = null;
+    let documentsContainPdfsOnly = null;
+    let normalWorkingHoursToValue = null;
+    let normalWorkingHoursFromValue = null;
+
+    normalWorkingHoursToValue = $('#normalWorkingHoursTo').val().length === 0 ? null : $('#normalWorkingHoursTo').val();
+    normalWorkingHoursFromValue = $('#normalWorkingHoursFrom').val().length === 0 ? null : $('#normalWorkingHoursFrom').val();
+    
+    howAccidentOccuredValue = $('#howAccidentOccured').val().length === 0;
+    causeOfClaimValue = $('#eventType option:selected').text() === 'Select Cause' ? null : $('#eventType option:selected').text();
+    unsafeFactorValue = $('#unsafeFactor option:selected').text() === 'Select Factor' ? null : $('#unsafeFactor option:selected').text();
+    typeOfAccidentValue = $('#typeOfAccident option:selected').text() === 'Select Type' ? null : $('#typeOfAccident option:selected').text();
+    natureOfInjuryValue = $('#natureOfInjury option:selected').text() === 'Select Nature' ? null : $('#natureOfInjury option:selected').text();
+    bodyPartInjuredValue = $('#bodyPartInjured option:selected').text() === 'Select Body Part' ? null : $('#bodyPartInjured option:selected').text();
+    agencyOfAccidentValue = $('#agencyOfAccident option:selected').text() === 'Select Agency' ? null : $('#agencyOfAccident option:selected').text();
+    placeOfOccurrenceValue = $('#placeOfOccurrence option:selected').text() === 'Select Place' ? null : $('#placeOfOccurrence option:selected').text();
+    activityOfWorkmanValue = $('#activityOfWorkman option:selected').text() === 'Select Activity' ? null : $('#activityOfWorkman option:selected').text();
+
+    $("#ActingInLineOfDutyYes, #ActingInLineOfDutyNo").on("click", function () {
+
+        actingInLineOfDutyValue = $(this).val();
+        actingInLineOfDutyValidation($(this).val() === null);
+    });
+    
+    $('#howAccidentOccured').focusout(function () {
+            
+        let howTheAccidentOccured = $(this).val();
+        howAccidentOccuredValue = howTheAccidentOccured.length === 0;            
+        howAccidentOccuredValidation(); 
+    });
+
+    $("#activityOfWorkman").on("change", function () {
+        activityOfWorkmanValue = $('#activityOfWorkman option:selected').text() === 'Select Activity' ? null : $('#activityOfWorkman option:selected').text();
+        activityOfWorkmanValidation(activityOfWorkmanValue === null);
+    })
+
+    $("#natureOfInjury").on("change", function () {
+        natureOfInjuryValue = $('#natureOfInjury option:selected').text() === 'Select Nature' ? null : $('#natureOfInjury option:selected').text();
+        natureOfInjuryValidation(natureOfInjuryValue === null);
+    })
+
+    $("#typeOfAccident").on("change", function () {
+        typeOfAccidentValue = $('#typeOfAccident option:selected').text() === 'Select Type' ? null : $('#typeOfAccident option:selected').text();
+       typeOfAccidentValidation(typeOfAccidentValue === null);
+    })
+
+    $("#unsafeFactor").on("change", function () {
+        unsafeFactorValue = $('#unsafeFactor option:selected').text() === 'Select Factor' ? null : $('#unsafeFactor option:selected').text();
+        unsafeFactorValidation(unsafeFactorValue === null);
+    })
+
+    $("#bodyPartInjured").on("change", function () {
+        bodyPartInjuredValue = $('#bodyPartInjured option:selected').text() === "Select Body Part" ? null : $('#bodyPartInjured option:selected').text();
+        bodyPartInjuredValidation(bodyPartInjuredValue === null);
+    })
+
+    $("#agencyOfAccident").on("change", function () {
+        agencyOfAccidentValue = $('#agencyOfAccident option:selected').text() === "Select Agency" ? null : $('#agencyOfAccident option:selected').text();
+        agencyOfAccidentValidation(agencyOfAccidentValue === null);
+    })
+
+    $("#eventType").on("change", function () {
+        causeOfClaimValue = $('#eventType option:selected').text() === "Select Cause" ? null : $('#eventType option:selected').text();
+        causeOfClaimValidation(causeOfClaimValue === null);
+    })
+
+    $("#placeOfOccurrence").on("change", function () {
+        placeOfOccurrenceValue = $('#placeOfOccurrence option:selected').text() === "Select Place" ? null : $('#placeOfOccurrence option:selected').text();
+        placeOfOccurrenceValidation(placeOfOccurrenceValue === null);
+    })
+
+    function onAttachDocuments() {
+        $('#restOfForm').hide();
+        $('#submitReport').hide();
+        $('#documentControls').show();
+        $('#attachDocumentsButton').hide();
+        $('#completedAttachmentsButton').show();
+    }
+
+    function onCompletedAttachments() {
+
+        $('#restOfForm').show();
+        $('#submitReport').show();
+        $('#documentControls').hide();
+        $('#attachDocumentsButton').show();
+        $('#completedAttachmentsButton').hide();
+    }
+
+    $(function () {
+
+        $('#documentControls').hide();
+        $('#completedAttachmentsButton').hide();
+
+        $("#wcif14, #paySlip, #birthCertificate, #marriageCertificate, #nationalId, #bankStatement, #deathCertificate")
+            .change(function () {
+                $.ajax({
+                    type: "POST",
+                    url: "/HandleUploadedDocuments/Upload",
+                    data: function () {
+
+                        const wcif14 = $("#wcif14").get(0).files[0];
+                        const paySlip = $("#paySlip").get(0).files[0];
+                        nationalIdValue = $("#nationalId").get(0).files[0];
+                        const policeReport = $("#policeReport").get(0).files[0];
+                        const bankStatement = $("#bankStatement").get(0).files[0];
+                        const deathCertificate = $("#deathCertificate").get(0).files[0];
+                        const birthCertificate = $("#birthCertificate").get(0).files[0];
+                        const marriageCertificate = $("#marriageCertificate").get(0).files[0];
+
+                        let formData = new FormData();
+
+                        if (typeof paySlip != "undefined") {
+                            formData.append("files", $("#paySlip").get(0).files[0]);
+                        }
+                        if (typeof wcif14 != "undefined") {
+                            formData.append("files", $("#wcif14").get(0).files[0]);
+                        }
+                        if (typeof policeReport != "undefined") {
+                            formData.append("files", $("#policeReport").get(0).files[0]);
+                        }
+                        if (typeof nationalIdValue != "undefined") {
+                            formData.append("files", $("#nationalId").get(0).files[0]);
+                        }
+                        if (typeof bankStatement != "undefined") {
+                            formData.append("files", $("#bankStatement").get(0).files[0]);
+                        }
+                        if (typeof deathCertificate != "undefined") {
+                            formData.append("files", $("#deathCertificate").get(0).files[0]);
+                        }
+                        if (typeof birthCertificate != "undefined") {
+                            formData.append("files", $("#birthCertificate").get(0).files[0]);
+                        }
+                        if (typeof marriageCertificate != "undefined") {
+                            formData.append("files", $("#marriageCertificate").get(0).files[0]);
+                        }
+
+                        return formData;
+                    }(),
+                    contentType: false,
+                    processData: false,
+                    success: function (response) {
+                        
+                        resolveDocumentsExtensions(response);
+
+                        if ($("#msgDocumentErrors").length) {
+                            $('#msgDocumentErrors').remove()
+                        }
+                    },
+                    failure: function (response) {
+                        console.log(response);
+                    },
+                    error: function (response) {
+                        console.log(response);
+                    }
+                });
+            });
+    });
+    
+    let resolveDocumentsExtensions = (attachedDocuments) => {
+        
+        let documentsExtensions = [];
+        attachedDocuments.forEach(attachedDocument => {
+            
+            let documentNameParts = attachedDocument.split('.');
+            let documentNameExtension = documentNameParts[1];
+            
+            if (!documentsExtensions.includes(documentNameExtension)) {
+                documentsExtensions.push(documentNameExtension);
+            }                  
+        });
+        
+        documentsContainPdfsOnly = documentsExtensions.length === 1 && documentsExtensions[0] === 'pdf';
+        console.log(documentsContainPdfsOnly);
+        documentTypesValidation();
+    };
+
+    let numberOfDaysAfterAccident = (dateOfAccident) => {
+
+        const dateToday = formattedDate(new Date());
+
+        const dateOne = new Date(dateToday);
+        const dateTwo = new Date(dateOfAccident);
+
+        const dateOneUTC = Date.UTC(dateOne.getFullYear(), dateOne.getMonth(), dateOne.getDate())
+        const dateTwoUTC = Date.UTC(dateTwo.getFullYear(), dateTwo.getMonth(), dateTwo.getDate())
+        const difference = dateOneUTC - dateTwoUTC;
+
+        const numberOfDays = difference / (1000 * 60 * 60 * 24); // 41
+
+        $("#numberOfDaysOfLateSubmission").val(numberOfDays);
+    };
+
+    let formattedDate = (date) => {
+
+        let variableDate = new Date(date),
+            month = '' + (variableDate.getMonth() + 1),
+            day = '' + variableDate.getDate(),
+            year = variableDate.getFullYear();
+
+        if (month.length < 2)
+            month = '0' + month;
+        if (day.length < 2)
+            day = '0' + day;
+
+        return [month, day, year].join('/');
+    }
+
+    $("#accidentDetails").submit(function (event) {
+        
+        const normalWorkingHoursToValues = $('#normalWorkingHoursTo').val().length === 0;
+        const normalWorkingHoursFromValues = $('#normalWorkingHoursFrom').val().length === 0;
+
+        // const nationalIdValues = nationalIdValue === null;
+        const unsafeFactorValues = unsafeFactorValue === null;
+        const causeOfClaimValues = causeOfClaimValue === null;
+        const typeOfAccidentValues = typeOfAccidentValue === null;
+        const natureOfInjuryValues = natureOfInjuryValue === null;
+        const bodyPartInjuredValues = bodyPartInjuredValue === null;
+        const agencyOfAccidentValues = agencyOfAccidentValue === null;
+        const placeOfOccurrenceValues = placeOfOccurrenceValue === null;
+        const activityOfWorkmanValues = activityOfWorkmanValue === null;
+        const actingInLineOfDutyValues = actingInLineOfDutyValue === null;
+        
+        howAccidentOccuredValidation();
+
+        normalWorkingHoursToValidation(normalWorkingHoursToValues);
+        normalWorkingHoursFromValidation(normalWorkingHoursFromValues);
+
+        unsafeFactorValidation(unsafeFactorValues);
+        causeOfClaimValidation(causeOfClaimValues);
+        natureOfInjuryValidation(natureOfInjuryValues);
+        typeOfAccidentValidation(typeOfAccidentValues);
+        bodyPartInjuredValidation(bodyPartInjuredValues);
+        agencyOfAccidentValidation(agencyOfAccidentValues);
+        activityOfWorkmanValidation(activityOfWorkmanValues);
+        placeOfOccurrenceValidation(placeOfOccurrenceValues);
+        actingInLineOfDutyValidation(actingInLineOfDutyValues);
+
+        if (normalWorkingHoursToValues || normalWorkingHoursFromValues || unsafeFactorValues || causeOfClaimValues || natureOfInjuryValues || typeOfAccidentValues || howAccidentOccuredValue
+            || actingInLineOfDutyValues || bodyPartInjuredValues || agencyOfAccidentValues || activityOfWorkmanValues || placeOfOccurrenceValues || !documentsContainPdfsOnly) {
+            event.preventDefault();
+        }
+    });
+
+    function howAccidentOccuredValidation() {
+
+        if (howAccidentOccuredValue) {
+             if (!$("#msgHowAccidentOccuredValue").length) {
+                 $('#howAccidentOccuredDiv').append('<span id="msgHowAccidentOccuredValue" class="text-danger text-sm col-12">This value is required.</span>');
+             }
+        } else {
+            $('#msgHowAccidentOccuredValue').remove();
+        }
+    }
+
+    function normalWorkingHoursToValidation(normalWorkingHoursToValues) {
+
+        console.log($("#normalWorkingHoursToDiv").length);
+
+        if (normalWorkingHoursToValues) {
+            if (!$("#normalWorkingHoursToDiv").length <= 1) {
+                $('#normalWorkingHoursToDiv').append('<span id="msgNormalWorkingHoursToDiv" class="text-danger text-sm col-12">Finishing time for work required.</span>');
+            }
+        } else {
+            $('#msgNormalWorkingHoursToDiv').remove();
+        }
+    }
+
+    function normalWorkingHoursFromValidation(normalWorkingHoursFromValues) {
+
+       console.log(normalWorkingHoursFromValues);
+
+        if (normalWorkingHoursFromValues) {
+            if (!$("#normalWorkingHoursFromDiv").length <= 1) {
+                $('#normalWorkingHoursFromDiv').append('<span id="msgNormalWorkingHoursFromDiv" class="text-danger text-sm col-12">Start time for work required.</span>');
+            }
+        } else {
+            $('#msgNormalWorkingHoursFromDiv').remove();
+        }
+    }
+
+    function nationalIdValidation(nationalIdValues) {
+
+        if (nationalIdValues) {
+            if (!$("#msgDocumentErrors").length) {
+                $('#documentErrors').prepend('<span id="msgDocumentErrors" class="text-danger text-sm col-12">Please attach your National ID, it is required.</span>');
+            }
+        } else {
+            $('#msgDocumentErrors').remove();
+        }
+    }
+
+    function documentTypesValidation() {
+
+        if (!documentsContainPdfsOnly) {
+            if (!$("#msgDocumentTypesErrors").length) {
+                $('#documentErrors').prepend('<span id="msgDocumentTypesErrors" class="text-danger text-sm col-12">You are only allowed to attach pdf documents less than 2mb in size.</span>');
+            }
+        } else {
+            $('#msgDocumentTypesErrors').remove();
+        }
+    }
+
+    function activityOfWorkmanValidation(activityOfWorkmanValues) {
+
+        if (activityOfWorkmanValues) {
+            if (!$("#msgActivityOfWorkmanValue").length) {
+                $('#activityOfWorkmanDiv').append('<span id="msgActivityOfWorkmanValue" class="text-danger text-sm col-12">Activity of work is required.</span>');
+            }
+        } else {
+            $('#msgActivityOfWorkmanValue').remove();
+        }
+    }
+
+    function actingInLineOfDutyValidation(actingInLineOfDutyValues) {
+        
+        if (actingInLineOfDutyValues) {
+            if (!$("#msgActingInLineOfDutyValue").length) {
+                $('#actingInLineOfDutyDiv').append('<span id="msgActingInLineOfDutyValue" class="text-danger text-sm col-12">This value is required.</span>');
+            }
+        } else {
+            $('#msgActingInLineOfDutyValue').remove();
+        }
+    }
+
+    function natureOfInjuryValidation(natureOfInjuryValues) {
+
+        if (natureOfInjuryValues) {
+            if (!$("#msgNatureOfInjuryValue").length) {
+                $('#natureOfInjuryDiv').append('<span id="msgNatureOfInjuryValue" class="text-danger text-sm col-12">Nature of injury is required.</span>');
+            }
+        } else {
+            $('#msgNatureOfInjuryValue').remove();
+        }
+    }
+
+    function typeOfAccidentValidation(typeOfAccidentValues) {
+
+        if (typeOfAccidentValues) {
+            if (!$("#msgTypeOfAccidentValue").length) {
+                $('#typeOfAccidentDiv').append('<span id="msgTypeOfAccidentValue" class="text-danger text-sm col-12">Type of accident is required.</span>');
+            }
+        } else {
+            $('#msgTypeOfAccidentValue').remove();
+        }
+    }
+
+    function unsafeFactorValidation(unsafeFactorValues) {
+
+        if (unsafeFactorValues) {
+            if (!$("#msgUnsafeFactor").length) {
+                $('#unsafeFactorDiv').append('<span id="msgUnsafeFactor" class="text-danger text-sm col-12">Unsafe factor is required.</span>');
+            }
+        } else {
+            $('#msgUnsafeFactor').remove();
+        }
+    }
+
+    function bodyPartInjuredValidation(bodyPartInjuredValues) {
+
+        if (bodyPartInjuredValues) {
+            if (!$("#msgBodyPartInjured").length) {
+                $('#bodyPartInjuredDiv').append('<span id="msgBodyPartInjured" class="text-danger text-sm col-12">Injured body part is required.</span>');
+            }
+        } else {
+            $('#msgBodyPartInjured').remove();
+        }
+    }
+
+    function agencyOfAccidentValidation(agencyOfAccidentValues) {
+
+        if (agencyOfAccidentValues) {
+            if (!$("#msgAgencyOfAccidentValue").length) {
+                $('#agencyOfAccidentDiv').append('<span id="msgAgencyOfAccidentValue" class="text-danger text-sm col-12">Agency of accident is required.</span>');
+            }
+        } else {
+            $('#msgAgencyOfAccidentValue').remove();
+        }
+    }
+
+    function placeOfOccurrenceValidation(placeOfOccurenceValues) {
+
+        if (placeOfOccurenceValues) {
+            if (!$("#msgPlaceOfOccurenceValue").length) {
+                $('#placeOfOccurrenceDiv').append('<span id="msgPlaceOfOccurenceValue" class="text-danger text-sm col-12">Place of occurence is required.</span>');
+            }
+        } else {
+            $('#msgPlaceOfOccurenceValue').remove();
+        }
+    }
+
+    function causeOfClaimValidation(causeOfClaimValues) {
+
+        if (causeOfClaimValues) {
+            if (!$("#msgCauseOfClaimValue").length) {
+                $('#causeOfClaimDiv').append('<span id="msgCauseOfClaimValue" class="text-danger text-sm col-12">Cause of claim is required.</span>');
+            }
+        } else {
+            $('#msgCauseOfClaimValue').remove();
+        }
+    }
+</script>

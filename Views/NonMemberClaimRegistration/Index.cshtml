@@ -1,0 +1,490 @@
+﻿@{
+    Layout = "~/Views/Shared/_LayoutClaim.cshtml";
+}
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="fas fa-calculator"></i> Claims</h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item">
+                        <a asp-controller="Home" asp-action="Index">Home</a>
+                    </li>
+                    <li class="breadcrumb-item active">Claims List</li>
+                </ol>
+            </div>
+        </div>
+    </div><!-- /.container-fluid -->
+</section>
+
+<div class="row gutters-sm">
+<div class="col-md-12">
+<div class="card mb-3">
+<div class="card-header bg-info">
+    <span class="text-sm">Claim Details</span>
+</div>
+<div class="card-body" id="beneficiaryDiv">
+<div class="claim-wrapper">
+<form action="">
+<div id="wizard">
+<!-- SECTION 1 -->
+<h4></h4>
+<section>
+    <div class="row">
+        <div class="col-sm-2">
+            <h6 class="mb-0  text-sm">
+                <strong>SSN Number</strong><font class="text-danger"></font>
+            </h6>
+        </div>
+        <div class="col-sm-4 text-secondary">
+            <input class="form-control form-control-sm bg-white" placeholder="SSN Number" readonly/>
+            @* <span asp-validation-for="@principalMemberDetails.SsnNumber" class="text-danger text-xs"></span> *@
+        </div>
+        <div class="col-sm-2">
+            <h6 class="mb-0  text-sm">
+                <strong>National ID Number</strong><font class="text-danger"></font>
+            </h6>
+        </div>
+        <div class="col-sm-4 text-secondary">
+            <input class="form-control form-control-sm bg-white" placeholder="ID Number" readonly/>
+            @* <span asp-validation-for="@principalMemberDetails.IdNumber" class="text-danger text-xs"></span> *@
+        </div>
+    </div>
+    <br/>
+    <div class="row">
+        <div class="col-sm-2">
+            <h6 class="mb-0  text-sm">
+                <strong>Surname</strong><font class="text-danger"></font>
+            </h6>
+        </div>
+        <div class="col-sm-4 text-secondary">
+            <input class="form-control form-control-sm bg-white" placeholder="Surname" readonly/>
+            @* <span asp-validation-for="@principalMemberDetails.BpNumber" class="text-danger text-xs"></span> *@
+        </div>
+        <div class="col-sm-2">
+            <h6 class="mb-0  text-sm">
+                <strong>Forenames</strong><font class="text-danger"></font>
+            </h6>
+        </div>
+        <div class="col-sm-4 text-secondary">
+            <input name="Forenames" class="form-control form-control-sm bg-white" placeholder="Forenames" readonly/>
+            @* <span asp-validation-for="@principalMemberDetails.BpNumber" class="text-danger text-xs"></span> *@
+        </div>
+    </div>
+    <br/>
+    <div class="row">
+        <div class="col-sm-2">
+            <h6 class="mb-0  text-sm">
+                <strong>Sex</strong><font class="text-danger"></font>
+            </h6>
+        </div>
+        <div class="col-sm-4 text-secondary">
+            <input name="Sex" class="form-control form-control-sm bg-white" placeholder="Sex" readonly/>
+            @* <span asp-validation-for="@principalMemberDetails.BirthDate" class="text-danger text-xs"></span> *@
+        </div>
+        <div class="col-sm-2">
+            <h6 class="mb-0  text-sm">
+                <strong>Date of Birth</strong><font class="text-danger"></font>
+            </h6>
+        </div>
+        <div class="col-sm-4 text-secondary">
+            <input class="form-control form-control-sm bg-white" id="dateOfBirth" placeholder="Date of Birth" readonly/>
+            @* <span asp-validation-for="@principalMemberDetails.Age" class="text-danger text-xs"></span> *@
+        </div>
+    </div>
+    <br/>
+    <div class="row">
+        <div class="col-sm-2">
+            <h6 class="mb-0  text-sm">
+                <strong>EC/Works Number</strong><font class="text-danger">*</font>
+            </h6>
+        </div>
+        <div class="col-sm-4 text-secondary" id="ecWorksNumber">
+            <input class="form-control form-control-sm bg-white" id="principalMemberAge" placeholder="EC/Works Number" readonly/>
+            @* @Html.DropDownList("CauseOfClaim", "Select Cause of Claim", new { @class = "form-control form-control-sm bg-white", @id = "eventType" }) *@
+            @* <span asp-validation-for="@principalMemberDetails." class="text-danger text-xs"></span> *@
+        </div>
+        <div class="col-sm-2">
+            <h6 class="mb-0 text-sm">
+                <strong id="llb">Date of Event</strong><font class="text-danger">*</font>
+            </h6>
+        </div>
+        <div class="col-sm-4 text-secondary" id="dateOfEventDiv">
+            @* <input name="DateOfEvent" class="form-control form-control-sm bg-white" value="2021-05-16T10:40:55.157Z" type="date" id="DateOfEvent"/> *@
+            <input type="text" class="form-control form-control-sm bg-white datepicker" placeholder="Date of Event" id="DateOfEvent" name="DateOfEvent"/>
+            @* <span asp-validation-for="@principalMemberDetails.Age" class="text-danger text-xs"></span> *@
+        </div>
+    </div>
+    <br/>
+    <div class="row">
+        <div class="col-sm-2">
+            <h6 class="mb-0  text-sm">
+                <strong>Marital Status</strong><font class="text-danger">*</font>
+            </h6>
+        </div>
+        <div class="col-sm-4 text-secondary" id="ecWorksNumber">
+            @* <input class="form-control form-control-sm bg-white" id="principalMemberAge" placeholder="EC/Works Number" readonly /> *@
+            @* @Html.DropDownList("CauseOfClaim", "Select Cause of Claim", new { @class = "form-control form-control-sm bg-white", @id = "eventType" }) *@
+            @* <span asp-validation-for="@principalMemberDetails." class="text-danger text-xs"></span> *@
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="maritalStatus" value="Single">
+                <label class="form-check-label">Single</label>
+            </div>
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="maritalStatus" value="Married">
+                <label class="form-check-label">Married</label>
+            </div>
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="maritalStatus" value="Divorced">
+                <label class="form-check-label">Divorced</label>
+            </div>
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="maritalStatus" value="Separated">
+                <label class="form-check-label">Separated</label>
+            </div>
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="maritalStatus" value="Widowed">
+                <label class="form-check-label">Widowed</label>
+            </div>
+        </div>
+        <div class="col-sm-2"></div>
+        <div class="col-sm-4">
+            <button type="button" data-toggle="modal" href="#addSpouseDetailsModal" id="addSpousesDetailsSecondButton" class="btn btn-primary btn-sm pull-right">
+                Add Spouse Details
+            </button>
+        </div>
+    </div>
+    <br/>
+    <div class="row" id="maritaStatusSection">
+        <div class="col-sm-2">
+            <h6 class="mb-0  text-sm">
+                <strong>Spouse(s) Details</strong>
+            </h6>
+        </div>
+        <div class="col-sm-10 text-secondary">
+            <button type="button" data-toggle="modal" href="#addSpouseDetailsModal" id="addSpousesDetailsButton" class="btn btn-primary btn-sm">
+                Add Spouse(s) Details
+            </button>
+
+            <table class="table table-sm" id="spousesDetailsTable" style="margin-bottom: 0 !important;">
+                <thead>
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Surame</th>
+                    <th scope="col">Forename(s)</th>
+                    <th scope="col">SSN Number</th>
+                    <th scope="col">I.D. Number</th>
+                    <th scope="col">D.O.B</th>
+                    <th scope="col">Date Of Marriage</th>
+                    <th scope="col">Actions</th>
+                </tr>
+                </thead>
+                <tbody id="table-content">
+                </tbody>
+            </table>
+            <hr style="margin-top: 0rem !important;"/>
+        </div>
+    </div>
+</section>
+
+<!-- SECTION 2 -->
+<h4></h4>
+<section>
+    <div class="row">
+        <div class="col-sm-12">
+            <button type="button" data-toggle="modal" id="addContributorsChildrenSecondButton" href="#addContributorsChildModal" class="btn btn-primary btn-sm pull-right">
+                Add Contributor's Child
+            </button>
+        </div>
+    </div>
+    <table class="table table-sm" id="contributorsKids" style="margin-bottom: 0 !important;">
+        <thead>
+        <tr>
+            <th scope="col">#</th>
+            <th scope="col">Surame</th>
+            <th scope="col">Forename(s)</th>
+            <th scope="col">Date Of Birth</th>
+            <th scope="col">I.D. Number</th>
+            <th scope="col">Sex</th>
+            <th scope="col">Relationship</th>
+            <th scope="col">Actions</th>
+        </tr>
+        </thead>
+        <tbody id="contributors-kids-table-content">
+        <tr>
+            <td colspan="8" class="text-center">
+                No Data Found
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <hr style="margin-top: 0 !important;"/>
+</section>
+
+<!-- SECTION 3 -->
+<h4></h4>
+<section>
+
+<div class="row">
+<div class="col-md-6 mb-3">
+    <div class="card h-100">
+        <div class="card-header bg-info">
+            <span class="text-sm">Physical Address</span>
+        </div>
+        <div class="card-body">
+            <div class="form-group row">
+                <div class="col-sm-2 col-sm-3 col-form-label">
+                    <h6 class="mb-0  text-sm">
+                        <strong>
+                            Address:
+                        </strong>
+                        <font class="text-danger"></font>
+                    </h6>
+                </div>
+                <div class="col-sm-8 text-secondary">
+                    <input class="form-control form-control-sm bg-white" placeholder="Address Line 1" readonly/>
+                </div>
+            </div>
+            <div class="form-group row">
+                <div class="col-sm-2 col-sm-3 col-form-label">
+                    <h6 class="mb-0  text-sm">
+                        <strong>
+                        </strong>
+                        <font class="text-danger"></font>
+                    </h6>
+                </div>
+                <div class="col-sm-8 text-secondary">
+                    <input class="form-control form-control-sm bg-white" placeholder="Address Line 2" readonly/>
+                </div>
+            </div>
+            <div class="form-group row">
+                <div class="col-sm-2 col-sm-3 col-form-label">
+                    <h6 class="mb-0  text-sm">
+                        <strong>
+                        </strong>
+                        <font class="text-danger"></font>
+                    </h6>
+                </div>
+                <div class="col-sm-8 text-secondary">
+                    <input class="form-control form-control-sm bg-white" placeholder="Address Line 3" readonly/>
+                </div>
+            </div>
+            <div class="form-group row">
+                <div class="col-sm-2 col-sm-3 col-form-label">
+                    <h6 class="mb-0  text-sm">
+                        <strong></strong>
+                    </h6>
+                </div>
+                <div class="col-sm-8 text-secondary">
+                    <input class="form-control form-control-sm bg-white" placeholder="Address Line 4" readonly/>
+                </div>
+            </div>
+            <div class="form-group row">
+                <div class="col-sm-2 col-sm-3 col-form-label">
+                    <h6 class="mb-0  text-sm">
+                        <strong>Country</strong>
+                        <font class="text-danger"></font>
+                    </h6>
+                </div>
+                <div class="col-sm-8 text-secondary">
+                    <input class="form-control form-control-sm bg-white" placeholder="Country" readonly/>
+                </div>
+            </div>
+            <div class="form-group row">
+                <div class="col-sm-2 col-sm-3 col-form-label">
+                    <h6 class="mb-0  text-sm">
+                        <strong>City</strong>
+                        <font class="text-danger"></font>
+                    </h6>
+                </div>
+                <div class="col-sm-8 text-secondary">
+                    <input class="form-control form-control-sm bg-white" placeholder="City" readonly/>
+                </div>
+            </div>
+            <div class="form-group row">
+                <div class="col-sm-2 col-sm-3 col-form-label">
+                    <h6 class="mb-0  text-sm">
+                        <strong>Region</strong>
+                        <font class="text-danger"></font>
+                    </h6>
+                </div>
+                <div class="col-sm-8 text-secondary">
+                    <input class="form-control form-control-sm bg-white" placeholder="Region" readonly/>
+                </div>
+            </div>
+            <div class="form-group row">
+                <div class="col-sm-2 col-sm-3 col-form-label">
+                    <h6 class="mb-0  text-sm">
+                        <strong>Mobile Phone</strong>
+                        <font class="text-danger"></font>
+                    </h6>
+                </div>
+                <div class="col-sm-8 text-secondary">
+                    <input class="form-control form-control-sm bg-white" placeholder="Mobile Phone" readonly/>
+                </div>
+            </div>
+            <div class="form-group row">
+                <div class="col-sm-2 col-sm-3 col-form-label">
+                    <h6 class="mb-0  text-sm">
+                        <strong>Telephone #</strong>
+                        <font class="text-danger"></font>
+                    </h6>
+                </div>
+                <div class="col-sm-8 text-secondary">
+                    <input class="form-control form-control-sm bg-white" placeholder="Telephone Number" readonly/>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="col-md-6 mb-3">
+    <div class="card h-100">
+        <div class="card-header bg-info">
+            <span class="text-sm">
+                Postal Address &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                <a href="#" class="badge badge-info text-white text-md pull-right" id="fillAddr1">
+                    <small>
+                        <u>Same as physical address</u>
+                    </small>
+                </a>
+            </span>
+        </div>
+        <div class="card-body">
+            <div class="form-group row">
+                <div class="col-sm-2 col-sm-3 col-form-label">
+                    <h6 class="mb-0  text-sm">
+                        <strong>
+                            Address:
+                        </strong>
+                        <font class="text-danger"></font>
+                    </h6>
+                </div>
+                <div class="col-sm-8 text-secondary">
+                    <input class="form-control form-control-sm bg-white" placeholder="Address Line 1" readonly/>
+                </div>
+            </div>
+            <div class="form-group row">
+                <div class="col-sm-2 col-sm-3 col-form-label">
+                    <h6 class="mb-0  text-sm"></h6>
+                </div>
+                <div class="col-sm-8 text-secondary">
+                    <input class="form-control form-control-sm bg-white" placeholder="Address Line 2" readonly/>
+                </div>
+            </div>
+            <div class="form-group row">
+                <div class="col-sm-2 col-sm-3 col-form-label">
+                    <h6 class="mb-0  text-sm"></h6>
+                </div>
+                <div class="col-sm-8 text-secondary">
+                    <input class="form-control form-control-sm bg-white" placeholder="Address Line 3" readonly/>
+                </div>
+            </div>
+            <div class="form-group row">
+                <div class="col-sm-2 col-sm-3 col-form-label">
+                    <h6 class="mb-0  text-sm"></h6>
+                </div>
+                <div class="col-sm-8 text-secondary">
+                    <input class="form-control form-control-sm bg-white" placeholder="Address Line 4" readonly/>
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <div class="col-sm-2 col-sm-3 col-form-label">
+                    <h6 class="mb-0  text-sm">
+                        <strong>Country</strong>
+                        <font class="text-danger"></font>
+                    </h6>
+                </div>
+                <div class="col-sm-8 text-secondary">
+                    <input class="form-control form-control-sm bg-white" placeholder="Country" readonly/>
+                </div>
+            </div>
+            <div class="form-group row">
+                <div class="col-sm-2 col-sm-3 col-form-label">
+                    <h6 class="mb-0  text-sm">
+                        <strong>City</strong>
+                        <font class="text-danger"></font>
+                    </h6>
+                </div>
+                <div class="col-sm-8 text-secondary">
+                    <input class="form-control form-control-sm bg-white" placeholder="City" readonly/>
+                </div>
+            </div>
+            <div class="form-group row">
+                <div class="col-sm-2 col-sm-3 col-form-label">
+                    <h6 class="mb-0  text-sm">
+                        <strong>Region</strong>
+                        <font class="text-danger"></font>
+                    </h6>
+                </div>
+                <div class="col-sm-8 text-secondary">
+                    <input class="form-control form-control-sm bg-white" placeholder="Region" readonly/>
+                </div>
+            </div>
+            <div class="form-group row">
+                <div class="col-sm-2 col-sm-3 col-form-label">
+                    <h6 class="mb-0  text-sm">
+                        <strong>Email Address:</strong>
+                        <font class="text-danger"></font>
+                    </h6>
+                </div>
+                <div class="col-sm-8 text-secondary">
+                    <input class="form-control form-control-sm bg-white" placeholder="Email Address" readonly/>
+                </div>
+            </div>
+            <br/>
+        </div>
+    </div>
+</div>
+</div>
+
+</section>
+
+<!-- SECTION 4 -->
+<h4></h4>
+<section>
+    <div class="row">
+        <div class="col-sm-12">
+            <button type="button" data-toggle="modal" id="addEmploymentHistorySecondButton" href="#addEmploymentHistoryModal" class="btn btn-primary btn-sm pull-right">
+                Add Employment History
+            </button>
+        </div>
+    </div>
+    <table class="table table-sm" id="employmentsHistory" style="margin-bottom: 0rem !important;">
+        <thead>
+        <tr>
+            <th scope="col">#</th>
+            <th scope="col">Name Of Employer</th>
+            <th scope="col">SSR Number</th>
+            <th scope="col">Employment Start Date</th>
+            <th scope="col">Employment End Date</th>
+            <th scope="col">Last Salary</th>
+            <th scope="col">Actions</th>
+        </tr>
+        </thead>
+        <tbody id="employment-history-table-content">
+        <tr>
+            <td colspan="8" class="text-center">
+                No Data Found
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <hr style="margin-top: 0 !important;"/>
+</section>
+
+<!-- SECTION 5 -->
+<h4></h4>
+<section>
+
+</section>
+</div>
+</form>
+</div>
+<br/>
+</div>
+</div>
+</div>
+</div>

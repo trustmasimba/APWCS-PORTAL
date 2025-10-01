@@ -1,0 +1,60 @@
+﻿@{
+    ViewData["Title"] = "Schedule of Insurable Earnings";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+}
+
+<br />
+<br />
+
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12 ">
+            <div class="col-md-12 my-auto col-md-offset-0 login-form" id="employer-login">
+                <div class="card card-info" style="padding: 15px;">
+                    <div class="card-header">
+                        <h3 class="card-title">&nbsp;@ViewData["Title"]</h3>
+                    </div>
+
+                    <form method="post" style="box-shadow: 0px 0px 6px #bbb; padding: 10px;">
+                        <div class="panel-body ">
+                            <div class="card-body align-items-center " id="PersonDet">
+                                   <table class="table table-sm" id="tblCeilings">
+                                    <thead>
+                                        <tr>
+                                            <th>From</th>
+                                            <th>To</th>
+                                            <th>Ceiling</th>
+                                            <th>Rate</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+
+                                        @{
+                                            List<Portal.Contributions.Models.ContributionSchedule> schedule = ViewBag.schedule as List<Portal.Contributions.Models.ContributionSchedule>;
+                                            if (schedule != null)
+                                            {
+                                                foreach (Portal.Contributions.Models.ContributionSchedule item in schedule)
+                                                {
+                                                    <tr>
+                                                        <td>@item.PeriodFrom</td>
+                                                        <td>@item.PeriodTo</td>
+                                                        <td>@item.Ceiling</td>
+                                                        <td><span class="badge bg-info">@item.Rate.ToString()%</span></td>
+                                                    </tr>
+                                                }
+                                            }
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </form>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>

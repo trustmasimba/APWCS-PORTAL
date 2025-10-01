@@ -1,0 +1,138 @@
+﻿@{
+    ViewData["Title"] = "Get Principal Member Identification";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+}
+<br/>
+<br/>
+<br/>
+<br/>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+<div class="container">
+    <div class="row justify-content-md-center">
+        <form method="post" asp-controller="NonMemberClaimRegistration" 
+              asp-action="GetPrincipalMemberMainDetails" id="principalMemberIdentification" class="col-sm-10">
+            <div class="my-auto login-form" id="employer-login">
+                <div class="card card-info" style="padding: 15px;">
+                    <div class="card-header" style="border-radius: 0px !important;">
+                        <h3 class="card-title">Principal Member Identification</h3>
+                    </div>
+                    <div class="panel-body">
+                        <br/>
+                        <div class="form-group row" style="padding: 0 5px !important;">
+                            <label class="col-sm-3 col-sm-3 col-form-label control-label text-sm">
+                                Nationality
+                            </label>
+                            <div class="col-sm-9">
+                                <select name="nationalities" id="nationalities" 
+                                        class="form-control form-control-sm bg-white" 
+                                        style="border-radius: 0 !important;">
+                                    <option value="">Select Nationality</option>
+                                    <option value="Zimbabwean">Zimbabwean</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        @* <div class="form-group row" style="padding: 0 5px !important;"> *@
+                        @*     <div class="col-sm-3"></div> *@
+                        @*     <div class="col-sm-9 small" style="margin-bottom: 0px"> *@
+                        @*         ID Number Format: 12-456789R45 *@
+                        @*     </div> *@
+                        @* </div> *@
+                        <div class="form-group row" style="padding: 0 5px !important;">
+                            <label class="col-sm-3 col-sm-3 col-form-label control-label text-sm">
+                                Principal Member ID Number
+                            </label>
+                            <div class="col-sm-9">
+                                <input class="col-sm-12 form-control-sm" name="idNumber" id="idNumber" type="text" 
+                                       placeholder="Principal Member ID Number" 
+                                       style="border: 1px solid #ced4da; border-radius: 0 !important;">
+                                <div id="errorMessage" class="text-warning text-sm">
+                                    ID Number Format: 12-456789R45.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="">
+                            <button class="btn-block btn btn-info" type="submit" 
+                                    disabled="true" style="border-radius: 0 !important;">
+                                Submit
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+
+    let $idNumber = $('#idNumber');
+    let $errorMessage = $('#errorMessage');
+    let $nationalities = $('#nationalities');
+    
+    $errorMessage.hide();
+    
+    let isLocalNationality = false;
+    $idNumber.prop('disabled', true);
+    
+    $idNumber.on('keyup paste keydown',function() {
+
+        let enteredIdNumber = $(this).val();
+        if (enteredIdNumber.length >= 12) {
+            
+            if (isLocalNationality) {
+
+                $.ajax({
+                    type: "POST",
+                    url: "/NonMemberClaimRegistration/ValidateIdNumber",
+                    data: {
+                        idNumber: enteredIdNumber
+                    },
+                    success: function (response) {
+
+                        if (response['success']) {
+                            $(this).val(response['data'])
+                            $(':input[type="submit"]').prop('disabled', false);
+                        } else {
+                            let errorMessage = response['responseMessage'];
+                            $errorMessage.text(errorMessage).addClass('text-danger');
+                        }
+                    },
+                    failure: function (response) {
+                        console.log(response);
+                    },
+                    error: function (response) {
+                        console.log(response);
+                    }
+                });
+            } else {
+                $(':input[type="submit"]').prop('disabled', false);
+            }            
+        } else {
+            $(':input[type="submit"]').prop('disabled', true);
+        }
+    });
+
+    $nationalities.mousedown(function () {
+        
+        isLocalNationality = false;
+        $('#principalMemberIdentification')[0].reset();
+        
+        if (isLocalNationality) {
+            $errorMessage.text('ID Number Format: 12-456789R45.').addClass('text-warning');
+        }
+    });
+    
+    $nationalities.change(function() {
+        
+        $idNumber.prop('disabled', false);
+        let selectedNationality = $(this).val();
+        if (selectedNationality === "Zimbabwean") {
+            isLocalNationality = true;
+            $errorMessage.show();
+        } else {
+            isLocalNationality = false;
+            $errorMessage.hide();
+        }
+    });
+</script>

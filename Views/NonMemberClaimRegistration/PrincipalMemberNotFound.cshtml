@@ -1,0 +1,97 @@
+﻿@model Portal.Controllers.MemberClaims.ViewModels.DisplayPrincipalMemberDetailsViewModel
+
+@{
+    ViewData["Title"] = "Principal Member not Found";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+    string idNumber = Model.FindPrincipalMemberResponseDto.PrincipalMemberDetails.IdNumber;
+}
+
+<br/>
+<br/>
+<br/>
+<br/>
+
+<div class="container">
+    <div class="row justify-content-md-center">
+        <div class="col-sm-10">
+            <div class="my-auto login-form" id="employer-login">
+                <div class="card card-info" style="padding: 15px;">
+                    <div class="card-header">
+                        <h3 class="card-title">Principal Member not Found</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="col-md-12">
+                            <div style="margin-bottom: 30px; margin-top: 20px; text-align: center" class="text-center">
+                                <span class="danger">
+                                    Could not find a principal member with ID Number: @idNumber
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* @{ *@
+@*     ViewBag.Title = "Claim Registration"; *@
+@*     Layout = "~/Views/Shared/_LayoutEmployee.cshtml"; *@
+@* *@
+@*     PrincipalMemberDetailsDto modelPrincipalMemberDetails = Model.FindPrincipalMemberResponseDto.PrincipalMemberDetails; *@
+@* } *@
+@* *@
+@* <!DOCTYPE html> *@
+@* *@
+@* <section class="content-header"> *@
+@*     <div class="container-fluid"> *@
+@*         <div class="row mb-2"> *@
+@*             <div class="col-sm-6"> *@
+@*                 <h4><i class="fas fa-user-edit" aria-hidden="true"></i>Principal Member not Found</h4> *@
+@*             </div> *@
+@*             <div class="col-sm-6"> *@
+@*                 <ol class="breadcrumb float-sm-right"> *@
+@*                     <li class="breadcrumb-item"> *@
+@*                         <a asp-controller="Dashboard" asp-action="Index">Home</a> *@
+@*                     </li> *@
+@*                     <li class="breadcrumb-item"> *@
+@*                         <a asp-controller="MyProfile" asp-action="Index">Member Details</a> *@
+@*                     </li> *@
+@*                 </ol> *@
+@*             </div> *@
+@*         </div> *@
+@*     </div> *@
+@* </section> *@
+@* *@
+@* <form name="formUpdateProfile" asp-controller="BeneficiaryBankDetails" asp-action="DisplayBeneficiaryBankDetails" enctype="multipart/form-data" method="post" autocomplete="off"> *@
+@* *@
+@*     <div asp-validation-summary="ModelOnly" class="text-danger"></div> *@
+@* *@
+@*     <div class="main-body"> *@
+@*         <div class="row gutters-sm"> *@
+@*             <div class="col-md-12"> *@
+@*                 <div class="card mb-3"> *@
+@*                     <div class="card-header bg-info"> *@
+@*                         <span class="text-sm">Error Message</span> *@
+@*                     </div> *@
+@*                     <div class="card-body"> *@
+@*                         <div class="row"> *@
+@*                             Could not find a principal member with ID Number: @modelPrincipalMemberDetails.IdNumber *@
+@*                         </div> *@
+@*                     </div> *@
+@*                 </div> *@
+@*             </div> *@
+@*         </div> *@
+@*     </div> *@
+@* *@
+@*     @Html.ActionLink("Back to Dashboard", *@
+@*         "Index", *@
+@*         "Dashboard", *@
+@*         null, *@
+@*         new { @class = "btn btn-md btn-info btn-sp btn-sm" }) *@
+@*     $1$ <button class="btn btn-md btn-info btn-sp btn-sm" type="submit"> #1# *@
+@*     $1$     Back to Dashboard &nbsp;<i class="fa fa-chevron-right" aria-hidden="true"></i> #1# *@
+@*     $1$ </button> #1# *@
+@*     <br/> *@
+@*     <br/> *@
+@* </form> *@

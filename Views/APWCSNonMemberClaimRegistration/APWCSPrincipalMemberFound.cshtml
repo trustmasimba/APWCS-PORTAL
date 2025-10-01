@@ -1,0 +1,38 @@
+﻿@model Portal.Accidents.Dtos.APWCSDisplayPrincipalMemberDetailsViewModel
+@{
+    ViewBag.Title = "Principal Member Found";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="alert alert-success">
+                <h4>Principal Member Found!</h4>
+                <p>Principal member details retrieved successfully.</p>
+            </div>
+
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5>Principal Member Details</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model?.FindPrincipalMemberResponseDto?.PrincipalMemberDetails != null)
+                    {
+                        <p><strong>ID Number:</strong> @Model.FindPrincipalMemberResponseDto.PrincipalMemberDetails.IdNumber</p>
+                        <!-- Add more principal member details as needed -->
+                    }
+
+                    <div class="mt-4">
+                        <a href="#" class="btn btn-success">
+                            Continue with Claim Registration
+                        </a>
+                        <a href="@Url.Action("APWCSNonMemberClaim", "APWCSNonMemberClaimRegistration")" class="btn btn-outline-secondary">
+                            Search Another Member
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,2405 @@
+﻿@using Microsoft.AspNetCore.Http
+@using Portal.Claims.Enums
+@inject IHttpContextAccessor HttpContextAccessor
+
+@{
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+    ViewData["Title"] = "Upload Required Documents";
+    string claimReason = HttpContextAccessor.HttpContext?.Session.GetString(ClaimSessionVariables.ClaimReason);
+    if (claimReason is null)
+    {
+        throw new NullReferenceException("ClaimReason session value has expired.");
+    }
+
+    bool isDeathClaimReason = claimReason.Equals(nameof(ClaimReasonType.Death));
+}
+<style>
+    .answers-container {
+        padding-top: 5px !important;
+        font-size: 14px !important;
+    }
+
+    #marriageDocsMsg, #childDocsMsg, #letterConfirmingExecutorMsg, #funeralGrantDocsMsg, #guardianDocsMsg, #civilMarriageDocsMsg {
+        margin: 15px 0 !important;
+    }
+
+    .col-sm-5 span {
+        margin-right: 10px !important;
+        font-size: 15px !important;
+    }
+
+    input[type="checkbox"], input[type="radio"] {
+        accent-color: #17a2b8;
+    }
+</style>
+<div class="content-wrapper p-sm-5" xmlns="http://www.w3.org/1999/html">
+    <h3>
+        <i class="fa fa-edit"></i> @ViewData["Title"]
+    </h3>
+    <div class="row">
+        <div class="col-md-3">
+            <ul class="nav nav-pills flex-column">
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" id="profile" href="#">
+                        1. Principal Member Main Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" id="profile" href="#">
+                        2. Principal Member Employment Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active text-dark" style="background-color: #ffc107;" id="change-password">3.
+                        Supporting Documents</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active" style="background-color: #b5b6b7;" id="personal-details">4.
+                        Beneficiaries Details</a>
+                </li>
+                @* <li class="nav-item"> *@
+                @*     <a class="nav-link mb-1 active" style="background-color: #b5b6b7;" id="two-factor">5. Beneficiary's Contact Details</a> *@
+                @* </li> *@
+                @* <li class="nav-item" id="lastBornChildDetails"> *@
+                @*     <a class="nav-link mb-1 active" style="background-color: #b5b6b7;" id="two-factor"> *@
+                @*         6. Last Born Child's Details *@
+                @*     </a> *@
+                @* </li> *@
+                @* <li class="nav-item"> *@
+                @*     <a class="nav-link mb-1 active" style="background-color: #b5b6b7;" id="zwg-personal-data"> *@
+                @*         @(isDeathClaimReason ? 7 : 6). Beneficiary ZWG Bank Details *@
+                @*     </a> *@
+                @* </li> *@
+                @* <li class="nav-item"> *@
+                @*     <a class="nav-link mb-1 active" style="background-color: #b5b6b7;" id="personal-data"> *@
+                @*         @(isDeathClaimReason ? 8 : 7). Beneficiary USD Bank Details *@
+                @*     </a> *@
+                @* </li> *@
+            </ul>
+        </div>
+        <div class="col-md-9">
+
+            <form asp-controller="NonMemberClaimRegistration" asp-action="GetBeneficiaryPersonalDetails" method="post"
+                  enctype="multipart/form-data">
+                <div class="row">
+                    <div class="col-md-9">
+                        <div class="card card-light">
+                            <div class="card-header">
+                                <h3 class="card-title">Supporting Documents</h3>
+                            </div>
+                            <div class="form-horizontal">
+                                <div class="card-body" id="documentErrors">
+                                    <div class="row" style="margin: 0 0 !important; border-bottom: 0 solid #FF0000;">
+                                        <div class="col-sm-12 text-sm text-danger col-form-label">
+                                            <span class="text-danger">*</span>
+                                            Make sure that all your documents are certified before you upload them.
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin: 10px 0 !important; border-bottom: 0 solid #ccc;">
+                                        <div class="col-sm-7 text-sm text-danger" id="duplicateFileErrorMsg">
+                                            You are not allowed to attach the same file more than once.
+                                        </div>
+                                        <div class="col-sm-5 text-secondary" style="margin-bottom: 10px !important;">
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;"
+                                         id="paySlip1">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            Payslip #1 :
+                                            <br>
+                                            <small class="text-muted" style="font-size: 90% !important;">
+                                                (Contributor's payslip for month #1)
+                                            </small>
+                                        </label>
+                                        <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                            <input type="file" name="files" class="btn btn-sm btn-default"
+                                                   id="paySlip1File" data-document-type="PAY"
+                                                   data-file-title="PAY_SLIP_NUMBER_1">
+                                            <button style="padding: 4px 18px;"
+                                                    class="btn btn-sm btn-danger cancel-button" type="button"> Cancel
+                                            </button>
+                                            <span class="text-sm text-danger" id="paySlip1ErrorMsg">
+                                        File size should not be greater than 2MB
+                                    </span>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;"
+                                         id="paySlip2">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            Payslip #2 :
+                                            <br>
+                                            <small class="text-muted" style="font-size: 90% !important;">
+                                                (Contributor's payslip for month #2)
+                                            </small>
+                                        </label>
+                                        <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                            <input type="file" name="files" class="btn btn-sm btn-default"
+                                                   id="paySlip2File" data-document-type="PAY"
+                                                   data-file-title="PAY_SLIP_NUMBER_2">
+                                            <button style="padding: 4px 18px;"
+                                                    class="btn btn-sm btn-danger cancel-button" type="button"> Cancel
+                                            </button>
+                                            <span class="text-sm text-danger" id="paySlip2ErrorMsg">
+                                        File size should not be greater than 2MB
+                                    </span>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;"
+                                         id="paySlip3">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            Payslip #3 :
+                                            <br>
+                                            <small class="text-muted" style="font-size: 90% !important;">
+                                                (Contributor's payslip for month #3)
+                                            </small>
+                                        </label>
+                                        <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                            <input type="file" name="files" class="btn btn-sm btn-default"
+                                                   id="paySlip3File" data-document-type="PAY"
+                                                   data-file-title="PAY_SLIP_NUMBER_3">
+                                            <button style="padding: 4px 18px;"
+                                                    class="btn btn-sm btn-danger cancel-button" type="button"> Cancel
+                                            </button>
+                                            <span class="text-sm text-danger" id="paySlip3ErrorMsg">
+                                        File size should not be greater than 2MB
+                                    </span>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;"
+                                         id="p9p10">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            P9/10 of letter from Employer:
+                                            @* <font class="text-danger col-sm-4">*</font> *@
+                                        </label>
+                                        <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                            <input type="file" name="files" class="btn btn-sm btn-default"
+                                                   id="p9p10File" data-document-type="P9/10"
+                                                   data-file-title="Completed_P9-P10">
+                                            <button style="padding: 4px 18px;"
+                                                    class="btn btn-sm btn-danger cancel-button" type="button"> Cancel
+                                            </button>
+                                            <span class="text-sm text-danger" id="p9p10ErrorMsg">
+                                                File size should not be greater than 2MB
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;"
+                                         id="bankStatementUsd">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            Current Bank statement (USD):
+                                            <span class="text-danger">*</span>
+                                            <br>
+                                            <small class="text-muted" style="font-size: 90% !important;">
+                                                (Beneficiary's current USD bank statement)
+                                            </small>
+                                        </label>
+                                        <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                            <input type="file" name="files" class="btn btn-sm btn-default"
+                                                   id="bankStatementUsdFile" data-document-type="BNST"
+                                                   data-file-title="USD_Bank_Statement">
+                                            <button style="padding: 4px 18px;"
+                                                    class="btn btn-sm btn-danger cancel-button" type="button"> Cancel
+                                            </button>
+                                            <span class="text-sm text-danger" id="bankStatementUsdErrorMsg">
+                                        File size should not be greater than 2MB
+                                    </span>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;"
+                                         id="bankStatementZwl">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            Current Bank statement (ZWG):
+                                            <span class="text-danger">*</span>
+                                            <br>
+                                            <small class="text-muted" style="font-size: 90% !important;">
+                                                (Beneficiary's current ZWG bank statement)
+                                            </small>
+                                        </label>
+                                        <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                            <input type="file" name="files" class="btn btn-sm btn-default"
+                                                   id="bankStatementZwlFile" data-document-type="BNST"
+                                                   data-file-title="ZWG_Bank_Statement">
+                                            <button style="padding: 4px 18px;"
+                                                    class="btn btn-sm btn-danger cancel-button" type="button"> Cancel
+                                            </button>
+                                            <span class="text-sm text-danger" id="bankStatementZwlErrorMsg">
+                                        File size should not be greater than 2MB
+                                    </span>
+                                        </div>
+                                    </div>
+                                    <input type="hidden" id="documentTitleTypes" name="documentTitleTypes"/>
+                                    <div class="row" style="margin: 0 0 !important; border-bottom: 0 solid #ccc;"
+                                         id="whichBenefit">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            Which benefit(s) do you want to claim?
+                                        </label>
+                                        <div class="col-sm-6">
+                                            <div class="answers-container">
+                                        <span class="pr-2">
+                                            <input type="checkbox" name="grantConfirmation" value="SURVIVORS_BENEFITS"
+                                                   id="survivorsBenefits">
+                                            Survivors Benefits
+                                        </span>
+                                                <span>
+                                            <input type="checkbox" name="grantConfirmation" value="FUNERAL_GRANT"
+                                                   id="funeralGrant">
+                                            Funeral Grant
+                                        </span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row" style="margin: 0 0 !important; border-bottom: 0 solid #ccc;"
+                                         id="whoIsClaiming">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            Was the deceased married & you are the surviving spouse?
+                                        </label>
+                                        <div class="col-sm-6">
+                                            <div class="answers-container">
+                                        <span class="pr-2">
+                                            <input type="radio" name="confirmation" value="Yes"> Yes
+                                        </span>
+                                                <span>
+                                            <input type="radio" name="confirmation" value="No"> No
+                                        </span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row" id="marriageTypes"
+                                         style="margin: 0 0 !important; border-bottom: 0 solid #ccc;">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            Select the type of marriage that you were married under?
+                                        </label>
+                                        <div class="col-sm-6">
+                                            <div class="answers-container">
+                                        <span class="pr-2">
+                                            <input type="radio" name="marriageConfirmation" value="CivilMarriage">
+                                            Civil Marriage
+                                        </span>
+                                                <span>
+                                            <input type="radio" name="marriageConfirmation" value="CustomaryMarriage">
+                                            Customary / Civil Partnership Marriage
+                                        </span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row" id="marriageDocsMsg" style="border-bottom: 0 solid #ccc;">
+                                        <div class="col-sm-12 col-form-label text-sm text-info">
+                                            3 affidavits are required, 1 from the claimant stating relationship with
+                                            contributor, and the other 2 from the deceased contributor's family members
+                                            bearing the same surname confirming marriage between claimant and the
+                                            deceased. An ID must be attached with each affidavit.
+                                        </div>
+                                    </div>
+
+                                    <div class="row" id="civilMarriageDocsMsg" style="border-bottom: 0 solid #ccc;">
+                                        <div class="col-sm-12 col-form-label text-sm text-info">
+                                            Please attach all of the documents requested below.
+                                        </div>
+                                    </div>
+
+                                    <div class="row" id="relationshipTypes"
+                                         style="margin: 0 0 !important; border-bottom: 0 solid #ccc;">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            How were you related to the deceased?
+                                        </label>
+                                        <div class="col-sm-6">
+                                            <div class="answers-container">
+                                        <span class="pr-2">
+                                            <input type="radio" name="relationshipConfirmation" value="Guardian">
+                                            Guardian
+                                        </span>
+                                                <span class="pr-2">
+                                            <input type="radio" name="relationshipConfirmation" value="Parent">
+                                            Parent
+                                        </span>
+                                                <span class="pr-2">
+                                            <input type="radio" name="relationshipConfirmation" value="Dependant">
+                                            Dependant
+                                        </span>
+                                                <span class="pr-2">
+                                            <input type="radio" name="relationshipConfirmation" value="Other">
+                                            Other
+                                        </span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row" id="letterConfirmingExecutorMsg"
+                                         style="border-bottom: 0 solid #ccc;">
+                                        <div class="col-sm-12 col-form-label text-sm text-info">
+                                            Attach a letter confirming that you have been declared to be the executor of
+                                            the deceased's estate.
+                                        </div>
+                                    </div>
+                                    <div class="row" id="funeralGrantDocsMsg" style="border-bottom: 0 solid #ccc;">
+                                        <div class="col-sm-12 col-form-label text-sm text-info">
+                                            Claimant must upload 3 affidavits, 1 from claimant with ID stating that
+                                            there was mutual agreement that the Funeral Grant should be paid to the
+                                            claimant, and the other 2 affidavits supporting the payment of Funeral Grant
+                                            to the claimant. There must be accompanying IDs for the other two
+                                            affidavits.
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;"
+                                         id="deathCertificate">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            Death Certificate/Burial Order:<font class="text-danger col-sm-4">*</font>
+                                        </label>
+                                        <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                            <input type="file" name="files" class="btn btn-sm btn-default"
+                                                   id="deathCertificateFile" data-document-type="DTC"
+                                                   data-file-title="Death_Certificate_or_Burial_Order">
+                                            <button style="padding: 4px 18px;"
+                                                    class="btn btn-sm btn-danger cancel-button" type="button"> Cancel
+                                            </button>
+                                            <span class="text-sm text-danger" id="deathCertificateErrorMsg">
+                                        File size should not be greater than 2MB
+                                    </span>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;"
+                                         id="marriageCertificate">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            Marriage Certificate:
+                                            <font class="text-danger col-sm-4">*</font>
+                                        </label>
+                                        <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                            <input type="file" name="files" class="btn btn-sm btn-default"
+                                                   id="marriageCertificateFile" data-document-type="MCT"
+                                                   data-file-title="Marriage_Certificate">
+                                            <button style="padding: 4px 18px;"
+                                                    class="btn btn-sm btn-danger cancel-button" type="button"> Cancel
+                                            </button>
+                                            <span class="text-sm text-danger" id="marriageCertificateErrorMsg">
+                                        File size should not be greater than 2MB
+                                    </span>
+                                        </div>
+                                    </div>
+                                    <div class="row" id="guardianDocsMsg" style="border-bottom: 0 solid #ccc;">
+                                        <div class="col-sm-12 col-form-label text-sm text-info">
+                                            Please attach the following required documents before you can processed?
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;"
+                                         id="certifiedCopyId1">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            Copy of your ID or Passport:
+                                            <font class="text-danger col-sm-4">*</font>
+                                        </label>
+                                        <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                            <input type="file" name="files" class="btn btn-sm btn-default"
+                                                   id="certifiedCopyId1File" data-document-type="PID"
+                                                   data-file-title="Copy_of_ID_or_Passport">
+                                            <button style="padding: 4px 18px;"
+                                                    class="btn btn-sm btn-danger cancel-button" type="button"> Cancel
+                                            </button>
+                                            <span class="text-sm text-danger" id="certifiedCopyId1ErrorMsg">
+                                        File size should not be greater than 2MB
+                                    </span>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0 solid #ccc;"
+                                         id="affidavit1">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            Your Affidavit:<font class="text-danger col-sm-4">*</font>
+                                        </label>
+                                        <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                            <input type="file" name="files" class="btn btn-sm btn-default"
+                                                   id="affidavit1File" data-document-type="FDL"
+                                                   data-file-title="My_Affidavit">
+                                            <button style="padding: 4px 18px;"
+                                                    class="btn btn-sm btn-danger cancel-button" type="button">
+                                                Cancel
+                                            </button>
+                                            <span class="text-sm text-danger" id="affidavit1ErrorMsg">
+                                        File size should not be greater than 2MB
+                                    </span>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;"
+                                         id="certifiedCopyId2">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            Copy of ID or Passport for Relative #1:<font
+                                                class="text-danger col-sm-4">*</font>
+                                        </label>
+                                        <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                            <input type="file" name="files" class="btn btn-sm btn-default"
+                                                   id="certifiedCopyId2File" data-document-type="PID"
+                                                   data-file-title="Copy_of_ID_or_Passport_Relative_1">
+                                            <button style="padding: 4px 18px;"
+                                                    class="btn btn-sm btn-danger cancel-button" type="button"> Cancel
+                                            </button>
+                                            <span class="text-sm text-danger" id="certifiedCopyId2ErrorMsg">
+                                        File size should not be greater than 2MB
+                                    </span>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;"
+                                         id="affidavit2">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            Affidavit for Relative #1:<font class="text-danger col-sm-4">*</font>
+                                        </label>
+                                        <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                            <input type="file" name="files" class="btn btn-sm btn-default"
+                                                   id="affidavit2File" data-document-type="FDL"
+                                                   data-file-title="Affidavit_for_Relative_1">
+                                            <button style="padding: 4px 18px;"
+                                                    class="btn btn-sm btn-danger cancel-button" type="button"> Cancel
+                                            </button>
+                                            <span class="text-sm text-danger" id="affidavit2ErrorMsg">
+                                        File size should not be greater than 2MB
+                                    </span>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;"
+                                         id="certifiedCopyId3">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            Copy of ID or Passport for Relative #2:
+                                            <font class="text-danger col-sm-4">*</font>
+                                        </label>
+                                        <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                            <input type="file" name="files" class="btn btn-sm btn-default"
+                                                   id="certifiedCopyId3File" data-document-type="PID"
+                                                   data-file-title="Copy_of_ID_or_Passport_Relative_2">
+                                            <button style="padding: 4px 18px;"
+                                                    class="btn btn-sm btn-danger cancel-button" type="button"> Cancel
+                                            </button>
+                                            <span class="text-sm text-danger" id="certifiedCopyId3ErrorMsg">
+                                        File size should not be greater than 2MB
+                                    </span>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;"
+                                         id="affidavit3">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            Affidavit for Relative #2:<font class="text-danger col-sm-4">*</font>
+                                        </label>
+                                        <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                            <input type="file" name="files" class="btn btn-sm btn-default"
+                                                   id="affidavit3File" data-document-type="FDL"
+                                                   data-file-title="Affidavit_for_Relative_2">
+                                            <button style="padding: 4px 18px;"
+                                                    class="btn btn-sm btn-danger cancel-button" type="button">
+                                                Cancel
+                                            </button>
+                                            <span class="text-sm text-danger" id="affidavit3ErrorMsg">
+                                        File size should not be greater than 2MB
+                                    </span>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;"
+                                         id="proofOfExpenses">
+                                        <label class="col-sm-6 text-sm col-form-label">Proof of Expenses:
+                                            <font class="text-danger col-sm-4">*</font></label>
+                                        <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                            <input type="file" name="files" class="btn btn-sm btn-default"
+                                                   id="proofOfExpensesFile" data-document-type="EXP"
+                                                   data-file-title="Proof_of_Expenses">
+                                            <button style="padding: 4px 18px;"
+                                                    class="btn btn-sm btn-danger cancel-button" type="button">
+                                                Cancel
+                                            </button>
+                                            <span class="text-sm text-danger" id="proofOfExpensesErrorMsg">
+                                        File size should not be greater than 2MB
+                                    </span>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;"
+                                         id="proofOfDependency">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            Proof of Dependency :
+                                            <font class="text-danger col-sm-4">*</font>
+                                        </label>
+                                        <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                            <input type="file" name="files" class="btn btn-sm btn-default"
+                                                   id="proofOfDependencyFile" data-document-type="DPN"
+                                                   data-file-title="Proof_of_Dependency">
+                                            <button style="padding: 4px 18px;"
+                                                    class="btn btn-sm btn-danger cancel-button" type="button"> Cancel
+                                            </button>
+                                            <span class="text-sm text-danger" id="proofOfDependencyErrorMsg">
+                                        File size should not be greater than 2MB
+                                    </span>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;"
+                                         id="deceasedMembersLongBirthCertificate">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            Deceased member‘s long birth certificate :
+                                            <font class="text-danger col-sm-4">*</font>
+                                        </label>
+                                        <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                            <input type="file" name="files" class="btn btn-sm btn-default"
+                                                   id="deceasedMembersLongBirthCertificateFile" data-document-type="DCN"
+                                                   data-file-title="Deceased_Members_Long_Birth_Certificate">
+                                            <button style="padding: 4px 18px;"
+                                                    class="btn btn-sm btn-danger cancel-button" type="button"> Cancel
+                                            </button>
+                                            <span class="text-sm text-danger"
+                                                  id="deceasedMembersLongBirthCertificateErrorMsg">
+                                        File size should not be greater than 2MB
+                                    </span>
+                                        </div>
+                                    </div>
+                                    <div class="row" id="principalChild"
+                                         style="margin: 0 0 !important; border-bottom: 0 solid #ccc;">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            Did the deceased have any children?
+                                        </label>
+                                        <div class="col-sm-6">
+                                            <div class="answers-container">
+                                        <span class="pr-3">
+                                            <input type="radio" name="principalChildConfirmation" value="YES">
+                                            Yes
+                                        </span>
+                                                <span>
+                                            <input type="radio" name="principalChildConfirmation" value="NO">
+                                            No
+                                        </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row" id="childAge"
+                                         style="margin: 0 0 !important; border-bottom: 0 solid #ccc;">
+                                        <label class="col-sm-12 text-sm col-form-label">
+                                            Select the appropriate age category for your child from the options below.
+                                        </label>
+                                        <div class="col-sm-12">
+                                            <div class="answers-container">
+                                        <span class="col-sm-12 row">
+                                            <input type="radio" name="childAgeConfirmation" value="LESS_18"
+                                                   style="margin-right: 10px !important;" class="text-sm">
+                                            The child is less than 18?
+                                        </span>
+                                                <span class="col-sm-12 row">
+                                            <input type="radio" name="childAgeConfirmation" value="ABOVE_18_SCHOOL"
+                                                   style="margin-right: 10px !important;" class="text-sm">
+                                            The child is above 18 & still in school while below age of 25?
+                                        </span>
+                                                <span class="col-sm-12 row">
+                                            <input type="radio" name="childAgeConfirmation" value="ABOVE_18_DISABLED"
+                                                   style="margin-right: 10px !important;" class="text-sm">
+                                            The child is disabled and above 18 while not in school?
+                                        </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row" id="childDocsMsg" style="border-bottom: 0 solid #ccc;">
+                                        <div class="col-sm-12 col-form-label text-sm text-info">
+                                            Attach all of the following required documents for the child.
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;"
+                                         id="dependantsLetter">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            Dependant's letter showing relationship with deceased:
+                                            <font class="text-danger col-sm-4">*</font>
+                                        </label>
+                                        <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                            <input type="file" name="files" class="btn btn-sm btn-default"
+                                                   id="dependantsLetterFile" data-document-type="BCN"
+                                                   data-file-title="Dependants_Letter_Showing_Relationship_With_Deceased">
+                                            <button style="padding: 4px 18px;"
+                                                    class="btn btn-sm btn-danger cancel-button" type="button"> Cancel
+                                            </button>
+                                            <span class="text-sm text-danger" id="dependantsLetterErrorMsg">
+                                        File size should not be greater than 2MB
+                                    </span>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;"
+                                         id="childLongBirth">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            Child’s long birth certificates:
+                                            <font class="text-danger col-sm-4">*</font>
+                                        </label>
+                                        <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                            <input type="file" name="files" class="btn btn-sm btn-default"
+                                                   id="childLongBirthFile" data-document-type="BCN"
+                                                   data-file-title="Child_s_Long_Birth_Certificate">
+                                            <button style="padding: 4px 18px;"
+                                                    class="btn btn-sm btn-danger cancel-button" type="button"> Cancel
+                                            </button>
+                                            <span class="text-sm text-danger" id="childLongBirthErrorMsg">
+                                        File size should not be greater than 2MB
+                                    </span>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;"
+                                         id="guardianshipCertificate">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            Letter of Guardianship :
+                                            <font class="text-danger col-sm-4">*</font>
+                                        </label>
+                                        <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                            <input type="file" name="files" class="btn btn-sm btn-default"
+                                                   id="guardianshipCertificateFile" data-document-type="GRDGRD"
+                                                   data-file-title="Letter_Of_Guardianship">
+                                            <button style="padding: 4px 18px;"
+                                                    class="btn btn-sm btn-danger cancel-button" type="button"> Cancel
+                                            </button>
+                                            <span class="text-sm text-danger" id="guardianshipCertificateErrorMsg">
+                                        File size should not be greater than 2MB
+                                    </span>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;"
+                                         id="proofOfEducation">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            Proof of Education :<font class="text-danger col-sm-4">*</font>
+                                        </label>
+                                        <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                            <input type="file" name="files" class="btn btn-sm btn-default"
+                                                   id="proofOfEducationFile" data-document-type=""
+                                                   data-file-title="Proof_Of_Education">
+                                            <button style="padding: 4px 18px;"
+                                                    class="btn btn-sm btn-danger cancel-button" type="button"> Cancel
+                                            </button>
+                                            <span class="text-sm text-danger" id="proofOfEducationErrorMsg">
+                                        File size should not be greater than 2MB
+                                    </span>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;"
+                                         id="schoolFeesReceipts">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            School Fees Receipts :<font class="text-danger col-sm-4">*</font>
+                                        </label>
+                                        <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                            <input type="file" name="files" class="btn btn-sm btn-default"
+                                                   id="schoolFeesReceiptsFile" data-document-type=""
+                                                   data-file-title="School_Fees_Receipts">
+                                            <button style="padding: 4px 18px;"
+                                                    class="btn btn-sm btn-danger cancel-button" type="button"> Cancel
+                                            </button>
+                                            <span class="text-sm text-danger" id="schoolFeesReceiptsErrorMsg">
+                                        File size should not be greater than 2MB
+                                    </span>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;"
+                                         id="letterFromSchool">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            Letter From School :
+                                            <span class="text-danger">*</span>
+                                            <br>
+                                            <small class="text-muted" style="font-size: 90% !important;">
+                                                (Letter should display the start and end dates of the program/course.)
+                                            </small>
+                                        </label>
+                                        <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                            <input type="file" name="files" class="btn btn-sm btn-default"
+                                                   id="letterFromSchoolFile" data-document-type=""
+                                                   data-file-title="Letter_From_School">
+                                            <button style="padding: 4px 18px;"
+                                                    class="btn btn-sm btn-danger cancel-button" type="button"> Cancel
+                                            </button>
+                                            <span class="text-sm text-danger" id="letterFromSchoolErrorMsg">
+                                        File size should not be greater than 2MB
+                                    </span>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;"
+                                         id="doctorsLetter">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            Doctor's Letter :<font class="text-danger col-sm-4">*</font>
+                                        </label>
+                                        <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                            <input type="file" name="files" class="btn btn-sm btn-default"
+                                                   id="doctorsLetterFile" data-document-type=""
+                                                   data-file-title="Doctor_s_Letter">
+                                            <button style="padding: 4px 18px;"
+                                                    class="btn btn-sm btn-danger cancel-button" type="button"> Cancel
+                                            </button>
+                                            <span class="text-sm text-danger" id="doctorsLetterErrorMsg">
+                                        File size should not be greater than 2MB
+                                    </span>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;"
+                                         id="p11">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            P11 :<font class="text-danger col-sm-4">*</font>
+                                        </label>
+                                        <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                            <input type="file" name="files" class="btn btn-sm btn-default" id="p11File"
+                                                   data-document-type="P11a" data-file-title="P11">
+                                            <button style="padding: 4px 18px;"
+                                                    class="btn btn-sm btn-danger cancel-button" type="button"> Cancel
+                                            </button>
+                                            <span class="text-sm text-danger" id="p11ErrorMsg">
+                                        File size should not be greater than 2MB
+                                    </span>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;"
+                                         id="p6">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            P6:<font class="text-danger col-sm-4">*</font>
+                                        </label>
+                                        <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                            <input type="file" name="files" class="btn btn-sm btn-default" id="p6File"
+                                                   data-document-type="" data-file-title="P6">
+                                            <button style="padding: 4px 18px;"
+                                                    class="btn btn-sm btn-danger cancel-button" type="button"> Cancel
+                                            </button>
+                                            <span class="text-sm text-danger" id="p6ErrorMsg">
+                                        File size should not be greater than 2MB
+                                    </span>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;"
+                                         id="affidavitByParent">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            Affidavit by Parent:<font class="text-danger col-sm-4">*</font>
+                                        </label>
+                                        <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                            <input type="file" name="files" class="btn btn-sm btn-default"
+                                                   id="affidavitByParentFile" data-document-type="FDL"
+                                                   data-file-title="Affidavit_By_Parent">
+                                            <button style="padding: 4px 18px;"
+                                                    class="btn btn-sm btn-danger cancel-button" type="button"> Cancel
+                                            </button>
+                                            <span class="text-sm text-danger" id="affidavitByParentErrorMsg">
+                                        File size should not be greater than 2MB
+                                    </span>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0 solid #ccc;"
+                                         id="affidavit1FuneralGrant">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            Affidavit #1:<font class="text-danger col-sm-4">*</font>
+                                        </label>
+                                        <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                            <input type="file" name="files" class="btn btn-sm btn-default"
+                                                   id="affidavit1FuneralGrantFile" data-document-type="FDL"
+                                                   data-file-title="Affidavit_1">
+                                            <button style="padding: 4px 18px;"
+                                                    class="btn btn-sm btn-danger cancel-button" type="button">
+                                                Cancel
+                                            </button>
+                                            <span class="text-sm text-danger" id="affidavit1FuneralGrantErrorMsg">
+                                        File size should not be greater than 2MB
+                                    </span>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0 solid #ccc;"
+                                         id="letterConfirmingExecutor">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            Letter confirming you as the estate's executor:
+                                            <font class="text-danger col-sm-4">*</font>
+                                        </label>
+                                        <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                            <input type="file" name="files" class="btn btn-sm btn-default"
+                                                   id="letterConfirmingExecutorFile" data-document-type="FDL"
+                                                   data-file-title="Letter_Confirming_Estate_s_Executor">
+                                            <button style="padding: 4px 18px;"
+                                                    class="btn btn-sm btn-danger cancel-button" type="button">
+                                                Cancel
+                                            </button>
+                                            <span class="text-sm text-danger" id="letterConfirmingExecutorErrorMsg">
+                                        File size should not be greater than 2MB
+                                    </span>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;"
+                                         id="certifiedCopyId1FuneralGrant">
+                                        <label class="col-sm-6 text-sm col-form-label">Copy of your ID or Passport:
+                                            <font class="text-danger col-sm-4">*</font>
+                                        </label>
+                                        <div class="col-sm-5 text-secondary" style="margin-bottom: 10px !important;">
+                                            <input type="file" name="files" class="btn btn-sm btn-default"
+                                                   id="certifiedCopyId1FuneralGrantFile" data-document-type="PID"
+                                                   data-file-title="Funeral_Grant_Copy_Of_Your_ID_Or_Passport">
+                                            <button style="padding: 4px 18px;"
+                                                    class="btn btn-sm btn-danger cancel-button" type="button"> Cancel
+                                            </button>
+                                            <span class="text-sm text-danger" id="certifiedCopyId1FuneralGrantErrorMsg">
+                                        File size should not be greater than 2MB
+                                    </span>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;"
+                                         id="affidavit2FuneralGrant">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            Affidavit for relative #1:<font class="text-danger col-sm-4">*</font>
+                                        </label>
+                                        <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                            <input type="file" name="files" class="btn btn-sm btn-default"
+                                                   id="affidavit2FuneralGrantFile" data-document-type="FDL"
+                                                   data-file-title="Funeral_Grant_Affidavit_For_Relative_1">
+                                            <button style="padding: 4px 18px;"
+                                                    class="btn btn-sm btn-danger cancel-button" type="button"> Cancel
+                                            </button>
+                                            <span class="text-sm text-danger" id="affidavit2FuneralGrantErrorMsg">
+                                        File size should not be greater than 2MB
+                                    </span>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;"
+                                         id="certifiedCopyId2FuneralGrant">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            Copy of ID or Passport for relative #1:<font
+                                                class="text-danger col-sm-4">*</font>
+                                        </label>
+                                        <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                            <input type="file" name="files" class="btn btn-sm btn-default"
+                                                   id="certifiedCopyId2FuneralGrantFile" data-document-type="PID"
+                                                   data-file-title="Funeral_Grant_Copy_Of_ID_Or_Passport_For_Relative_1">
+                                            <button style="padding: 4px 18px;"
+                                                    class="btn btn-sm btn-danger cancel-button" type="button"> Cancel
+                                            </button>
+                                            <span class="text-sm text-danger" id="certifiedCopyId2FuneralGrantErrorMsg">
+                                        File size should not be greater than 2MB
+                                    </span>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;"
+                                         id="affidavit3FuneralGrant">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            Affidavit for relative #2:<font class="text-danger col-sm-4">*</font>
+                                        </label>
+                                        <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                            <input type="file" name="files" class="btn btn-sm btn-default"
+                                                   id="affidavit3FuneralGrantFile" data-document-type="FDL"
+                                                   data-file-title="Funeral_Grant_Affidavit_For_Relative_2">
+                                            <button style="padding: 4px 18px;"
+                                                    class="btn btn-sm btn-danger cancel-button" type="button"> Cancel
+                                            </button>
+                                            <span class="text-sm text-danger" id="affidavit3FuneralGrantErrorMsg">
+                                        File size should not be greater than 2MB
+                                    </span>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin: 0 0 !important;border-bottom: 0px solid #ccc;"
+                                         id="certifiedCopyId3FuneralGrant">
+                                        <label class="col-sm-6 text-sm col-form-label">
+                                            Copy of ID or Passport for relative #2:<font
+                                                class="text-danger col-sm-4">*</font>
+                                        </label>
+                                        <div class="col-sm-6 text-secondary" style="margin-bottom: 10px !important;">
+                                            <input type="file" name="files" class="btn btn-sm btn-default"
+                                                   id="certifiedCopyId3FuneralGrantFile" data-document-type="PID"
+                                                   data-file-title="Funeral_Grant_Copy_Of_ID_Or_Passport_For_Relative_2">
+                                            <button style="padding: 4px 18px;"
+                                                    class="btn btn-sm btn-danger cancel-button" type="button"> Cancel
+                                            </button>
+                                            <span class="text-sm text-danger" id="certifiedCopyId3FuneralGrantErrorMsg">
+                                        File size should not be greater than 2MB
+                                    </span>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin-top: 35px !important;">
+                                        <div class="col-sm-6"></div>
+                                        <div class="col-sm-6">
+                                            <a href="~/theme/dist/P9-10 Form.pdf" class="btn-link text-sm" download>
+                                                <i class="far fa-fw fa-file-pdf"></i> NSSA Self Service Portal P9 - P10
+                                                Input Form.pdf
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="">
+                    <a asp-controller="NonMemberClaimRegistration" asp-action="Close" class="btn btn-warning btn-md">
+                        Cancel
+                    </a>
+                    <a asp-controller="NonMemberClaimRegistration"
+                       asp-action="DisplayPrincipalMemberEmploymentDetails"
+                       class="btn btn-info btn-md"><i class="fas fa-step-backward"></i> Previous</a>
+                    <button type="submit" class="btn btn-info btn-md" disabled="true" id="btnDocumentsNext">
+                        Next <i class="fas fa-step-forward"></i>
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<script src="~/js/document-upload-validations.js"></script>
+<script>
+
+    const SelectedFiles = Object.freeze({
+        P11: 'isP11FileSelected',
+        P9_P10: 'isP9p10FileSelected',
+        PAY_SLIP_1: 'isPaySlip1FileSelected',
+        PAY_SLIP_2: 'isPaySlip2FileSelected',
+        PAY_SLIP_3: 'isPaySlip3FileSelected',
+        AFFIDAVIT_1: 'isAffidavit1FileSelected',
+        AFFIDAVIT_2: 'isAffidavit2FileSelected',
+        AFFIDAVIT_3: 'isAffidavit3FileSelected',
+        DOCTORS_LETTER: 'isDoctorsLetterFileSelected',
+        CHILD_LONG_BIRTH: 'isChildLongBirthFileSelected',
+        PROOF_OF_EXPENSES: 'isProofOfExpensesFileSelected',
+        DEPENDANTS_LETTER: 'isDependantsLetterFileSelected',
+        DEATH_CERTIFICATE: 'isDeathCertificateFileSelected',
+        BANK_STATEMENT_ZWL: 'isBankStatementZwlFileSelected',
+        PROOF_OF_EDUCATION: 'isProofOfEducationFileSelected',
+        BANK_STATEMENT_USD: 'isBankStatementUsdFileSelected',
+        LETTER_FROM_SCHOOL: 'isLetterFromSchoolFileSelected',
+        CERTIFIED_COPY_ID_1: 'isCertifiedCopyId1FileSelected',
+        CERTIFIED_COPY_ID_2: 'isCertifiedCopyId2FileSelected',
+        CERTIFIED_COPY_ID_3: 'isCertifiedCopyId3FileSelected',
+        SCHOOL_FEES_RECEIPTS: 'isSchoolFeesReceiptsFileSelected',
+        MARRIAGE_CERTIFICATE: 'isMarriageCertificateFileSelected',
+        GUARDIAN_CERTIFICATE: 'isGuardianshipCertificateFileSelected',
+        AFFIDAVIT_1_FUNERAL_GRANT: 'isAffidavit1FuneralGrantFileSelected',
+        AFFIDAVIT_2_FUNERAL_GRANT: 'isAffidavit2FuneralGrantFileSelected',
+        AFFIDAVIT_3_FUNERAL_GRANT: 'isAffidavit3FuneralGrantFileSelected',
+        LETTER_CONFIRMING_EXECUTOR: 'isLetterConfirmingExecutorFileSelected',
+        CERTIFIED_COPY_ID_1_FUNERAL_GRANT: 'isCertifiedCopyId1FuneralGrantFileSelected',
+        CERTIFIED_COPY_ID_2_FUNERAL_GRANT: 'isCertifiedCopyId2FuneralGrantFileSelected',
+        CERTIFIED_COPY_ID_3_FUNERAL_GRANT: 'isCertifiedCopyId3FuneralGrantFileSelected',
+        DECEASED_MEMBER_LONG_BIRTH_CERTIFICATE: 'isDeceasedMembersLongBirthCertificateFileSelected'
+    });
+    let documentTitles = [];
+    let isLessThan18 = false;
+    let hasNoChildren = false;
+    let isCivilMarriage = false;
+    let documentTitleTypes = [];
+    let isDeceasedsParent = false;
+    let isP11FileSelected = false;
+    let isDisabledAbove18 = false;
+    let $childAge = $("#childAge");
+    let isOtherRelationship = false;
+    let isDeceasedsGuardian = false;
+    let isCustomaryMarriage = false;
+    let isP9p10FileSelected = false;
+    let claimHasFuneralGrant = false;
+    let isLastOptionsFunction = false;
+    let selectedRelationshipType = '';
+    let isPaySlip1FileSelected = false;
+    let isPaySlip2FileSelected = false;
+    let $affidavit1 = $("#affidavit1");
+    let $affidavit2 = $("#affidavit2");
+    let $affidavit3 = $("#affidavit3");
+    let isPaySlip3FileSelected = false;
+    let isAbove18SchoolBelow25 = false;
+    let isDependantRelationship = false;
+    let claimHasSurvivorsBenefit = false;
+    let isAffidavit1FileSelected = false;
+    let isAffidavit2FileSelected = false;
+    let isAffidavit3FileSelected = false;
+    let isLetterConfirmingExecutor = false;
+    let $whichBenefit = $("#whichBenefit");
+    let $funeralGrant = $('#funeralGrant');
+    let $childDocsMsg = $("#childDocsMsg");
+    let $whoIsClaiming = $("#whoIsClaiming");
+    let $marriageTypes = $("#marriageTypes");
+    let $doctorsLetter = $("#doctorsLetter");
+    let $principalChild = $("#principalChild");
+    let $childLongBirth = $("#childLongBirth");
+    let $affidavit1File = $("#affidavit1File");
+    let $affidavit2File = $("#affidavit2File");
+    let $affidavit3File = $("#affidavit3File");
+    let $marriageDocsMsg = $("#marriageDocsMsg");
+    let $guardianDocsMsg = $("#guardianDocsMsg");
+    let $dependantsLetter = $("#dependantsLetter");
+    let $certifiedCopyId1 = $("#certifiedCopyId1");
+    let $certifiedCopyId2 = $("#certifiedCopyId2");
+    let $certifiedCopyId3 = $("#certifiedCopyId3");
+    let $deathCertificate = $('#deathCertificate');
+    let $letterFromSchool = $("#letterFromSchool");
+    let $proofOfEducation = $("#proofOfEducation");
+    let $relationshipTypes = $("#relationshipTypes");
+    let $doctorsLetterFile = $('#doctorsLetterFile');
+    let $survivorsBenefits = $('#survivorsBenefits');
+    let $affidavit3ErrorMsg = $("#affidavit3ErrorMsg");
+    let $childLongBirthFile = $('#childLongBirthFile');
+    let $schoolFeesReceipts = $("#schoolFeesReceipts");
+    let $confirmation = $('input[name="confirmation"]');
+    let $funeralGrantDocsMsg = $("#funeralGrantDocsMsg");
+    let $dependantsLetterFile = $('#dependantsLetterFile');
+    let $lastBornChildDetails = $('#lastBornChildDetails');
+    let $letterFromSchoolFile = $('#letterFromSchoolFile');
+    let $proofOfEducationFile = $("#proofOfEducationFile");
+    let $deathCertificateFile = $('#deathCertificateFile');
+    let $certifiedCopyId1File = $('#certifiedCopyId1File');
+    let $certifiedCopyId2File = $('#certifiedCopyId2File');
+    let $certifiedCopyId3File = $('#certifiedCopyId3File');
+    let $affidavit1FuneralGrant = $("#affidavit1FuneralGrant");
+    let $affidavit2FuneralGrant = $("#affidavit2FuneralGrant");
+    let $affidavit3FuneralGrant = $("#affidavit3FuneralGrant");
+    let $schoolFeesReceiptsFile = $("#schoolFeesReceiptsFile");
+    let filesSelectedStatus = {
+        isDoctorsLetterFileSelected: false,
+        isChildLongBirthFileSelected: false,
+        isProofOfExpensesFileSelected: false,
+        isDependantsLetterFileSelected: false,
+        isProofOfEducationFileSelected: false,
+        isBankStatementZwlFileSelected: false,
+        isDeathCertificateFileSelected: false,
+        isBankStatementUsdFileSelected: false,
+        isCertifiedCopyId1FileSelected: false,
+        isCertifiedCopyId2FileSelected: false,
+        isCertifiedCopyId3FileSelected: false,
+        isLetterFromSchoolFileSelected: false,
+        isSchoolFeesReceiptsFileSelected: false,
+        isMarriageCertificateFileSelected: false,
+        isAffidavit1FuneralGrantFileSelected: false,
+        isAffidavit2FuneralGrantFileSelected: false,
+        isAffidavit3FuneralGrantFileSelected: false,
+        isGuardianshipCertificateFileSelected: false,
+        isLetterConfirmingExecutorFileSelected: false,
+        isCertifiedCopyId1FuneralGrantFileSelected: false,
+        isCertifiedCopyId2FuneralGrantFileSelected: false,
+        isCertifiedCopyId3FuneralGrantFileSelected: false,
+        isDeceasedMembersLongBirthCertificateFileSelected: false
+    };
+    let $childLongBirthErrorMsg = $("#childLongBirthErrorMsg");
+    let $marriageCertificateFile = $('#marriageCertificateFile');
+    let $guardianshipCertificate = $("#guardianshipCertificate");
+    let $dependantsLetterErrorMsg = $("#dependantsLetterErrorMsg");
+    let $certifiedCopyId3ErrorMsg = $("#certifiedCopyId3ErrorMsg");
+    let $letterConfirmingExecutor = $('#letterConfirmingExecutor');
+    let $affidavit1FuneralGrantFile = $("#affidavit1FuneralGrantFile");
+    let $affidavit2FuneralGrantFile = $("#affidavit2FuneralGrantFile");
+    let $affidavit3FuneralGrantFile = $("#affidavit3FuneralGrantFile");
+    let $childAgeConfirmation = $('input[name="childAgeConfirmation"]');
+    let $marriageConfirmation = $('input[name="marriageConfirmation"]');
+    let $guardianshipCertificateFile = $('#guardianshipCertificateFile');
+    let $letterConfirmingExecutorMsg = $("#letterConfirmingExecutorMsg");
+    let $letterConfirmingExecutorFile = $('#letterConfirmingExecutorFile');
+    let $certifiedCopyId1FuneralGrant = $("#certifiedCopyId1FuneralGrant");
+    let $certifiedCopyId2FuneralGrant = $("#certifiedCopyId2FuneralGrant");
+    let $certifiedCopyId3FuneralGrant = $("#certifiedCopyId3FuneralGrant");
+    let $relationshipConfirmation = $('input[name="relationshipConfirmation"]');
+    let $letterConfirmingExecutorErrorMsg = $("#letterConfirmingExecutorErrorMsg");
+    let $certifiedCopyId1FuneralGrantFile = $('#certifiedCopyId1FuneralGrantFile');
+    let $certifiedCopyId2FuneralGrantFile = $('#certifiedCopyId2FuneralGrantFile');
+    let $certifiedCopyId3FuneralGrantFile = $('#certifiedCopyId3FuneralGrantFile');
+    let $principalChildConfirmation = $('input[name="principalChildConfirmation"]');
+    let $deceasedMembersLongBirthCertificate = $("#deceasedMembersLongBirthCertificate");
+    let $deceasedMembersLongBirthCertificateFile = $('#deceasedMembersLongBirthCertificateFile');
+
+    $(document).on('click', '.cancel-button', function () {
+
+        let fileInput = $(this).siblings('input[type="file"]');
+        let fileInputId = fileInput.attr('id');
+
+        let capitalizedFileInputId = fileInputId.charAt(0).toUpperCase() + fileInputId.slice(1);
+
+        let selectedFileIdName = 'is' + capitalizedFileInputId + 'Selected';
+
+        filesSelectedStatus[selectedFileIdName] = false;
+
+        deleteFileFromFileList(fileInput);
+    });
+
+    function showSurvivingSpouseYesOptions() {
+
+        hideOtherOptions();
+        hideParentOptions();
+        hideGuardianOptions();
+        hideDependantOptions();
+        hideRelationshipTypes();
+        hideCustomaryMarriage();
+        hideSurvivingSpouseYesOptions();
+
+        $marriageTypes.show();
+    }
+
+    function showFuneralGrantOptions() {
+
+        $deathCertificate.show();
+        $funeralGrantDocsMsg.show();
+        $affidavit1FuneralGrant.show();
+        $affidavit2FuneralGrant.show();
+        $affidavit3FuneralGrant.show();
+        $certifiedCopyId1FuneralGrant.show();
+        $certifiedCopyId2FuneralGrant.show();
+        $certifiedCopyId3FuneralGrant.show();
+    }
+
+    function hideFuneralGrantOptions() {
+
+        $funeralGrantDocsMsg.hide();
+
+        if (!isCivilMarriage) {
+            $deathCertificate.hide();
+            deleteFileFromFileList($deathCertificateFile);
+            filesSelectedStatus[SelectedFiles.DEATH_CERTIFICATE] = false;
+        }
+
+        $affidavit1FuneralGrant.hide();
+        $affidavit2FuneralGrant.hide();
+        $affidavit3FuneralGrant.hide();
+        $certifiedCopyId1FuneralGrant.hide();
+        $certifiedCopyId2FuneralGrant.hide();
+        $certifiedCopyId3FuneralGrant.hide();
+
+        deleteFileFromFileList($affidavit1FuneralGrantFile);
+        deleteFileFromFileList($affidavit2FuneralGrantFile);
+        deleteFileFromFileList($affidavit3FuneralGrantFile);
+        deleteFileFromFileList($certifiedCopyId1FuneralGrantFile);
+        deleteFileFromFileList($certifiedCopyId2FuneralGrantFile);
+        deleteFileFromFileList($certifiedCopyId3FuneralGrantFile);
+
+        filesSelectedStatus[SelectedFiles.AFFIDAVIT_1_FUNERAL_GRANT] = false;
+        filesSelectedStatus[SelectedFiles.AFFIDAVIT_2_FUNERAL_GRANT] = false;
+        filesSelectedStatus[SelectedFiles.AFFIDAVIT_3_FUNERAL_GRANT] = false;
+        filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_1_FUNERAL_GRANT] = false;
+        filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_2_FUNERAL_GRANT] = false;
+        filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_3_FUNERAL_GRANT] = false;
+
+        claimHasFuneralGrant = false;
+    }
+
+    function hideSurvivingSpouseYesOptions() {
+
+        $marriageTypes.hide();
+        $marriageTypes.prop('checked', false);
+
+        hideCivilMarriage();
+        hideDeceasedChild();
+        hideCustomaryMarriage();
+
+        resetParameters();
+    }
+
+    function showSurvivingSpouseNoOptions() {
+
+        hideSurvivingSpouseYesOptions();
+        $marriageConfirmation.prop('checked', false);
+
+        showRelationshipTypes();
+    }
+
+    function showRelationshipTypes() {
+        $relationshipTypes.show();
+    }
+
+    function hideRelationshipTypes() {
+
+        $relationshipTypes.hide();
+        $relationshipConfirmation.prop('checked', false);
+
+        resetParameters();
+    }
+
+    function showDeceasedChild() {
+        $principalChild.show();
+    }
+
+    function hideDeceasedChild() {
+
+        hideLessThan18();
+        hideChildAgeOptions();
+        hideDisabledAbove18();
+        $principalChild.hide();
+        hideAbove18SchoolBelow25();
+        $principalChildConfirmation.prop('checked', false);
+
+        resetParameters();
+    }
+
+    function showChildAgeOptions() {
+        $childAge.show();
+    }
+
+    function hideChildAgeOptions() {
+
+        $childAge.hide();
+        $childAgeConfirmation.prop('checked', false);
+
+        resetParameters();
+    }
+
+    function hideAbove18SchoolBelow25() {
+
+        $childDocsMsg.hide();
+
+        $childLongBirth.hide();
+        $letterFromSchool.hide();
+        $proofOfEducation.hide();
+        $schoolFeesReceipts.hide();
+
+        deleteFileFromFileList($childLongBirthFile);
+        deleteFileFromFileList($letterFromSchoolFile);
+        deleteFileFromFileList($proofOfEducationFile);
+        deleteFileFromFileList($schoolFeesReceiptsFile);
+
+        filesSelectedStatus[SelectedFiles.CHILD_LONG_BIRTH] = false;
+        filesSelectedStatus[SelectedFiles.PROOF_OF_EXPENSES] = false;
+        filesSelectedStatus[SelectedFiles.LETTER_FROM_SCHOOL] = false;
+        filesSelectedStatus[SelectedFiles.SCHOOL_FEES_RECEIPTS] = false;
+
+        hideFuneralGrantOptions();
+        resetParameters();
+    }
+
+    function hideDisabledAbove18() {
+
+        $doctorsLetter.hide();
+        $childLongBirth.hide();
+
+        deleteFileFromFileList($doctorsLetterFile);
+        deleteFileFromFileList($childLongBirthFile);
+
+        filesSelectedStatus[SelectedFiles.DOCTORS_LETTER] = false;
+        filesSelectedStatus[SelectedFiles.CHILD_LONG_BIRTH] = false;
+
+        hideFuneralGrantOptions();
+        resetParameters();
+    }
+
+    function showLessThan18() {
+
+        $childDocsMsg.show();
+        $childLongBirth.show();
+
+        isLessThan18 = true;
+    }
+
+    function hideLessThan18() {
+
+        $childDocsMsg.hide();
+        $childLongBirth.hide();
+        deleteFileFromFileList($childLongBirthFile);
+
+        filesSelectedStatus[SelectedFiles.CHILD_LONG_BIRTH] = false;
+    }
+
+    function hideOtherOptions() {
+
+        $letterConfirmingExecutor.hide();
+        $letterConfirmingExecutorMsg.hide();
+
+        deleteFileFromFileList($letterConfirmingExecutorFile);
+
+        filesSelectedStatus[SelectedFiles.LETTER_CONFIRMING_EXECUTOR] = false;
+    }
+
+    function showAbove18SchoolBelow25() {
+
+        $childDocsMsg.show();
+        $childLongBirth.show();
+        $proofOfEducation.show();
+        $letterFromSchool.show();
+        $schoolFeesReceipts.show();
+
+        isLessThan18 = false;
+        isAbove18SchoolBelow25 = true;
+    }
+
+    function showDependantOptions() {
+
+        hideOtherOptions();
+        hideParentOptions();
+        hideGuardianOptions();
+        hideCustomaryMarriage();
+
+        $childDocsMsg.show();
+        $childLongBirth.show();
+        $dependantsLetter.show();
+        $proofOfEducation.show();
+        $letterFromSchool.show();
+        $schoolFeesReceipts.show();
+
+        isDependantRelationship = true;
+    }
+
+    function showOtherOptions() {
+
+        hideParentOptions();
+        hideGuardianOptions();
+        hideDependantOptions();
+        hideCustomaryMarriage();
+
+        $letterConfirmingExecutor.show();
+        $letterConfirmingExecutorMsg.show();
+
+        isOtherRelationship = true;
+    }
+
+    function showDisabledAbove18() {
+
+        $childDocsMsg.show();
+        $doctorsLetter.show();
+        $childLongBirth.show();
+
+        isDisabledAbove18 = true;
+    }
+
+    function showGuardianOptions() {
+
+        hideOtherOptions();
+        hideParentOptions();
+        hideDependantOptions();
+        hideCustomaryMarriage();
+
+        $childLongBirth.show();
+        $guardianDocsMsg.show();
+        $certifiedCopyId1.show();
+        $guardianshipCertificate.show();
+
+        isDeceasedsGuardian = true;
+    }
+
+    function hideGuardianOptions() {
+
+        $childLongBirth.hide();
+        $guardianDocsMsg.hide();
+        $certifiedCopyId1.hide();
+        $guardianshipCertificate.hide();
+
+        deleteFileFromFileList($childLongBirthFile);
+        deleteFileFromFileList($certifiedCopyId1File);
+        deleteFileFromFileList($guardianshipCertificateFile);
+
+        filesSelectedStatus[SelectedFiles.CHILD_LONG_BIRTH] = false;
+        filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_1] = false;
+        filesSelectedStatus[SelectedFiles.GUARDIAN_CERTIFICATE] = false;
+
+        resetParameters();
+        hideFuneralGrantOptions();
+    }
+
+    function hideDependantOptions() {
+
+        $childDocsMsg.hide();
+        $childLongBirth.hide();
+        $dependantsLetter.hide();
+        $proofOfEducation.hide();
+        $letterFromSchool.hide();
+        $schoolFeesReceipts.hide();
+
+        deleteFileFromFileList($childLongBirthFile);
+        deleteFileFromFileList($proofOfEducationFile);
+        deleteFileFromFileList($dependantsLetterFile);
+        deleteFileFromFileList($letterFromSchoolFile);
+        deleteFileFromFileList($schoolFeesReceiptsFile);
+
+        filesSelectedStatus[SelectedFiles.CHILD_LONG_BIRTH] = false;
+        filesSelectedStatus[SelectedFiles.DEPENDANTS_LETTER] = false;
+        filesSelectedStatus[SelectedFiles.PROOF_OF_EDUCATION] = false;
+        filesSelectedStatus[SelectedFiles.LETTER_FROM_SCHOOL] = false;
+        filesSelectedStatus[SelectedFiles.SCHOOL_FEES_RECEIPTS] = false;
+    }
+
+    function showParentOptions() {
+
+        hideGuardianOptions();
+        hideDependantOptions();
+
+        $guardianDocsMsg.show();
+        $certifiedCopyId1.show();
+        $deceasedMembersLongBirthCertificate.show();
+
+        isDeceasedsParent = true;
+    }
+
+    function hideParentOptions() {
+
+        $guardianDocsMsg.hide();
+        $certifiedCopyId1.hide();
+        $deceasedMembersLongBirthCertificate.hide();
+
+        deleteFileFromFileList($certifiedCopyId1File);
+        deleteFileFromFileList($deceasedMembersLongBirthCertificateFile);
+
+        filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_1] = false;
+        filesSelectedStatus[SelectedFiles.DECEASED_MEMBER_LONG_BIRTH_CERTIFICATE] = false;
+
+        hideFuneralGrantOptions();
+        resetParameters();
+    }
+
+    $confirmation.on('change', function () {
+
+        if ($(this).val() === 'Yes') {
+
+            hideCivilMarriage();
+            hideMarriageTypes();
+            hideCustomaryMarriage();
+
+            showSurvivingSpouseYesOptions();
+        } else {
+            hideCivilMarriage();
+            hideMarriageTypes();
+            hideCustomaryMarriage();
+
+            showSurvivingSpouseNoOptions();
+        }
+    });
+
+    function hideMarriageTypes() {
+        $marriageTypes.hide();
+        resetParameters();
+    }
+
+    function showCivilMarriage() {
+
+        hideLessThan18();
+        hideDeceasedChild();
+        hideDisabledAbove18();
+        hideChildAgeOptions();
+        hideCustomaryMarriage();
+        hideAbove18SchoolBelow25();
+
+        $("#deathCertificate, #marriageCertificate, #certifiedCopyId1, #civilMarriageDocsMsg").show();
+
+        isCivilMarriage = true;
+    }
+
+    function showCustomaryMarriage() {
+
+        hideLessThan18();
+        hideDeceasedChild();
+        hideCivilMarriage();
+        hideDisabledAbove18();
+        hideChildAgeOptions();
+        hideAbove18SchoolBelow25();
+
+        $affidavit1.show();
+        $affidavit2.show();
+        $affidavit3.show();
+        $marriageDocsMsg.show();
+        $certifiedCopyId1.show();
+        $certifiedCopyId2.show();
+        $certifiedCopyId3.show();
+
+        isCustomaryMarriage = true;
+    }
+
+    function hideCustomaryMarriage() {
+
+        filesSelectedStatus[SelectedFiles.AFFIDAVIT_1] = false;
+        filesSelectedStatus[SelectedFiles.AFFIDAVIT_2] = false;
+        filesSelectedStatus[SelectedFiles.AFFIDAVIT_3] = false;
+        filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_1] = false;
+        filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_2] = false;
+        filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_3] = false;
+
+        deleteFileFromFileList($affidavit1File);
+        deleteFileFromFileList($affidavit2File);
+        deleteFileFromFileList($affidavit3File);
+        deleteFileFromFileList($certifiedCopyId1File);
+        deleteFileFromFileList($certifiedCopyId2File);
+        deleteFileFromFileList($certifiedCopyId3File);
+
+        $affidavit1.hide();
+        $affidavit3.hide();
+        $affidavit2.hide();
+        $marriageDocsMsg.hide();
+        $certifiedCopyId1.hide();
+        $certifiedCopyId2.hide();
+        $certifiedCopyId3.hide();
+
+        hideLessThan18();
+        hideDeceasedChild();
+        hideChildAgeOptions();
+        hideDisabledAbove18();
+        hideAbove18SchoolBelow25();
+        resetParameters();
+    }
+
+    function hideCivilMarriage() {
+
+        hideDeceasedChild();
+
+        filesSelectedStatus[SelectedFiles.DEATH_CERTIFICATE] = false;
+        filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_1] = false;
+        filesSelectedStatus[SelectedFiles.MARRIAGE_CERTIFICATE] = false;
+
+        deleteFileFromFileList($certifiedCopyId1File);
+        deleteFileFromFileList($deathCertificateFile);
+        deleteFileFromFileList($marriageCertificateFile);
+
+        $("#deathCertificate, #marriageCertificate, #certifiedCopyId1, #civilMarriageDocsMsg").hide();
+        resetParameters();
+    }
+
+    $survivorsBenefits.on('change', function () {
+        if ($(this).is(':checked')) {
+            showSurvivorsBenefits();
+            hideFuneralGrantOptions();
+        } else {
+            hideOtherOptions();
+            hideMarriageTypes();
+            hideSurvivorsBenefits();
+        }
+    });
+
+    $funeralGrant.on('change', function () {
+
+        claimHasFuneralGrant = !!$(this).is(':checked');
+        claimHasSurvivorsBenefit = $survivorsBenefits.is(':checked');
+
+        // if (isLessThan18 || hasNoChildren || isDisabledAbove18 || isCustomaryMarriage || isAbove18SchoolBelow25 || isDeceasedsGuardian || isDeceasedsParent) {
+        if (claimHasFuneralGrant && !claimHasSurvivorsBenefit) {
+            showFuneralGrantOptions();
+        } else {
+            hideFuneralGrantOptions();
+        }
+        // }
+
+        resolveLess18();
+        resolveDisabledAbove18();
+        resolveDeceasedsParent();
+        resolveCustomaryMarriage();
+        resolveDeceasedsGuardian();
+        resolveAbove18SchoolBelow25();
+    });
+
+    function showSurvivorsBenefits() {
+        $whoIsClaiming.show();
+    }
+
+    function hideSurvivorsBenefits() {
+
+        $whoIsClaiming.hide();
+        $relationshipTypes.hide();
+        $confirmation.prop('checked', false);
+        resetParameters();
+    }
+
+    function deleteFileFromFileList(selector) {
+
+        let selectorElement = selector[0];
+        let selectorElementFiles = selectorElement.files;
+
+        if (selector !== null && selectorElementFiles !== undefined && selectorElementFiles.length > 0 && selectorElement.files[0] !== undefined) {
+
+            let currentDocumentTitle = selectorElement.files[0].name;
+            currentDocumentTitle = currentDocumentTitle.split('.')[0].toLowerCase();
+
+            documentTitles = documentTitles.filter(documentTitle => {
+                let isDocumentTitleFound = documentTitle !== currentDocumentTitle;
+                if (!isDocumentTitleFound) {
+                    documentTitleTypes = documentTitleTypes
+                        .filter(documentTitleType => documentTitleType['fileName'] !== currentDocumentTitle);
+                }
+                return isDocumentTitleFound;
+            });
+            selector.val('');
+        }
+        resolveClaimingReasons();
+        resolveDeathClaimingReason();
+    }
+
+    $marriageConfirmation.on('change', function () {
+
+        if ($(this).val() === 'CivilMarriage') {
+            showCivilMarriage();
+        } else if ($(this).val() === 'CustomaryMarriage') {
+            showCustomaryMarriage();
+        }
+    });
+
+    function saveSessionVariables() {
+
+        $.ajax({
+            url: '/NonMemberClaimRegistration/ResolveSelectedRelationshipHasChild',
+            type: 'POST',
+            data: {
+                hasChildDependant: hasNoChildren,
+                selectedRelationship: selectedRelationshipType
+            },
+            success: function (response) {
+
+            },
+            error: function (xhr, status, error) {
+                console.error(error);
+                alert("Error while posting data");
+            }
+        });
+    }
+
+    $('input[name="marriageConfirmation"], input[name="relationshipConfirmation"]').on('change', function () {
+
+        let selectedRelationship = $(this).val();
+
+        selectedRelationship = selectedRelationship === 'CivilMarriage' || selectedRelationship === 'CustomaryMarriage' ? 'Spouse' : selectedRelationship;
+
+        if (selectedRelationship !== 'Spouse')
+            $guardianDocsMsg.show();
+
+        if (selectedRelationship === 'Guardian') {
+            showGuardianOptions();
+        } else if (selectedRelationship === 'Other') {
+            showOtherOptions();
+        } else if (selectedRelationship === 'Parent') {
+            showParentOptions();
+        } else if (selectedRelationship === 'Dependant') {
+            showDependantOptions();
+        }
+        selectedRelationshipType = selectedRelationship;
+        resolveDeathClaimingReason();
+
+        saveSessionVariables();
+    });
+
+    $principalChildConfirmation.on('change', function () {
+
+        if ($(this).val() === 'YES') {
+
+            hideLessThan18();
+            hideChildAgeOptions();
+            hideDisabledAbove18();
+            hideAbove18SchoolBelow25();
+
+            showChildAgeOptions();
+            hasNoChildren = false;
+
+            saveSessionVariables();
+
+            resolveDeathClaimingReason();
+        } else if ($(this).val() === 'NO') {
+
+            if (isLessThan18 || isDisabledAbove18 || isAbove18SchoolBelow25) {
+                hideLessThan18();
+                hideChildAgeOptions();
+                hideDisabledAbove18();
+                hideAbove18SchoolBelow25();
+            }
+
+            hasNoChildren = true;
+
+            resolveDeathClaimingReason();
+        }
+    });
+
+    function resetParameters() {
+        // console.log('resetParameters()');
+        // isLessThan18 = false;
+        // hasNoChildren = false;
+        // isDeceasedsParent = false;
+        // isDisabledAbove18 = false;
+        // isDeceasedsGuardian = false;
+        // isCustomaryMarriage = false;
+        // isAbove18SchoolBelow25 = false;
+    }
+
+    $childAgeConfirmation.on('change', function () {
+
+        let value = $(this).val();
+
+        if (value === 'LESS_18') {
+
+            hideAbove18SchoolBelow25();
+            hideDisabledAbove18();
+
+            showLessThan18();
+        } else if (value === 'ABOVE_18_SCHOOL') {
+
+            hideDisabledAbove18();
+            hideLessThan18();
+
+            showAbove18SchoolBelow25();
+        } else if (value === 'ABOVE_18_DISABLED') {
+
+            hideAbove18SchoolBelow25();
+            hideLessThan18();
+
+            showDisabledAbove18();
+        }
+    });
+
+    @isDeathClaimReason.ToString().ToLower() ? $lastBornChildDetails.show() : $lastBornChildDetails.hide();
+
+    $childAge.hide();
+    $whoIsClaiming.hide();
+    $affidavit3.hide();
+    $affidavit1FuneralGrant.hide();
+    $affidavit2FuneralGrant.hide();
+    $affidavit3FuneralGrant.hide();
+    $affidavit3ErrorMsg.hide();
+    $certifiedCopyId3.hide();
+    $dependantsLetterErrorMsg.hide();
+    $letterConfirmingExecutorErrorMsg.hide();
+    $certifiedCopyId1FuneralGrant.hide();
+    $certifiedCopyId2FuneralGrant.hide();
+    $certifiedCopyId3FuneralGrant.hide();
+    $certifiedCopyId3ErrorMsg.hide();
+    $childDocsMsg.hide();
+    $whichBenefit.hide();
+    $('#doctorsLetter').hide();
+    $('#certifiedCopyId1FuneralGrantErrorMsg').hide();
+    $('#certifiedCopyId2FuneralGrantErrorMsg').hide();
+    $('#certifiedCopyId3FuneralGrantErrorMsg').hide();
+    $guardianDocsMsg.hide();
+    $('#letterFromSchool').hide();
+    $('#schoolFeesReceipts').hide();
+    $marriageDocsMsg.hide();
+    $("#civilMarriageDocsMsg").hide();
+    $letterConfirmingExecutorMsg.hide();
+    $principalChild.hide();
+    $marriageTypes.hide();
+    $funeralGrantDocsMsg.hide();
+    $relationshipTypes.hide();
+    $("#affidavit1ErrorMsg").hide();
+    $("#affidavit1FuneralGrantErrorMsg").hide();
+    $("#affidavit2FuneralGrantErrorMsg").hide();
+    $("#affidavit3FuneralGrantErrorMsg").hide();
+    $("#certifiedCopyId1FuneralGrantErrorMsg").hide();
+    $("#certifiedCopyId2FuneralGrantErrorMsg").hide();
+    $("#certifiedCopyId3FuneralGrantErrorMsg").hide();
+    $("#schoolFeesReceiptsErrorMsg").hide();
+    $("#duplicateFileErrorMsg").hide();
+    $("#letterFromSchoolErrorMsg").hide();
+    $("#doctorsLetterErrorMsg").hide();
+    $("#p11ErrorMsg").hide();
+    $("#p6ErrorMsg").hide();
+    $("#paySlip1ErrorMsg").hide();
+    $("#affidavitByParentErrorMsg").hide();
+    $("#proofOfDependencyErrorMsg").hide();
+    $("#paySlip2ErrorMsg").hide();
+    $("#paySlip3ErrorMsg").hide();
+    $("#proofOfEducationErrorMsg").hide();
+    $("#p9p10ErrorMsg").hide();
+    $("#affidavit2ErrorMsg").hide();
+    $childLongBirthErrorMsg.hide();
+    $("#guardianshipCertificateErrorMsg").hide();
+    $("#proofOfExpensesErrorMsg").hide();
+    $("#birthCertificateErrorMsg").hide();
+    $("#marriageCertificateErrorMsg").hide();
+    $("#bankStatementZwlErrorMsg").hide();
+    $("#certifiedCopyId2ErrorMsg").hide();
+    $("#certifiedCopyId1ErrorMsg").hide();
+    $("#bankStatementUsdErrorMsg").hide();
+    $("#deathCertificateErrorMsg").hide();
+    $("#deceasedMembersLongBirthCertificateErrorMsg").hide();
+
+    let claimReason = '@claimReason';
+
+    $("#affidavit1, #p11, #p6, #paySlip1, #affidavitByParent, #proofOfDependency, #letterFromSchool, #paySlip2, #paySlip3, #proofOfEducation, #p9p10, #affidavit2, #deceasedMembersLongBirthCertificate, #childLongBirth, #dependantsLetter, #letterConfirmingExecutor, #guardianshipCertificate, #proofOfExpenses, #birthCertificate, #marriageCertificate, #certifiedCopyId2, #certifiedCopyId1, #bankStatementZwl, #bankStatementUsd, #deathCertificate").hide();
+
+    if (claimReason === 'Invalidity') {
+        $("#p11").show();
+    }
+
+    if (claimReason === 'Invalidity' || claimReason === 'Retirement') {
+
+        $("#p9p10").show();
+        $("#paySlip1").show();
+        $("#paySlip2").show();
+        $("#paySlip3").show();
+        $certifiedCopyId1.show();
+        $("#bankStatementZwl").show();
+        $("#bankStatementUsd").show();
+    }
+
+    if (claimReason === 'Death') {
+        $("#paySlip1, #paySlip2, #paySlip3, #p9p10, #bankStatementZwl, #bankStatementUsd, #whichBenefit").show();
+    }
+
+    let documentsContainPdfsOnly = null;
+
+    function resolveClaimingReasons() {
+
+        if (resolveInvalidityClaimingReason()) {
+            $('#btnDocumentsNext').prop('disabled', false);
+        } else if (claimReason === 'Retirement'
+            // && filesSelectedStatus[SelectedFiles.P9_P10]
+            && filesSelectedStatus[SelectedFiles.BANK_STATEMENT_ZWL]
+            && filesSelectedStatus[SelectedFiles.BANK_STATEMENT_USD]
+            && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_1]) {
+            $('#btnDocumentsNext').prop('disabled', false);
+        } else if (claimReason === 'Death'
+            // && filesSelectedStatus[SelectedFiles.P9_P10]
+            && filesSelectedStatus[SelectedFiles.AFFIDAVIT_1]
+            && filesSelectedStatus[SelectedFiles.AFFIDAVIT_2]
+            && filesSelectedStatus[SelectedFiles.PROOF_OF_EXPENSES]
+            && filesSelectedStatus[SelectedFiles.DEATH_CERTIFICATE]
+            && filesSelectedStatus[SelectedFiles.BANK_STATEMENT_ZWL]
+            && filesSelectedStatus[SelectedFiles.BANK_STATEMENT_USD]
+            && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_1]
+            && filesSelectedStatus[SelectedFiles.MARRIAGE_CERTIFICATE]) {
+            $('#btnDocumentsNext').prop('disabled', false);
+        } else {
+            $('#btnDocumentsNext').prop('disabled', true);
+        }
+    }
+
+    $(function () {
+
+        function formValidators(variableValue) {
+
+            if (variableValue === SelectedFiles.DOCTORS_LETTER)
+                filesSelectedStatus[SelectedFiles.DOCTORS_LETTER] = true;
+            if (variableValue === SelectedFiles.CHILD_LONG_BIRTH)
+                filesSelectedStatus[SelectedFiles.CHILD_LONG_BIRTH] = true;
+            if (variableValue === SelectedFiles.DEPENDANTS_LETTER)
+                filesSelectedStatus[SelectedFiles.DEPENDANTS_LETTER] = true;
+            if (variableValue === SelectedFiles.PROOF_OF_EXPENSES)
+                filesSelectedStatus[SelectedFiles.PROOF_OF_EXPENSES] = true;
+            if (variableValue === SelectedFiles.LETTER_FROM_SCHOOL)
+                filesSelectedStatus[SelectedFiles.LETTER_FROM_SCHOOL] = true;
+            if (variableValue === SelectedFiles.PROOF_OF_EDUCATION)
+                filesSelectedStatus[SelectedFiles.PROOF_OF_EDUCATION] = true;
+            if (variableValue === SelectedFiles.BANK_STATEMENT_ZWL)
+                filesSelectedStatus[SelectedFiles.BANK_STATEMENT_ZWL] = true;
+            if (variableValue === SelectedFiles.DEATH_CERTIFICATE)
+                filesSelectedStatus[SelectedFiles.DEATH_CERTIFICATE] = true;
+            if (variableValue === SelectedFiles.BANK_STATEMENT_USD)
+                filesSelectedStatus[SelectedFiles.BANK_STATEMENT_USD] = true;
+            if (variableValue === SelectedFiles.CERTIFIED_COPY_ID_1)
+                filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_1] = true;
+            if (variableValue === SelectedFiles.CERTIFIED_COPY_ID_2)
+                filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_2] = true;
+            if (variableValue === SelectedFiles.CERTIFIED_COPY_ID_3)
+                filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_3] = true;
+            if (variableValue === SelectedFiles.SCHOOL_FEES_RECEIPTS)
+                filesSelectedStatus[SelectedFiles.SCHOOL_FEES_RECEIPTS] = true;
+            if (variableValue === SelectedFiles.MARRIAGE_CERTIFICATE)
+                filesSelectedStatus[SelectedFiles.MARRIAGE_CERTIFICATE] = true;
+            if (variableValue === SelectedFiles.GUARDIAN_CERTIFICATE)
+                filesSelectedStatus[SelectedFiles.GUARDIAN_CERTIFICATE] = true;
+            if (variableValue === SelectedFiles.AFFIDAVIT_1_FUNERAL_GRANT)
+                filesSelectedStatus[SelectedFiles.AFFIDAVIT_1_FUNERAL_GRANT] = true;
+            if (variableValue === SelectedFiles.AFFIDAVIT_2_FUNERAL_GRANT)
+                filesSelectedStatus[SelectedFiles.AFFIDAVIT_2_FUNERAL_GRANT] = true;
+            if (variableValue === SelectedFiles.AFFIDAVIT_3_FUNERAL_GRANT)
+                filesSelectedStatus[SelectedFiles.AFFIDAVIT_3_FUNERAL_GRANT] = true;
+            if (variableValue === SelectedFiles.LETTER_CONFIRMING_EXECUTOR)
+                filesSelectedStatus[SelectedFiles.LETTER_CONFIRMING_EXECUTOR] = true;
+            if (variableValue === SelectedFiles.CERTIFIED_COPY_ID_1_FUNERAL_GRANT)
+                filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_1_FUNERAL_GRANT] = true;
+            if (variableValue === SelectedFiles.CERTIFIED_COPY_ID_2_FUNERAL_GRANT)
+                filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_2_FUNERAL_GRANT] = true;
+            if (variableValue === SelectedFiles.CERTIFIED_COPY_ID_3_FUNERAL_GRANT)
+                filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_3_FUNERAL_GRANT] = true;
+            if (variableValue === SelectedFiles.DECEASED_MEMBER_LONG_BIRTH_CERTIFICATE)
+                filesSelectedStatus[SelectedFiles.DECEASED_MEMBER_LONG_BIRTH_CERTIFICATE] = true;
+            if (variableValue === SelectedFiles.P11) filesSelectedStatus[SelectedFiles.P11] = true;
+            if (variableValue === SelectedFiles.P9_P10) filesSelectedStatus[SelectedFiles.P9_P10] = true;
+            if (variableValue === SelectedFiles.PAY_SLIP_1) filesSelectedStatus[SelectedFiles.PAY_SLIP_1] = true;
+            if (variableValue === SelectedFiles.PAY_SLIP_2) filesSelectedStatus[SelectedFiles.PAY_SLIP_2] = true;
+            if (variableValue === SelectedFiles.PAY_SLIP_3) filesSelectedStatus[SelectedFiles.PAY_SLIP_3] = true;
+            if (variableValue === SelectedFiles.AFFIDAVIT_1) filesSelectedStatus[SelectedFiles.AFFIDAVIT_1] = true;
+            if (variableValue === SelectedFiles.AFFIDAVIT_2) filesSelectedStatus[SelectedFiles.AFFIDAVIT_2] = true;
+            if (variableValue === SelectedFiles.AFFIDAVIT_3) filesSelectedStatus[SelectedFiles.AFFIDAVIT_3] = true;
+        }
+
+        $('#documentControls').hide();
+        $('#completedAttachmentsButton').hide();
+
+        $("#bankStatementUsdFile").on("click", function () {
+
+            if ($(this).val() !== "" && this.files.length > 0) {
+
+                deleteFileFromFileList($('#' + $(this).attr('id')));
+                filesSelectedStatus[SelectedFiles.BANK_STATEMENT_USD] = false;
+                resolveDeathClaimingReason();
+            }
+        });
+
+        $("#bankStatementZwlFile").on("click", function () {
+
+            if ($(this).val() !== "" && this.files.length > 0) {
+
+                deleteFileFromFileList($('#' + $(this).attr('id')));
+                filesSelectedStatus[SelectedFiles.BANK_STATEMENT_ZWL] = false;
+                resolveDeathClaimingReason();
+            }
+        });
+
+        $("#p9p10File").on("click", function () {
+
+            if ($(this).val() !== "" && this.files.length > 0) {
+
+                deleteFileFromFileList($('#' + $(this).attr('id')));
+                filesSelectedStatus[SelectedFiles.P9_P10] = false;
+                resolveDeathClaimingReason();
+            }
+        });
+
+        $("#p11File").on("click", function () {
+
+            if ($(this).val() !== "" && this.files.length > 0) {
+
+                deleteFileFromFileList($('#' + $(this).attr('id')));
+                filesSelectedStatus[SelectedFiles.P11] = false;
+                resolveDeathClaimingReason();
+            }
+        });
+
+        $("#affidavit1, #p11, #paySlip1, #affidavit1FuneralGrant, #affidavit2FuneralGrant, #affidavit3FuneralGrant, #paySlip2, #paySlip3, #proofOfEducation, #letterFromSchool, #p9p10, #affidavit2, #affidavit3, #schoolFeesReceipts, #deceasedMembersLongBirthCertificate, #childLongBirth, #dependantsLetter, #letterConfirmingExecutor, #guardianshipCertificate, #proofOfExpenses, #birthCertificate, #marriageCertificate, #certifiedCopyId2, #certifiedCopyId1, #certifiedCopyId3, #certifiedCopyId2FuneralGrant, #certifiedCopyId1FuneralGrant, #certifiedCopyId3FuneralGrant, #certifiedCopyId2FuneralGrant, #certifiedCopyId1FuneralGrant, #certifiedCopyId3FuneralGrant, #bankStatementZwl, #doctorsLetter, #bankStatementUsd, #deathCertificate")
+            .change(function () {
+
+                    let parentContainerId = $(this)[0].id;
+
+                    let inputElement = $(this).children('div').children('input')[0];
+
+                    let elementId = "#" + inputElement.id;
+
+                    let fileTitle = $(elementId).data('file-title');
+                    let documentType = $(elementId).data('document-type');
+
+                    let attachedFiles = inputElement.files;
+
+                    let fileSize = attachedFiles[0]['size'] / 1024000;
+                    let fileName = attachedFiles[0]['name'].split(".")[0].toLowerCase();
+                    let fileExtension = attachedFiles[0]['name'].split(".")[1].toLowerCase();
+
+
+                    $.ajax({
+                        type: "POST",
+                        url: "/HandleUploadedDocuments/Upload",
+                        data: function () {
+
+                            let formData = new FormData();
+
+                            if (typeof attachedFiles != "undefined" && attachedFiles.length > 0) {
+
+                                let hasCorrectSize = fileSize < 2;
+                                let extensionValidity = fileExtension === 'pdf';
+
+                                if (extensionValidity) {
+                                    if (hasCorrectSize) {
+                                        if (documentTitles.indexOf(fileName) > -1) {
+                                            $(elementId).val("");
+                                            $("#duplicateFileErrorMsg").show();
+                                        } else {
+                                            let variable =
+                                                'is' +
+                                                parentContainerId.charAt(0).toUpperCase() +
+                                                parentContainerId.slice(1) +
+                                                'FileSelected';
+                                            formValidators(variable);
+
+                                            documentTitles.push(fileName);
+                                            documentTitleTypes.push({
+                                                fileName: fileName,
+                                                fileTitle: fileTitle,
+                                                documentType: documentType
+                                            });
+                                            formData.append("files", $(elementId).get(0).files[0]);
+                                            $("#" + parentContainerId + "ErrorMsg").hide();
+                                            $("#duplicateFileErrorMsg").hide();
+                                        }
+                                    } else {
+                                        $("#" + parentContainerId + "ErrorMsg").show();
+                                        $(elementId).val("");
+                                    }
+                                } else {
+                                    $(elementId).val("");
+                                }
+                                displayDocumentTypeErrorMessage(extensionValidity);
+                            }
+                            let documentTitleTypeString = JSON.stringify(documentTitleTypes);
+                            $("#documentTitleTypes").val(documentTitleTypeString);
+
+                            return formData;
+                        }(),
+                        contentType: false,
+                        processData: false,
+                        success: function (response) {
+
+                            // resolveClaimingReasons();
+
+                            // resolveLess18();
+                            // resolveDisabledAbove18();
+                            // resolveDeceasedsParent();
+                            // resolveCustomaryMarriage();
+                            // resolveDeceasedsGuardian();
+                            resolveDeathClaimingReason();
+                            // resolveAbove18SchoolBelow25();
+                            // resolveInvalidityClaimingReason();
+
+                            if (filesSelectedStatus[SelectedFiles.DEATH_CERTIFICATE]
+                                && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_1]
+                                && filesSelectedStatus[SelectedFiles.MARRIAGE_CERTIFICATE]) {
+                                showDeceasedChild();
+                            } else if (filesSelectedStatus[SelectedFiles.AFFIDAVIT_1]
+                                && filesSelectedStatus[SelectedFiles.AFFIDAVIT_2]
+                                && filesSelectedStatus[SelectedFiles.AFFIDAVIT_3]
+                                && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_1]
+                                && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_2]
+                                && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_3]) {
+                                showDeceasedChild();
+                            } else if (filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_1]
+                                && filesSelectedStatus[SelectedFiles.DECEASED_MEMBER_LONG_BIRTH_CERTIFICATE]) {
+                                showDeceasedChild();
+                            } else {
+                                $principalChild.hide();
+                            }
+
+                            resolveDocumentsExtensions(response);
+
+                            if ($("#msgDocumentErrors").length) {
+                                $('#msgDocumentErrors').remove()
+                            }
+                        },
+                        failure: function (response) {
+                            console.log(response);
+                        },
+                        error: function (response) {
+                            console.log(response);
+                        }
+                    });
+                }
+            );
+    });
+
+    function resolveInvalidityClaimingReason() {
+
+        return claimReason === 'Invalidity'
+            && filesSelectedStatus[SelectedFiles.P11]
+            // && filesSelectedStatus[SelectedFiles.P9_P10]
+            && filesSelectedStatus[SelectedFiles.BANK_STATEMENT_ZWL]
+            && filesSelectedStatus[SelectedFiles.BANK_STATEMENT_USD]
+            && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_1];
+    }
+
+    function resolveDeceasedsParent() {
+
+        if (isDeceasedsParent
+            && hasNoChildren
+            && !claimHasFuneralGrant
+            && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_1]
+            && filesSelectedStatus[SelectedFiles.DECEASED_MEMBER_LONG_BIRTH_CERTIFICATE]) {
+            showFuneralGrantOptions();
+        } else if (!isDeceasedsParent
+            || !claimHasFuneralGrant
+            || !filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_1]
+            || !filesSelectedStatus[SelectedFiles.DECEASED_MEMBER_LONG_BIRTH_CERTIFICATE]) {
+
+        }
+    }
+
+    function resolveCustomaryMarriage() {
+
+        if (isCustomaryMarriage
+            && claimHasFuneralGrant
+            && filesSelectedStatus[SelectedFiles.AFFIDAVIT_1_FUNERAL_GRANT]
+            && filesSelectedStatus[SelectedFiles.AFFIDAVIT_2_FUNERAL_GRANT]
+            && filesSelectedStatus[SelectedFiles.AFFIDAVIT_3_FUNERAL_GRANT]
+            && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_1_FUNERAL_GRANT]
+            && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_2_FUNERAL_GRANT]
+            && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_3_FUNERAL_GRANT]) {
+            showFuneralGrantOptions();
+        } else if (!isCustomaryMarriage
+            || !claimHasFuneralGrant
+            || !filesSelectedStatus[SelectedFiles.AFFIDAVIT_1_FUNERAL_GRANT]
+            || !filesSelectedStatus[SelectedFiles.AFFIDAVIT_2_FUNERAL_GRANT]
+            || !filesSelectedStatus[SelectedFiles.AFFIDAVIT_3_FUNERAL_GRANT]
+            || !filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_1_FUNERAL_GRANT]
+            || !filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_2_FUNERAL_GRANT]
+            || !filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_3_FUNERAL_GRANT]) {
+
+        }
+    }
+
+    function resolveDisabledAbove18() {
+
+        if (isDisabledAbove18
+            && claimHasFuneralGrant
+            && filesSelectedStatus[SelectedFiles.DOCTORS_LETTER]
+            && filesSelectedStatus[SelectedFiles.CHILD_LONG_BIRTH]) {
+            showFuneralGrantOptions();
+        } else if (!isDisabledAbove18
+            || !claimHasFuneralGrant
+            || !filesSelectedStatus[SelectedFiles.DOCTORS_LETTER]
+            || !filesSelectedStatus[SelectedFiles.CHILD_LONG_BIRTH]) {
+
+        }
+    }
+
+    function resolveDeceasedsGuardian() {
+
+        if (isDeceasedsGuardian
+            && !claimHasFuneralGrant
+            && filesSelectedStatus[SelectedFiles.CHILD_LONG_BIRTH]
+            && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_1]
+            && filesSelectedStatus[SelectedFiles.GUARDIAN_CERTIFICATE]) {
+            // showFuneralGrantOptions();
+        } else if (!isDeceasedsGuardian
+            || !claimHasFuneralGrant
+            || filesSelectedStatus[SelectedFiles.CHILD_LONG_BIRTH]
+            || filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_1]
+            || filesSelectedStatus[SelectedFiles.GUARDIAN_CERTIFICATE]) {
+
+        }
+    }
+
+    function resolveLess18() {
+
+        if (isLessThan18
+            && !claimHasFuneralGrant
+            && filesSelectedStatus[SelectedFiles.CHILD_LONG_BIRTH]
+            && filesSelectedStatus[SelectedFiles.CHILD_LONG_BIRTH]
+            && filesSelectedStatus[SelectedFiles.CHILD_LONG_BIRTH]
+            && filesSelectedStatus[SelectedFiles.CHILD_LONG_BIRTH]
+            && filesSelectedStatus[SelectedFiles.CHILD_LONG_BIRTH]) {
+            // showFuneralGrantOptions();
+        } else if (!isLessThan18
+            || !claimHasFuneralGrant
+            || !filesSelectedStatus[SelectedFiles.CHILD_LONG_BIRTH]) {
+
+        }
+    }
+
+    function resolveAbove18SchoolBelow25() {
+
+        if (isAbove18SchoolBelow25
+            && !claimHasFuneralGrant
+            && filesSelectedStatus[SelectedFiles.CHILD_LONG_BIRTH]
+            && filesSelectedStatus[SelectedFiles.PROOF_OF_EDUCATION]
+            && filesSelectedStatus[SelectedFiles.LETTER_FROM_SCHOOL]
+            && filesSelectedStatus[SelectedFiles.SCHOOL_FEES_RECEIPTS]) {
+            // showFuneralGrantOptions();
+        } else if (!isAbove18SchoolBelow25
+            || !claimHasFuneralGrant
+            || !filesSelectedStatus[SelectedFiles.CHILD_LONG_BIRTH]
+            || !filesSelectedStatus[SelectedFiles.PROOF_OF_EDUCATION]
+            || !filesSelectedStatus[SelectedFiles.LETTER_FROM_SCHOOL]
+            || !filesSelectedStatus[SelectedFiles.SCHOOL_FEES_RECEIPTS]) {
+
+        }
+    }
+
+    let resolveDocumentsExtensions = (attachedDocuments) => {
+
+        let documentsExtensions = [];
+
+        for (let i = 0; i < attachedDocuments.length; i++) {
+
+            let documentNameParts = attachedDocuments[i].split('.');
+
+            let documentNameExtension = documentNameParts[1];
+
+            if (!documentsExtensions.includes(documentNameExtension)) {
+                documentsExtensions.push(documentNameExtension);
+            }
+        }
+
+        documentsContainPdfsOnly = documentsExtensions.length === 1 && documentsExtensions[0] === 'pdf';
+
+        documentTypesValidation();
+    };
+
+    function displayDocumentTypeErrorMessage(validation) {
+
+        if (!validation) {
+            if (!$("#msgDocumentTypesErrors").length) {
+                $('#documentErrors')
+                    .prepend('<div id="msgDocumentTypesErrors" ' +
+                        'class="text-danger text-sm col-sm-8 col-sm-offset-4 pull-right">' +
+                        'You are only allowed to attach pdf documents less than 2mb in size.' +
+                        '</div>');
+            }
+        } else {
+            $('#msgDocumentTypesErrors').remove();
+        }
+    }
+
+    function documentTypesValidation() {
+
+        if (!documentsContainPdfsOnly) {
+            if (!$("#msgDocumentTypesErrors").length) {
+                $('#documentErrors')
+                    .prepend(
+                        '<span id="msgDocumentTypesErrors" class="text-danger text-sm col-12">'
+                        + 'You are only allowed to attach pdf documents.' +
+                        '</span>'
+                    );
+            }
+        } else {
+            $('#msgDocumentTypesErrors').remove();
+        }
+    }
+
+    function validateFuneralGrantFiles() {
+        return claimHasFuneralGrant
+            && filesSelectedStatus[SelectedFiles.DEATH_CERTIFICATE]
+            && filesSelectedStatus[SelectedFiles.AFFIDAVIT_1_FUNERAL_GRANT]
+            && filesSelectedStatus[SelectedFiles.AFFIDAVIT_2_FUNERAL_GRANT]
+            && filesSelectedStatus[SelectedFiles.AFFIDAVIT_3_FUNERAL_GRANT]
+            && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_1_FUNERAL_GRANT]
+            && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_2_FUNERAL_GRANT]
+            && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_3_FUNERAL_GRANT];
+    }
+
+    function resolveDeathClaimingReason() {
+
+        if (resolveInvalidityClaimingReason()) {
+            $('#btnDocumentsNext').prop('disabled', false);
+        } else if (claimReason === 'Retirement'
+            // && filesSelectedStatus[SelectedFiles.P9_P10]
+            && filesSelectedStatus[SelectedFiles.BANK_STATEMENT_ZWL]
+            && filesSelectedStatus[SelectedFiles.BANK_STATEMENT_USD]
+            && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_1]) {
+            $('#btnDocumentsNext').prop('disabled', false);
+        } else if (claimReason === 'Death'
+            // && filesSelectedStatus[SelectedFiles.P9_P10]
+            && filesSelectedStatus[SelectedFiles.AFFIDAVIT_1]
+            && filesSelectedStatus[SelectedFiles.AFFIDAVIT_2]
+            && filesSelectedStatus[SelectedFiles.PROOF_OF_EXPENSES]
+            && filesSelectedStatus[SelectedFiles.DEATH_CERTIFICATE]
+            && filesSelectedStatus[SelectedFiles.BANK_STATEMENT_ZWL]
+            && filesSelectedStatus[SelectedFiles.BANK_STATEMENT_USD]
+            && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_1]
+            && filesSelectedStatus[SelectedFiles.MARRIAGE_CERTIFICATE]) {
+            $('#btnDocumentsNext').prop('disabled', false);
+        } else if (claimReason === 'Death'
+            // && filesSelectedStatus[SelectedFiles.P9_P10]
+            && filesSelectedStatus[SelectedFiles.BANK_STATEMENT_ZWL]
+            && filesSelectedStatus[SelectedFiles.BANK_STATEMENT_USD]) {
+
+            if (hasNoChildren
+                && !claimHasFuneralGrant
+                && filesSelectedStatus[SelectedFiles.DEATH_CERTIFICATE]
+                && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_1]
+                && filesSelectedStatus[SelectedFiles.MARRIAGE_CERTIFICATE]) {
+                $('#btnDocumentsNext').prop('disabled', false);
+            } else if (isLessThan18
+                && !claimHasFuneralGrant
+                && filesSelectedStatus[SelectedFiles.CHILD_LONG_BIRTH]
+                && filesSelectedStatus[SelectedFiles.DEATH_CERTIFICATE]
+                && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_1]
+                && filesSelectedStatus[SelectedFiles.MARRIAGE_CERTIFICATE]) {
+                $('#btnDocumentsNext').prop('disabled', false);
+            } else if (isCivilMarriage
+                && isDisabledAbove18
+                && !claimHasFuneralGrant
+                && filesSelectedStatus[SelectedFiles.DOCTORS_LETTER]
+                && filesSelectedStatus[SelectedFiles.CHILD_LONG_BIRTH]
+                && filesSelectedStatus[SelectedFiles.DEATH_CERTIFICATE]
+                && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_1]
+                && filesSelectedStatus[SelectedFiles.MARRIAGE_CERTIFICATE]) {
+                $('#btnDocumentsNext').prop('disabled', false);
+            } else if (isAbove18SchoolBelow25
+                && !claimHasFuneralGrant
+                && filesSelectedStatus[SelectedFiles.CHILD_LONG_BIRTH]
+                && filesSelectedStatus[SelectedFiles.DEATH_CERTIFICATE]
+                && filesSelectedStatus[SelectedFiles.PROOF_OF_EDUCATION]
+                && filesSelectedStatus[SelectedFiles.LETTER_FROM_SCHOOL]
+                && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_1]
+                && filesSelectedStatus[SelectedFiles.SCHOOL_FEES_RECEIPTS]
+                && filesSelectedStatus[SelectedFiles.MARRIAGE_CERTIFICATE]) {
+                $('#btnDocumentsNext').prop('disabled', false);
+            } else if (isDeceasedsGuardian
+                && !claimHasFuneralGrant
+                && filesSelectedStatus[SelectedFiles.CHILD_LONG_BIRTH]
+                && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_1]
+                && filesSelectedStatus[SelectedFiles.GUARDIAN_CERTIFICATE]) {
+                $('#btnDocumentsNext').prop('disabled', false);
+            } else if (isDisabledAbove18
+                && !hasNoChildren
+                && isDeceasedsParent
+                && !claimHasFuneralGrant
+                && filesSelectedStatus[SelectedFiles.DOCTORS_LETTER]
+                && filesSelectedStatus[SelectedFiles.CHILD_LONG_BIRTH]
+                && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_1]
+                && filesSelectedStatus[SelectedFiles.DECEASED_MEMBER_LONG_BIRTH_CERTIFICATE]) {
+                $('#btnDocumentsNext').prop('disabled', false);
+            } else if (isAbove18SchoolBelow25
+                && !hasNoChildren
+                && isDeceasedsParent
+                && !claimHasFuneralGrant
+                && filesSelectedStatus[SelectedFiles.CHILD_LONG_BIRTH]
+                && filesSelectedStatus[SelectedFiles.PROOF_OF_EDUCATION]
+                && filesSelectedStatus[SelectedFiles.LETTER_FROM_SCHOOL]
+                && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_1]
+                && filesSelectedStatus[SelectedFiles.SCHOOL_FEES_RECEIPTS]
+                && filesSelectedStatus[SelectedFiles.DECEASED_MEMBER_LONG_BIRTH_CERTIFICATE]) {
+                $('#btnDocumentsNext').prop('disabled', false);
+            } else if (isLessThan18
+                && !hasNoChildren
+                && isDeceasedsParent
+                && !claimHasFuneralGrant
+                && filesSelectedStatus[SelectedFiles.CHILD_LONG_BIRTH]
+                && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_1]
+                && filesSelectedStatus[SelectedFiles.DECEASED_MEMBER_LONG_BIRTH_CERTIFICATE]) {
+                $('#btnDocumentsNext').prop('disabled', false);
+            } else if (isDeceasedsParent
+                && hasNoChildren
+                && !claimHasFuneralGrant
+                && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_1]
+                && filesSelectedStatus[SelectedFiles.DECEASED_MEMBER_LONG_BIRTH_CERTIFICATE]) {
+                $('#btnDocumentsNext').prop('disabled', false);
+            } else if (isDependantRelationship
+                && !claimHasFuneralGrant
+                && filesSelectedStatus[SelectedFiles.CHILD_LONG_BIRTH]
+                && filesSelectedStatus[SelectedFiles.DEPENDANTS_LETTER]
+                && filesSelectedStatus[SelectedFiles.PROOF_OF_EDUCATION]
+                && filesSelectedStatus[SelectedFiles.LETTER_FROM_SCHOOL]
+                && filesSelectedStatus[SelectedFiles.SCHOOL_FEES_RECEIPTS]) {
+                $('#btnDocumentsNext').prop('disabled', false);
+            } else if (isOtherRelationship
+                && !claimHasFuneralGrant
+                && filesSelectedStatus[SelectedFiles.LETTER_CONFIRMING_EXECUTOR]) {
+                $('#btnDocumentsNext').prop('disabled', false);
+            } else if (hasNoChildren
+                && isCustomaryMarriage
+                && !claimHasFuneralGrant
+                && filesSelectedStatus[SelectedFiles.AFFIDAVIT_1]
+                && filesSelectedStatus[SelectedFiles.AFFIDAVIT_2]
+                && filesSelectedStatus[SelectedFiles.AFFIDAVIT_3]
+                && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_1]
+                && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_2]
+                && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_3]) {
+                $('#btnDocumentsNext').prop('disabled', false);
+            } else if (isLessThan18
+                && isCustomaryMarriage
+                && !claimHasFuneralGrant
+                && filesSelectedStatus[SelectedFiles.AFFIDAVIT_1]
+                && filesSelectedStatus[SelectedFiles.AFFIDAVIT_2]
+                && filesSelectedStatus[SelectedFiles.AFFIDAVIT_3]
+                && filesSelectedStatus[SelectedFiles.CHILD_LONG_BIRTH]
+                && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_1]
+                && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_2]
+                && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_3]) {
+                $('#btnDocumentsNext').prop('disabled', false);
+            } else if (isLessThan18
+                && isCivilMarriage
+                && !claimHasFuneralGrant
+                && filesSelectedStatus[SelectedFiles.CHILD_LONG_BIRTH]
+                && filesSelectedStatus[SelectedFiles.DEATH_CERTIFICATE]
+                && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_1]
+                && filesSelectedStatus[SelectedFiles.MARRIAGE_CERTIFICATE]) {
+                $('#btnDocumentsNext').prop('disabled', false);
+            } else if (isCivilMarriage
+                && !claimHasFuneralGrant
+                && isAbove18SchoolBelow25
+                && filesSelectedStatus[SelectedFiles.CHILD_LONG_BIRTH]
+                && filesSelectedStatus[SelectedFiles.DEATH_CERTIFICATE]
+                && filesSelectedStatus[SelectedFiles.PROOF_OF_EDUCATION]
+                && filesSelectedStatus[SelectedFiles.LETTER_FROM_SCHOOL]
+                && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_1]
+                && filesSelectedStatus[SelectedFiles.SCHOOL_FEES_RECEIPTS]
+                && filesSelectedStatus[SelectedFiles.MARRIAGE_CERTIFICATE]) {
+                $('#btnDocumentsNext').prop('disabled', false);
+            } else if (isAbove18SchoolBelow25
+                && isCustomaryMarriage
+                && !claimHasFuneralGrant
+                && filesSelectedStatus[SelectedFiles.AFFIDAVIT_1]
+                && filesSelectedStatus[SelectedFiles.AFFIDAVIT_2]
+                && filesSelectedStatus[SelectedFiles.AFFIDAVIT_3]
+                && filesSelectedStatus[SelectedFiles.CHILD_LONG_BIRTH]
+                && filesSelectedStatus[SelectedFiles.PROOF_OF_EDUCATION]
+                && filesSelectedStatus[SelectedFiles.LETTER_FROM_SCHOOL]
+                && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_1]
+                && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_2]
+                && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_3]
+                && filesSelectedStatus[SelectedFiles.SCHOOL_FEES_RECEIPTS]) {
+                $('#btnDocumentsNext').prop('disabled', false);
+            } else if (isDisabledAbove18
+                && isCustomaryMarriage
+                && !claimHasFuneralGrant
+                && filesSelectedStatus[SelectedFiles.AFFIDAVIT_1]
+                && filesSelectedStatus[SelectedFiles.AFFIDAVIT_2]
+                && filesSelectedStatus[SelectedFiles.AFFIDAVIT_3]
+                && filesSelectedStatus[SelectedFiles.DOCTORS_LETTER]
+                && filesSelectedStatus[SelectedFiles.CHILD_LONG_BIRTH]
+                && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_1]
+                && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_2]
+                && filesSelectedStatus[SelectedFiles.CERTIFIED_COPY_ID_3]) {
+                $('#btnDocumentsNext').prop('disabled', false);
+            } else if (validateFuneralGrantFiles()) {
+                $('#btnDocumentsNext').prop('disabled', false);
+            } else
+                $('#btnDocumentsNext').prop('disabled', true);
+        } else
+            $('#btnDocumentsNext').prop('disabled', true);
+    }
+</script>

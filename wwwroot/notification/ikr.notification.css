@@ -1,0 +1,136 @@
+.ikrNoti_Button {
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    border-radius: 50%;
+    -moz-border-radius: 50%;
+    -webkit-border-radius: 50%;
+    background: #03787C;
+    margin: -3px 10px 0 10px;
+    cursor: pointer
+}
+
+.ikrNoti_Counter {
+    display: block;
+    position: absolute;
+    background: #e1141e;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 400;
+    padding: 1px 3px;
+    margin: -8px 0 0 25px;
+    border-radius: 2px;
+    -moz-border-radius: 2px;
+    -webkit-border-radius: 2px;
+    z-index: 1
+}
+
+.ikrNotifications {
+    display: none;
+    width: 300px;
+    position: absolute;
+    top: 30px;
+    left: -180px;
+    background: #fff;
+    border: solid 1px rgba(100,100,100,.2);
+    -webkit-box-shadow: 0 3px 8px rgba(0,0,0,.2);
+    z-index: 1000;
+}
+
+    .ikrNotifications:before {
+        content: '';
+        display: block;
+        width: 0;
+        height: 0;
+        color: transparent;
+        border: 0px solid #ccc;
+        border-color: transparent transparent #fff;
+        margin-top: 0px;
+        margin-left: 0px;
+    }
+
+    .ikrNotifications h3 {
+        display: block;
+        color: #000;
+        background: #fff;
+        font-weight: 700;
+        padding: 8px;
+        margin: 0;
+        font-size:12px;
+        border-bottom: solid 1px rgba(100,100,100,.3);
+    }
+
+    .ikrNotifications .ikrSeeAll {
+        background: #f6f7f8;
+        padding: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        border-top: solid 1px rgba(100,100,100,.3);
+        text-align: center;
+        border-bottom: double solid red
+    }
+
+        .ikrNotifications .ikrSeeAll a {
+            color: #3b5998
+        }
+
+            .ikrNotifications .ikrSeeAll a:hover {
+                background: #f6f7f8;
+                color: #3b5998;
+                text-decoration: underline
+            }
+
+.ikrNotificationItems {
+    height: 400px;
+    overflow-y: scroll;
+    background-color: #fff
+}
+
+.ikrSingleNotiDiv {
+    border-bottom: 1px solid #888;
+    margin-bottom: 20px;
+    cursor: pointer;
+    color: #ccc;
+    font-weight: 100;
+}
+
+.ikrSingleNotiDivUnReadColor {
+    color: #000
+}
+
+.ikrNotificationTitle {
+   
+    margin-left: 10px;
+    font-size: 16px
+}
+
+.ikrNotificationBody {
+    margin: 0 10px 0 10px;
+    font-size: 14px;
+    font-weight: 200;
+    /*font-weight: 100;*/
+}
+.ikrNofiCreatedDate {
+    text-align: right;
+    margin-right: 10px;
+    font-size: 12px;
+}
+.ikrNotiFromPropName {
+    text-align: right;
+}
+
+::-webkit-scrollbar {
+    width: 2px
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1
+}
+
+::-webkit-scrollbar-thumb {
+    background: #888
+}
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: #555
+    }

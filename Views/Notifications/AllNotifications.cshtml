@@ -1,0 +1,114 @@
+﻿@model List<Portal.Notifications.Dtos.NotificationDto>
+@{
+    ViewData["Title"] = "Notifications";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="fas fa-bell"></i>  @ViewData["Title"]</h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</section>
+
+@if (Model != null && Model.Count() != 0)
+{
+    <table id="notificationsTable" class="table-hover table-sm" style="width:100%; font-size:13px">
+        <thead>
+            <tr>
+                <th class="text-center" hidden><b>id</b></th>
+                <th class="text-center" width="20%"><b>From</b></th>
+                <th class="text=center" width="70%"><b>Message</b></th>
+                <th class="text-center" width="10%"><b>Date Sent</b></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.OrderBy(x => x.DateCreated).ToList())
+            {
+                string isReadColor = "table-default";
+                string readIcon = "fa fa-envelope-open";
+                @if (item.IsRead == false)
+                {
+                    isReadColor = "table-active";
+                    readIcon = "fa fa-envelope";
+                }
+
+                <tr class="text-sm-center @isReadColor h-50">
+                    <td class="h-75 text-center mailbox-name" hidden>@item.NotificationId</td>
+                    <td class="h-75 text-left" width="20%"><a asp-controller="Notifications" asp-action="GetNotificationById" asp-route-id="@item.NotificationId"><i class="@readIcon"></i> NSSA</a></td>
+                    <td class="h-75 text-left" width="70%"><strong><a asp-controller="Notifications" asp-action="GetNotificationById" asp-route-id="@item.NotificationId">@item.Subject</a> - </strong>@item.Message</td>
+                    <td class="h-75 text-left"width="10%"><i class="fas fa-clock"></i> @TimeAgo(@item.DateCreated)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+
+
+}
+else
+{
+
+    <div class="col-sm-4 col-sm-6 mx-auto text-center">
+        <img class="col-sm-4 col-sm-6 col-sm-8" src="~/img/no_data.svg" />
+        <h3 class="center"><strong>Ooops!... no results found.</strong></h3>
+    </div>
+    <br />
+
+
+}
+
+@{
+     static string TimeAgo(DateTime dateTime)
+    {
+        string result = string.Empty;
+        var timeSpan = DateTime.Now.Subtract(dateTime);
+
+        if (timeSpan <= TimeSpan.FromSeconds(60))
+        {
+            result = string.Format("{0} seconds ago", timeSpan.Seconds);
+        }
+        else if (timeSpan <= TimeSpan.FromMinutes(60))
+        {
+            result = timeSpan.Minutes > 1 ?
+                String.Format("{0} minutes ago", timeSpan.Minutes) :
+                "a minute ago";
+        }
+        else if (timeSpan <= TimeSpan.FromHours(24))
+        {
+            result = timeSpan.Hours > 1 ?
+                String.Format("{0} hours ago", timeSpan.Hours) :
+                "an hour ago";
+        }
+        else if (timeSpan <= TimeSpan.FromDays(30))
+        {
+            result = timeSpan.Days > 1 ?
+                String.Format("{0} days ago", timeSpan.Days) :
+                "yesterday";
+        }
+        else if (timeSpan <= TimeSpan.FromDays(365))
+        {
+            result = timeSpan.Days > 30 ?
+                String.Format("{0} months ago", timeSpan.Days / 30) :
+                "a month ago";
+        }
+        else
+        {
+            result = timeSpan.Days > 365 ?
+                String.Format("{0} years ago", timeSpan.Days / 365) :
+                "a year ago";
+        }
+
+        return result;
+    }
+}
+

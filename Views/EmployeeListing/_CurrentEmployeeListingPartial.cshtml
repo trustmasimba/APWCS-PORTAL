@@ -1,0 +1,123 @@
+﻿@using Portal.Staff.EmployeeListing.Dtos
+@model List<EmployeeDto>
+
+@{
+   
+    <div class="table-responsive-sm">
+                            <table id="currentEmployeeTable" class="display table-hover table-sm table-striped" style="width:100%; font-size:12.5px">
+                                <thead>
+                                    <tr>
+                                        <th scope="col"><b>SSN</b></th>
+                                        <th scope="col"><b>Surname</b></th>
+                                        <th scope="col"><b>First Name</b></th>
+                                        <th scope="col"><b>Id Number</b></th>
+                                        <th scope="col"><b>Works #</b></th>
+                                        <th scope="col"><b>Sex</b></th>
+                                        <th scope="col"><b>DOB</b></th>
+                                        <th scope="col"><b>Start Date</b></th>
+                                    </tr>
+                                </thead>
+                               
+                            </table>
+    </div>
+    
+}
+
+
+<script>
+//var ssrNumber = $("#ssr").val();
+//var bpNumber = $("#bpn").val();
+
+ $("#currentEmployeeTable").DataTable({
+                "scrollX": true,
+                dom: 'lBfrtip',
+                lengthMenu: [[10, 25, 50, 250, 10000000], [10, 25, 50, 250, "All"]],
+                buttons: [
+                    {
+                        extend: 'print',
+                        text: '<i class="fa fa-print fa-lg"></i>',
+                        titleAttr: 'Print'
+                    },
+                    {
+                        extend: 'copyHtml5',
+                        text: '<i class="fa fa-clone fa-lg"></i>',
+                        titleAttr: 'Copy to Clipboard'
+                    },
+                    {
+                        extend: 'excelHtml5',
+                        text: '<i class="fa fa-file-excel fa-lg"></i>',
+                        titleAttr: 'Export to Excel'
+                    },
+                    {
+                        extend: 'csvHtml5',
+                        text: '<i class="fa fa-list-alt fa-lg"></i>',
+                        titleAttr: 'Export to CSV'
+                    },
+                    {
+                        extend: 'pdfHtml5',
+                        title: "Employee Listing -Active",
+                        text: '<i class="fa fa-file-pdf fa-lg"></i>',
+                        titleAttr: 'generate PDF',
+                        orientation: 'potrait',
+                        pageSize: 'LEGAL',
+                        footer: true,
+                        download: 'open',
+                        exportOptions: {
+                            columns: [0, 1, 2, 3, 4, 5, 6, 7],
+                            stripNewlines: false
+                        },
+                        //messageTop: 'A life long promise!',
+                        customize: function (doc) {
+                            doc.content.splice(1, 0, {
+                                margin: [0, 0, 0, 5],
+                                alignment: 'left',
+                                image: 'data:image/jpeg;base64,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'
+                            });
+                            var now = new Date();
+                            var jsDate = now.getDate() + '/' + (now.getMonth() + 1) + '/' + now.getFullYear() + '  and Time:' + now.getHours() + ':' + now.getMinutes() + ':' + now.getSeconds();
+                            doc.footer = (function (page, pages) {
+                                return {
+                                    columns: [
+                                        'Generated on: ' + jsDate.toString(),
+                                        {
+                                            // This is the right column
+                                            alignment: 'center',
+                                            text: ['page ', { text: page.toString() }, ' of ', { text: pages.toString() }]
+                                        }
+                                    ],
+                                    margin: [10, 0]
+                                }
+                            });
+                        }
+                    },
+                ],
+                "serverSide": true,
+                "ordering": true,
+                "paging": true,
+                "pageLength": 10,
+                "processing": true,
+                "pagingType": "full_numbers",
+                "language": {
+                    "processing": "processing... please wait"
+                },
+                "ajax": {
+                    "url": "/EmployeeListing/GetPaginated/?SsrNumber=" + $("#txtSSR").val() + "&BusinessPartnerNumber=" + $("#txtEmployerBPN").val(),
+                    "type": "POST",
+                    "datatype": "json"
+                },
+                "columns": [
+                    { "data": "ssnNumber" },
+                    { "data": "surname" },
+                    { "data": "firstname" },
+                    { "data": "idNumber" },
+                    { "data": "worksNumber" },
+                    { "data": "sex" },
+                    { "data": "birthDate" },
+                    { "data": "fromDate" },      
+                    //{
+                    //    "render": function (data, type, full, meta) { return '<a class="btn btn-sm btn-warning" href="/ManageEmployments/UpdateEmployee/' + full.ssnNumber + '"><i class="fas fa-user-edit"></i>Edit</a>'; }
+                    //},
+
+                ]
+            });
+</script>

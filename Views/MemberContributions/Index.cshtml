@@ -1,0 +1,88 @@
+﻿
+
+@using Microsoft.AspNetCore.Http
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+
+@using System.IdentityModel.Tokens.Jwt;
+
+
+@model Portal.Services.Documents.PrepareViewDocumentsService.Models.ContributionRequestDto
+@{
+    ViewData["Title"] = "Member Contributions";
+    Layout = "~/Views/Shared/_LayoutEmployee.cshtml";
+}
+
+@*Content Header (Page header)*@
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="fas fa-user-edit" aria-hidden="true"></i> Member Contributions</h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item"><a asp-controller="MemberContributions" asp-action="Index">Member Contributions</a></li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</section>
+
+@*<form id="form" name="formUpdateProfile" asp-controller="MemberContributions" asp-action="GetContributions" enctype="multipart/form-data" method="post" autocomplete="off">*@
+    <div class="card card-info">
+        <div class="card-header">
+            <h3 class="card-title">Filter</h3>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-1">
+                    <label>From:</label>
+                </div>
+                <div class="col-sm-2">
+                    <label>
+                      <input  type="text" class="form-control form-control-sm bg-white datepicker" placeholder="Start Date" id="startDate" name="StartDate" />
+                    </label>
+                    <br />
+                    <span id="spStartDate" class="text text-danger text-xs"></span>
+                </div>
+                <div class="col-1">
+                    <label>To:</label>
+                </div>
+                <div class="col-2">
+                    <label>
+                        <input  type="text" class="form-control form-control-sm bg-white datepicker" placeholder="End Date" id="endDate" name="endDate" />
+                    </label>
+                    <br />
+                    <span id="spEndDate" class="text text-danger text-xs"></span>
+                </div>
+
+                <div class="col-2">
+                    <button class="btn btn-sm btn-info" id="searchContrib" name="searchContrib"><i class="fas fa-eye"></i> Preview</button>
+                </div>
+
+            </div>
+
+            @{
+                var token = HttpContextAccessor.HttpContext.Session.GetString("access_token");
+
+                if (token != null)
+                {
+                    var stream = token;
+                    var handler = new JwtSecurityTokenHandler();
+                    var jsonToken = handler.ReadToken(stream);
+                    var tokenS = handler.ReadToken(stream) as JwtSecurityToken;
+                    var fullname = tokenS.Claims.First(claim => claim.Type == "ssnNumber").Value;
+                    <input type="text" class="form-control bg-white" value="@fullname" placeholder="SSN" id="txtSSN" name="txtSSN" hidden />
+                }
+            }
+
+            @*<input asp-for="SsnNumber" class="form-control datepicker bg-white" value="" placeholder="Start Period" id="startPeriod" name="startPeriod" readonly required />*@
+        </div>
+        <!-- /.card-body -->
+    </div>
+
+    <div id="Contribs" name="Contribs"></div>
+
+@*</form>*@
+

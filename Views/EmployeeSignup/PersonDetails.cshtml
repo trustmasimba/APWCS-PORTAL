@@ -1,0 +1,127 @@
+﻿@model Portal.Services.Documents.PrepareViewDocumentsService.Models.SearchEmployeeResponseDto
+
+@{
+    ViewData["Title"] = "Employee Sign Up";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+
+    string Dob = Model.BirthDate.ToShortDateString();
+    string[] dobArray = Dob.Split("/");
+    string hashedDOB = string.Concat(dobArray[0], "/", dobArray[1], "/####");
+
+}
+
+<br />
+<br />
+<div class="container">
+    <div class="row">
+        <div class="col-md-11 ">
+            <div class="col-md-11 my-auto col-md-offset-0 login-form" id="employer-login">
+                <div class="card card-info" style="padding: 15px;">
+                    <div class="card-header">
+                        <h3 class="card-title">&nbsp;Social Security Number Look-up</h3>
+                    </div>
+                    <form enctype="multipart/form-data" asp-controller="EmployeeSignup" asp-action="CreateEmployeeUser" method="post" class="mt-3" style="box-shadow: 0px 0px 6px #bbb; padding: 10px;">
+
+                        <div class="row m-l-0 m-r-0">
+                            <div class="col-sm-5 card-body box-profile">
+                                <div class="text-center">
+                                    <i class="fas fa-user fa-3x"></i>
+                                </div>
+                                <h6 class="profile-username text-center">@string.Concat("SSN : ", Model.SsnNumber)</h6>
+
+                                <p class="text-muted text-center">@string.Concat("NID : ", Model.IdNumber)</p>
+
+                                <ul class="list-group list-group-unbordered mb-3">
+                                    <li class="list-group-item">
+                                        <b class="text-sm">First Name</b> <a class="float-right text-sm">@Model.FirstName</a>
+                                    </li>
+                                    <li class="list-group-item">
+                                        <b class="text-sm">Surname</b> <a class="float-right text-sm">@Model.Surname</a>
+                                    </li>
+                                    <li class="list-group-item">
+                                        <b class="text-sm">Gender</b> <a class="float-right text-sm">@Model.Sex</a>
+                                    </li>
+                                    <li class="list-group-item">
+                                        <b class="text-sm">Birth Date</b> <a class="float-right text-sm">@hashedDOB</a>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="card card-default col-sm-7">
+                                <div class="card-header">
+                                    <h3 class="card-title">Contact Information</h3>
+                                </div>
+                                <!-- /.card-header -->
+                                <div class="card-body">
+                                    @*<strong><i class="fas fa-map-marker-alt mr-1"></i> Physical Address</strong>
+
+                                    <p class="text-muted">@string.Concat(Model.Address1, " ", Model.Address2, " ", Model.Address3, " ", Model.Address4)</p>
+                                    <p class="text-muted">@string.Concat(Model.Town, " ", Model.Country)</p>*@
+                                    <strong><i class="fas fa-flag mr-1"></i> Nationality</strong>
+                                    <p class="text-muted">@Model.Nationality</p>
+
+                                    <hr>
+                                    <strong><i class="fas fa-mobile-alt mr-1"></i> Mobile Number</strong>
+
+                                    <p class="text-muted">
+                                        @Model.HashedMobilePhone
+                                    </p>
+
+                                    <hr>
+
+                                    <strong><i class="fas fa-envelope mr-1"></i>Email Address</strong>
+
+                                    <p class="text-muted">
+                                        @Model.EmailAddress
+                                    </p>
+                                </div>
+                                <!-- /.card-body -->
+                            </div>
+                        </div>
+                       
+                        <div class="text-center">
+                            <span class="text-sm text-info"><i>Thank you for checking your details.</i></span>
+                            <span class="text-sm text-info"><i>For any alterations, chat with us on our chatbot.</i> </span>
+                        </div>
+                        
+                        <a asp-controller="EmployeeSignup" asp-action="FindPerson" class="btn btn-sm btn-warning">Back</a>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="bModal" tabindex="-1" role="dialog" aria-labelledby="aModalLabel"
+     aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="aModalLabel">Message</h4>
+            </div>
+            <div class="modal-body">
+                @ViewBag.SignUpResult
+            </div>
+            <div class="modal-footer">
+                @* <a asp-controller="E" asp-action="Active" class="btn btn-info">OK</a>*@
+                <button type="button" class="btn btn-info" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+<script language="javascript" type="text/javascript">
+    function AcceptTermAndcondition() {
+
+        if ($("#chkcondition").is(':checked')) {
+            return true;
+        }
+        else {
+            alert("Please accept term and condition");
+            return false;
+        }
+    }
+</script>

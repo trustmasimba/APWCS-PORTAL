@@ -1,0 +1,549 @@
+﻿@model Portal.Accidents.Dtos.APWCSDisplayPrincipalMemberDetailsViewModel
+@{
+    ViewData["Title"] = "Contact Details & Final Submission";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+}
+
+<div class="content-wrapper p-sm-5">
+    <h3><i class="fa fa-edit"></i> @ViewData["Title"]</h3>
+    <div class="row">
+        <div class="col-md-3">
+            <ul class="nav nav-pills flex-column">
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" href="#">
+                        1. Worker Main Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" href="#">
+                        2. Employment Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" href="#">
+                        3. Accident Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" href="#">
+                        4. Accident Description <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" href="#">
+                        5. Supporting Documents <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active text-dark" style="background-color: #ffc107;">
+                        6. Contact Details & Submission
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <div class="col-md-9">
+            <form method="post" asp-controller="APWCSNonMemberClaimRegistration" asp-action="SubmitCompleteClaim" id="contactForm">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card card-light">
+                            <div class="card-header">
+                                <h3 class="card-title">Contact Information</h3>
+                            </div>
+                            <div class="form-horizontal">
+                                <div class="card-body">
+                                    <!-- Hidden fields -->
+                                    <input type="hidden" id="Address3" name="Address3" value=" "/>
+                                    <input type="hidden" id="TelephoneNumber" name="TelephoneNumber" value=" "/>
+                                    
+                                    <!-- Address Line 1 -->
+                                    <div class="form-group row">
+                                        <label class="col-sm-3 col-form-label text-sm">
+                                            Address <font class="text-danger">*</font>
+                                        </label>
+                                        <div class="col-sm-9">
+                                            <input type="text" class="form-control form-control-sm" id="Address1" 
+                                                   placeholder="Address" name="Address1" required>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Address Line 2 -->
+                                    <div class="form-group row">
+                                        <label class="col-sm-3 col-form-label text-sm">
+                                            Address Line 2
+                                        </label>
+                                        <div class="col-sm-9">
+                                            <input type="text" class="form-control form-control-sm" id="Address2" 
+                                                   placeholder="Address Line 2" name="Address2">
+                                        </div>
+                                    </div>
+                                    <!-- Address Line 3 (Visible) -->
+                                    <div class="form-group row">
+                                        <label class="col-sm-3 col-form-label text-sm">
+                                            Address Line 3
+                                        </label>
+                                        <div class="col-sm-9">
+                                            <input type="text" class="form-control form-control-sm"
+                                                   id="Address3Visible" name="Address3Visible"
+                                                   placeholder="Address Line 3">
+                                        </div>
+                                    </div>
+
+                                    <!-- Country -->
+                                    <div class="form-group row">
+                                        <label class="col-sm-3 col-form-label text-sm">
+                                            Country <font class="text-danger">*</font>
+                                        </label>
+                                        <div class="col-sm-9">
+                                            @if (Model.AllCountries != null)
+                                            {
+                                                @Html.DropDownList("CountryCode", Model.AllCountries, "Select Country", 
+                                                    new { @class = "form-control form-control-sm bg-white", id = "CountryCode", name = "CountryCode", required = "required" })
+                                            }
+                                            else
+                                            {
+                                                <select class="form-control form-control-sm bg-white" id="CountryCode" name="CountryCode" required>
+                                                    <option value="">Select Country</option>
+                                                </select>
+                                            }
+                                        </div>
+                                    </div>
+
+                                    <!-- City -->
+                                    <div class="form-group row">
+                                        <label class="col-sm-3 col-form-label text-sm">
+                                            City <font class="text-danger">*</font>
+                                        </label>
+                                        <div class="col-sm-9">
+                                            @if (Model.AllCities != null)
+                                            {
+                                                @Html.DropDownList("TownCode", Model.AllCities, "Select City", 
+                                                    new { @class = "form-control form-control-sm bg-white", id = "TownCode", name = "TownCode", required = "required" })
+                                            }
+                                            else
+                                            {
+                                                <select class="form-control form-control-sm bg-white" id="TownCode" name="TownCode" required>
+                                                    <option value="">Select City</option>
+                                                </select>
+                                            }
+                                        </div>
+                                    </div>
+
+                                    <!-- Email Address -->
+                                    <div class="form-group row">
+                                        <label class="col-sm-3 col-form-label text-sm">
+                                            Email Address <font class="text-danger">*</font>
+                                        </label>
+                                        <div class="col-sm-9">
+                                            <input type="email" class="form-control form-control-sm" 
+                                                   id="EmailAddress" name="EmailAddress" required>
+                                            <div class="invalid-email text-sm text-danger mt-1" style="display: none;">
+                                                Please enter a valid email address
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Mobile Number -->
+                                    <div class="form-group row">
+                                        <label class="col-sm-3 col-form-label text-sm">
+                                            Mobile Number <font class="text-danger">*</font>
+                                        </label>
+                                        <div class="col-sm-9">
+                                            <input type="text" class="form-control form-control-sm" 
+                                                   id="MobileNumber" name="MobileNumber" 
+                                                   placeholder="Mobile Number" required>
+                                            <span class="text-danger text-xs d-block mt-1">
+                                                Please make sure the phone number is valid, active, and associated with a phone that is within your reach.
+                                            </span>
+                                            <span class="text-danger text-xs d-block mt-1" id="mobileNumberErrorMessage" style="display: none;">
+                                                Please enter digits only
+                                            </span>
+                                            <span class="text-xs text-danger d-block mt-1" id="mobileNumberLengthErrorMessage" style="display: none;">
+                                                Mobile number length must be between 10 and 15 digits
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Telephone Number (Visible) -->
+                                    <div class="form-group row">
+                                        <label class="col-sm-3 col-form-label text-sm">
+                                            Telephone Number
+                                        </label>
+                                        <div class="col-sm-9">
+                                            <input type="text" class="form-control form-control-sm" 
+                                                   id="TelephoneNumberVisible" name="TelephoneNumberVisible"
+                                                   placeholder="Telephone Number">
+                                        </div>
+                                    </div>
+
+                                   
+
+                                    <!-- Declaration -->
+                                    <div class="form-group row mt-4">
+                                        <div class="col-sm-12">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="declaration" required>
+                                                <label class="form-check-label text-sm" for="declaration" text-sm>
+                                                    I declare that the information provided is true and correct to the best of my knowledge.
+                                                </label>
+                                                <div class="invalid-feedback">
+                                                    You must accept the declaration before submitting.
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <a asp-controller="APWCSNonMemberClaimRegistration" asp-action="Close" class="btn btn-warning btn-md">
+                        Cancel
+                    </a>
+                    <a class="btn btn-info btn-md"
+                       asp-controller="APWCSNonMemberClaimRegistration"
+                       asp-action="DisplayAPWCSSupportingDocuments">
+                        <i class="fas fa-step-backward"></i> Previous
+                    </a>
+                    <button type="button" class="btn btn-info btn-md" id="btnSubmitClaim" style="background-color: #17a2b8; border-color: #17a2b8;">
+                        <i class="fas fa-paper-plane"></i> Submit Claim
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- OTP Verification Modal -->
+<div class="modal fade" id="otpModal" tabindex="-1" role="dialog" aria-labelledby="otpModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header text-white" style="background-color: #17a2b8;">
+                <h5 class="modal-title" id="otpModalLabel">
+                    <i class="fas fa-shield-alt"></i> Verify Your Identity
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close" id="closeModal">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    For security purposes, we've sent a 6-digit verification code to your phone number.
+                    Please enter it below to complete your claim submission.
+                </div>
+
+                <div class="form-group">
+                    <label for="otpCode" class="font-weight-bold">Enter Verification Code *</label>
+                    <input type="text" class="form-control form-control-lg text-center" id="otpCode"
+                           placeholder="000000" maxlength="6" required
+                           style="letter-spacing: 0.5em; font-size: 1.2em;">
+                    <small class="form-text text-muted">
+                        <i class="fas fa-mobile-alt"></i> Check your phone for the 6-digit code
+                    </small>
+                </div>
+
+                <div id="otpError" class="alert alert-danger d-none">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span id="otpErrorText"></span>
+                </div>
+
+                <div class="text-muted small">
+                    <i class="fas fa-clock"></i> Didn't receive the code? You can resend it using the button below.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-dismiss="modal" id="cancelSubmission">
+                    <i class="fas fa-times"></i> Cancel Submission
+                </button>
+                <button type="button" class="btn btn-outline-primary" id="resendOtp">
+                    <i class="fas fa-redo"></i> Resend Code
+                </button>
+                <button type="button" class="btn btn-primary" id="verifyOtp" style="background-color: #17a2b8;">
+                    <i class="fas fa-check"></i> Verify & Submit
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Spinner Modal -->
+<div class="modal fade" id="loadingModal" tabindex="-1" role="dialog" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-body text-center py-5">
+                <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem;" role="status">
+                    <span class="sr-only">Loading...</span>
+                </div>
+                <h5 class="text-primary">Submitting Your Claim...</h5>
+                <p class="text-muted">Please wait while we process your submission.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Email validation function
+            function isValidEmail(email) {
+                if (typeof email !== 'string') return false;
+                var input = document.createElement('input');
+                input.type = 'email';
+                input.required = true;
+                input.value = email;
+                return input.checkValidity();
+            }
+
+            // Sync visible fields with hidden fields
+            function syncFormFields() {
+                var telephoneVisible = $('#TelephoneNumberVisible').val().trim();
+                $('#TelephoneNumber').val(telephoneVisible || ' ');
+
+                var address3Visible = $('#Address3Visible').val().trim();
+                $('#Address3').val(address3Visible || ' ');
+            }
+
+            // Enhanced toast notification function
+            function showToast(type, message) {
+                $('.toast-notification').remove();
+
+                var alertClass = 'alert-' + type;
+                var iconClass = '';
+
+                switch(type) {
+                    case 'success': iconClass = 'fas fa-check-circle'; break;
+                    case 'danger': iconClass = 'fas fa-exclamation-circle'; break;
+                    case 'warning': iconClass = 'fas fa-exclamation-triangle'; break;
+                    case 'info': iconClass = 'fas fa-info-circle'; break;
+                    default: iconClass = 'fas fa-info-circle';
+                }
+
+                const toast = `<div class="alert ${alertClass} alert-dismissible fade show toast-notification" role="alert"
+                                    style="position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 350px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                    <i class="${iconClass}"></i> ${message}
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>`;
+
+                $('body').append(toast);
+
+                setTimeout(() => {
+                    $('.toast-notification').alert('close');
+                }, 5000);
+            }
+
+            // Generate and send OTP
+            function generateOtp() {
+                var phoneNumber = $('#MobileNumber').val();
+                var email = $('#EmailAddress').val();
+                var address1 = $('#Address1').val();
+                var address2 = $('#Address2').val();
+                var countryCode = $('#CountryCode').val();
+                var townCode = $('#TownCode').val();
+                var telephone = $('#TelephoneNumberVisible').val();
+                var address3 = $('#Address3Visible').val();
+
+                $('#verifyOtp').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Sending OTP...');
+                $('#otpError').addClass('d-none');
+                $('#otpCode').val('');
+
+                $.ajax({
+                    url: '@Url.Action("GenerateOtp", "APWCSNonMemberClaimRegistration")',
+                    type: 'POST',
+                    data: {
+                        phoneNumber: phoneNumber,
+                        email: email,
+                        address1: address1,
+                        address2: address2,
+                        countryCode: countryCode,
+                        townCode: townCode,
+                        telephone: telephone,
+                        address3: address3
+                    },
+                    success: function(response) {
+                        $('#verifyOtp').prop('disabled', false).html('<i class="fas fa-check"></i> Verify & Submit');
+
+                        if (response.success) {
+                            $('#otpError').addClass('d-none');
+                            showToast('success', 'OTP sent successfully to your phone number.');
+                            $('#otpCode').focus();
+                        } else {
+                            $('#otpError').removeClass('d-none').find('#otpErrorText').text(response.responseMessage || 'Failed to send OTP. Please try again.');
+                            showToast('danger', 'Failed to send OTP. Please try again.');
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        $('#verifyOtp').prop('disabled', false).html('<i class="fas fa-check"></i> Verify & Submit');
+                        $('#otpError').removeClass('d-none').find('#otpErrorText').text('An error occurred while sending OTP. Please try again.');
+                        showToast('danger', 'Network error. Please try again.');
+                        console.error('OTP Generation Error:', error);
+                    }
+                });
+            }
+
+            // Mobile number validation
+            $('#MobileNumber').on('input', function() {
+                var mobileNumber = $(this).val().trim();
+                var digitsOnly = /^\d+$/.test(mobileNumber);
+                var validLength = mobileNumber.length >= 10 && mobileNumber.length <= 15;
+
+                $('#mobileNumberErrorMessage').toggle(!digitsOnly && mobileNumber.length > 0);
+                $('#mobileNumberLengthErrorMessage').toggle(!validLength && mobileNumber.length > 0);
+
+                if (!digitsOnly || !validLength) {
+                    $(this).addClass('is-invalid');
+                } else {
+                    $(this).removeClass('is-invalid');
+                }
+            });
+
+            // Form submission handler
+            $('#btnSubmitClaim').click(function(e) {
+                e.preventDefault();
+
+                var isValid = true;
+                $('.is-invalid').removeClass('is-invalid');
+                $('.invalid-email').hide();
+                $('#mobileNumberErrorMessage').hide();
+                $('#mobileNumberLengthErrorMessage').hide();
+
+                // Required field validation
+                var requiredFields = [
+                    { id: '#Address1', name: 'Address' },
+                    { id: '#CountryCode', name: 'Country' },
+                    { id: '#TownCode', name: 'City' },
+                    { id: '#EmailAddress', name: 'Email Address' },
+                    { id: '#MobileNumber', name: 'Mobile Number' }
+                ];
+
+                requiredFields.forEach(function(field) {
+                    var value = $(field.id).val().trim();
+                    if (!value) {
+                        $(field.id).addClass('is-invalid');
+                        isValid = false;
+                    }
+                });
+
+                // Email validation
+                var email = $('#EmailAddress').val().trim();
+                if (!email || !isValidEmail(email)) {
+                    $('#EmailAddress').addClass('is-invalid');
+                    $('.invalid-email').show();
+                    isValid = false;
+                }
+
+                // Mobile number validation
+                var mobileNumber = $('#MobileNumber').val().trim();
+                if (!mobileNumber || !/^\d+$/.test(mobileNumber) || mobileNumber.length < 10 || mobileNumber.length > 15) {
+                    $('#MobileNumber').addClass('is-invalid');
+                    if (!/^\d+$/.test(mobileNumber)) {
+                        $('#mobileNumberErrorMessage').show();
+                    } else {
+                        $('#mobileNumberLengthErrorMessage').show();
+                    }
+                    isValid = false;
+                }
+
+                // Declaration validation
+                if (!$('#declaration').is(':checked')) {
+                    $('#declaration').addClass('is-invalid');
+                    isValid = false;
+                }
+
+                if (!isValid) {
+                    showToast('danger', 'Please fix the validation errors before submitting.');
+                    return;
+                }
+
+                // Sync visible fields with hidden fields
+                syncFormFields();
+
+                $('#otpModal').modal('show');
+                generateOtp();
+            });
+
+            // Verify OTP and submit form
+            $('#verifyOtp').click(function() {
+                var otpCode = $('#otpCode').val().trim();
+
+                if (!otpCode) {
+                    showToast('danger', 'Please enter the OTP code.');
+                    $('#otpCode').focus();
+                    return;
+                }
+
+                if (otpCode.length !== 6 || !/^\d+$/.test(otpCode)) {
+                    showToast('danger', 'OTP must be 6 digits.');
+                    $('#otpCode').focus();
+                    return;
+                }
+
+                $('#verifyOtp').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Verifying...');
+
+                $.ajax({
+                    url: '@Url.Action("VerifyOtp", "APWCSNonMemberClaimRegistration")',
+                    type: 'POST',
+                    data: { otpCode: otpCode },
+                    success: function(response) {
+                        if (response.success) {
+                            $('#otpError').addClass('d-none');
+                            showToast('success', 'OTP verified successfully! Submitting your claim...');
+
+                            $('#otpModal').modal('hide');
+                            $('#loadingModal').modal('show');
+
+                            // Submit the form
+                            $('#contactForm').submit();
+                        } else {
+                            $('#verifyOtp').prop('disabled', false).html('<i class="fas fa-check"></i> Verify & Submit');
+                            $('#otpError').removeClass('d-none').find('#otpErrorText').text(response.responseMessage || 'Invalid OTP. Please try again.');
+                            showToast('danger', 'Invalid OTP. Please try again.');
+                            $('#otpCode').focus().select();
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        $('#verifyOtp').prop('disabled', false).html('<i class="fas fa-check"></i> Verify & Submit');
+                        $('#otpError').removeClass('d-none').find('#otpErrorText').text('An error occurred while verifying OTP. Please try again.');
+                        showToast('danger', 'Network error. Please try again.');
+                        console.error('OTP Verification Error:', error);
+                    }
+                });
+            });
+
+            // Allow Enter key to verify OTP
+            $('#otpCode').keypress(function(e) {
+                if (e.which == 13 && !$('#verifyOtp').prop('disabled')) {
+                    $('#verifyOtp').click();
+                }
+            });
+
+            // Resend OTP
+            $('#resendOtp').click(function() {
+                $('#otpCode').val('');
+                $('#otpError').addClass('d-none');
+                showToast('info', 'Resending OTP...');
+                generateOtp();
+            });
+
+            // Cancel submission
+            $('#cancelSubmission, #closeModal').click(function() {
+                $('#otpModal').modal('hide');
+                showToast('info', 'Submission cancelled. You can try again when ready.');
+            });
+
+            // Handle modal close events
+            $('#otpModal').on('hidden.bs.modal', function() {
+                $('#otpCode').val('');
+                $('#otpError').addClass('d-none');
+                $('#verifyOtp').prop('disabled', false).html('<i class="fas fa-check"></i> Verify & Submit');
+            });
+
+            // Show loading state on form submission
+            $('#contactForm').on('submit', function() {
+                $('#btnSubmitClaim').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Submitting...');
+            });
+        });
+    </script>
+}

@@ -1,0 +1,114 @@
+using System;
+using System.IO;
+using System.Net.Http;
+using DinkToPdf;
+using DinkToPdf.Contracts;
+using Fleet.EventLog.Services;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Portal.Accidents.Services.FindAccidentStatusCodes;
+using Portal.Accidents.Services.FindActivityOfWorkman;
+// … (all your other using statements) …
+using static Portal.Controllers.AccountController;
+
+namespace Portal
+{
+    public class Startup
+    {
+        public Startup(IConfiguration configuration)
+        {
+            Configuration = configuration;
+        }
+
+        public IConfiguration Configuration { get; }
+
+        // 1️⃣ ConfigureServices remains unchanged
+        public void ConfigureServices(IServiceCollection services)
+        {
+            services.AddDbContext<AppDbContext>(options =>
+            {
+                options.UseSqlServer(Configuration.GetConnectionString("NPDbContextConnection"));
+            });
+            services.AddScoped<Portal.SelectLists.Services.Find.IFindSelectListService,
+                       Portal.SelectLists.Services.Find.FindSelectListService>();
+
+            // … (all your existing services registrations) …
+
+            int sessionTimeout = Configuration.GetValue<int>("ApplicationSettings:SessionTimeout");
+
+            services.ConfigureApplicationCookie(options =>
+            {
+                options.SlidingExpiration = true;
+                options.LoginPath = "/Default/Index";
+                options.ReturnUrlParameter = "/Home/Index";
+                options.Events = new CookieAuthenticationEvents();
+                options.LogoutPath = "/Identity/Account/Logout";
+                options.Cookie.Name = "AspNetCore.Identity.Application";
+                options.ExpireTimeSpan = TimeSpan.FromSeconds(sessionTimeout);
+                options.AccessDeniedPath = "/Identity/Account/AccessDenied";
+            });
+
+            services.AddDistributedMemoryCache();
+            services.AddSession(options =>
+            {
+                options.IdleTimeout = TimeSpan.FromMinutes(30);
+                options.Cookie.HttpOnly = true;
+                options.Cookie.IsEssential = true;
+            });
+        }
+
+        // 2️⃣ Insert “no-cache” middleware in Configure:
+        public void Configure(IApplicationBuilder applicationBuilder, IWebHostEnvironment webHostEnvironment)
+        {
+            if (webHostEnvironment.IsDevelopment())
+            {
+                applicationBuilder.UseDeveloperExceptionPage();
+                // applicationBuilder.UseExceptionHandler("/Home/Error");
+            }
+            else
+            {
+                // applicationBuilder.UseHsts();
+                applicationBuilder.UseDeveloperExceptionPage();
+                applicationBuilder.UseExceptionHandler("/Home/Error");
+            }
+
+            // ────────────────────────────────────────────────────────────
+            // ░░░  NO-CACHE MIDDLEWARE: set headers on every response  ░░░
+            // ────────────────────────────────────────────────────────────
+            applicationBuilder.Use(async (context, next) =>
+            {
+                context.Response.Headers["Cache-Control"] = "no-store, no-cache, must-revalidate,proxy-revalidate";
+                context.Response.Headers["Pragma"] = "no-cache";
+                context.Response.Headers["Expires"] = "0";
+
+                await next();
+            });
+            // ────────────────────────────────────────────────────────────
+
+            applicationBuilder.UseStaticFiles();
+            applicationBuilder.UseCookiePolicy();
+            applicationBuilder.UseRouting();
+            applicationBuilder.UseCors("MyPolicy");
+            applicationBuilder.UseAuthentication();
+            applicationBuilder.UseAuthorization();
+            applicationBuilder.UseSession();
+            applicationBuilder.UseHttpsRedirection();
+
+            applicationBuilder.UseEndpoints(endpoints =>
+            {
+                endpoints.MapControllerRoute(
+                    "default",
+                    "{controller=Default}/{action=Index}/{id?}");
+                endpoints.MapRazorPages();
+            });
+        }
+    }
+}

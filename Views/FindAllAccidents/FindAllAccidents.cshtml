@@ -1,0 +1,159 @@
+﻿@using Portal.Accidents.Dtos
+@model Portal.Accidents.Dtos.AccidentResponseDto
+@{
+    ViewBag.Title = "Work Reported Accidents";
+    Layout = "~/Views/Shared/_LayoutEmployee.cshtml";
+}
+
+<div id="findPrincipalMemberModal" class="modal fade">
+    <div class="modal-dialog" style="max-width: 40% !important;">
+        <div class="modal-content" style="border: none !important;">
+            <form method="post" asp-controller="FindPrincipalMember" id="findPrincipalMemberModal" asp-action="ViewPrincipalMemberDetails">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="myModalLabel">
+                        <i class="fa fa-search"></i> Find Principal Member
+                    </h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body" style="padding: 1.75rem 1rem 1rem !important;;">	
+                    <div class="form-group row" id="modalDataSection">
+                        @* <div class="col-sm-1"></div> *@
+                        <div class="col-sm-6" style="padding-top: 6px !important;">
+                            <h6 class="mb-0 text-sm" style="text-align: left !important;">
+                                <strong style="padding-left: 25px;">Principal Member's ID Number:</strong>
+                                <font class="text-danger"></font>
+                            </h6>
+                        </div>
+                        <div class="col-sm-6 text-secondary" id="modalIdNumberDiv">
+                            <input name="idNumber" class="form-control form-control-sm bg-white" value="" id="modalIdNumber"/>
+                        </div>
+                    </div>
+                    <div class="row" id="modalSpinnerSection">
+                        <p class="loading pElement">Searching</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <input type="button" class="btn btn-default btn-sm" data-dismiss="modal" value="Cancel">
+                    <input id="modalPrincipalIdSubmit" type="submit" style="background-color: #17a2b8 !important; border-color: #17a2b8 !important;" class="btn btn-sm btn-success" value="Submit">
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4>
+                    <i class="fas fa-user-edit" aria-hidden="true"></i> @ViewData["Title"]
+                </h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item">
+                        <a asp-controller="Dashboard" asp-action="Index">Home</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-controller="Claims" asp-action="Index">@ViewData["Title"] </a>
+                    </li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</section>
+<br/>
+<div class="row mb-2">
+    <a href="#findPrincipalMemberModal" data-toggle="modal" type="submit" class="btn btn-sm btn-info text-white pull-right">
+        <i class="fas fa-file-alt" aria-hidden="true"></i> Report Work Accident
+    </a>
+</div>
+<br/>
+@if (Model.AccidentsDetails != null && Model.AccidentsDetails.Count() != 0)
+{
+    <table id="Employmenttables" class="display table-hover table-sm table-borderless" style="width:100%; font-size:12px">
+        <thead>
+        <tr>
+            <th class="text-center"><b>Reference Number</b></th>
+            <th class="text-center"><b>Contributor BP</b></th>
+            <th class="text-center"><b>Employer BP</b></th>
+            <th class="text-center"><b>First Name</b></th>
+            <th class="text-center"><b>Surname</b></th>
+            <th class="text-center"><b>Status</b></th>
+            <th class="text-center"><b>Accident Date</b></th>
+            <th class="text-center"><b>Reporting Date</b></th>
+            <th class="text-center"><b>Place Of Occurance</b></th>
+            <th class="text-center"><b>Captured By</b></th>
+        </tr>
+        
+        </thead>
+        <tbody>
+        @foreach (AccidentDto accidentDto in Model.AccidentsDetails)
+        {
+            <tr class="text-sm-center">
+                <td class="text-center">@accidentDto.ClaimNumber</td>
+                <td class="text-center">@accidentDto.ContributorBP</td>
+                <td class="text-center">@accidentDto.EmployerBP</td>
+                <td class="text-center">@accidentDto.FirstName</td>
+                <td class="text-center">@accidentDto.Surname</td>
+                <td class="text-center">@accidentDto.AccidentStatusDescription</td>
+                <td class="text-center">@accidentDto.AccidentDate.ToString("dd/MM/yyyy")</td>
+                <td class="text-center">@accidentDto.ReportingDateOfAccident</td>
+                <td class="text-center">@accidentDto.PlaceOfOccuranceDescription</td>
+                <td class="text-center">@accidentDto.CapturedBy</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    <br/>
+    <button class="btn btn-sm btn-info text-white" onclick="goBack()" style="background-color:#03787C">Back to the Dashboard</button>
+    <script>
+        function goBack() {
+            window.history.back();
+        }
+    </script>
+}
+else
+{
+    <br/>
+    <div class="text-center">
+        <h3><i class="fas fa-exclamation-triangle text-warning"></i> Ooops! No Claim Status History found!.</h3>
+    </div>
+}
+
+<script type="text/javascript">
+
+            $('#modalSpinnerSection').hide();
+            
+            $('#modalPrincipalIdSubmit').click( function () {
+                
+                idNumberValue = $('#modalIdNumber').val().length == 0 ? null : $('#modalIdNumber').val();
+                
+                if (idNumberValue !== null) {
+                    $('#modalDataSection').hide();
+                    $('#modalSpinnerSection').show();
+                }
+            });
+
+            $('#findPrincipalMemberModal').submit(function (event) {
+                
+                let idNumberTextValue = idNumberValue == null;
+                
+                $('#modalIdNumberMsg').toggle(idNumberTextValue);
+                            
+                if (idNumberTextValue) {
+                    if (!$("#modalIdNumberMsg").length) {
+                        $('#modalIdNumberDiv')
+                        .append('<div id="modalIdNumberMsg" class="text-danger text-sm">ID Number is required</div>');
+                    }
+                } else {
+                    $('#modalIdNumberMsg').remove();
+                }
+                            
+                if (idNumberTextValue) {
+                    event.preventDefault();
+                }
+            });
+</script>

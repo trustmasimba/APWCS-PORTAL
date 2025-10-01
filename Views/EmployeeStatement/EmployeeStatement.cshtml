@@ -1,0 +1,70 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+
+@using System.Globalization
+@using Portal.Models
+@model List<Portal.Services.Documents.PrepareViewDocumentsService.Models.EmployeeStatementResponse>
+
+@{
+    ViewData["Title"] = "Employee Contributions";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<!-- Content Header (Page header) -->
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="fa fa-fw fa-donate"></i>Employee  Contributions Report</h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item active">Employee Contributions Report</li>
+                </ol>
+            </div>
+        </div>
+    </div><!-- /.container-fluid -->
+</section>
+
+@if (Model != null && Model.Count() != 0)
+{
+    <table id="contribtable" class="display table-hover table-sm table-striped" style="width:100%; font-size:12px">
+        <thead>
+            <tr>
+                <th class="text-center" hidden><b>SSR Number</b></th>
+                <th class="text-center"><b>Period</b></th>
+                <th class="text-center"><b>Contributions</b></th>
+                
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+
+                <tr class="text-sm-center">
+                    <td class="text-center" hidden>@item.SSRNumber</td>
+                    <td class="text-center" >@item.EmploymentPeriod</td>
+                    <td class="text-center">@item.Contributions</td>
+                   
+                </tr>
+            }
+        </tbody>
+    </table>
+
+}
+else
+{
+
+<div class="text-center">
+    <p>
+        <h4 class="text-danger">Ooops! No records found!</h4>
+    </p>
+</div>
+   
+
+}

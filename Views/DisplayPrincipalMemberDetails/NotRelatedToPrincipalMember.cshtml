@@ -1,0 +1,60 @@
+﻿@{
+    ViewBag.Title = "Claim Registration";
+    Layout = "~/Views/Shared/_LayoutEmployee.cshtml";
+}
+
+<!DOCTYPE html>
+
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> An error occurred</h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item">
+                        <a asp-controller="Dashboard" asp-action="Index">Home</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-controller="MyProfile" asp-action="Index">Member Details</a>
+                    </li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</section>
+
+<form name="formUpdateProfile" asp-controller="BeneficiaryBankDetails" asp-action="DisplayBeneficiaryBankDetails" enctype="multipart/form-data" method="post" autocomplete="off">
+
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="main-body">
+        <div class="row gutters-sm">
+            <div class="col-md-12">
+                <div class="card mb-3">
+                    <div class="card-header bg-info">
+                        <span class="text-sm">Missing Relationship</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            You are not related to the principal member. Please click the add relationship button below to add your relationship to the principal member.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @Html.ActionLink("Back to Dashboard",
+        "Index",
+        "Dashboard",
+        null,
+        new { @class = "btn btn-md btn-info btn-sp btn-sm" })
+
+    @Html.ActionLink("Add Relationship",
+        "DependantLookup",
+        "MyDependants",
+        null,
+        new { @class = "btn btn-md btn-info btn-sp btn-sm" })
+</form>

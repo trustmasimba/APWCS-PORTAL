@@ -1,0 +1,195 @@
+﻿@using Portal.Services.PrincipalMember.Dtos
+@model Portal.Accidents.Dtos.APWCSDisplayPrincipalMemberDetailsViewModel
+
+@{
+    ViewBag.Title = "Principal Member Main Details";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+
+    // Simplified session handling - remove complex session dependencies
+    string eventName = "Claim"; // Default value
+    string dateOfBirth = DateTime.Now.ToString("dd/MM/yyyy"); // Default value
+    string dateOfEvent = DateTime.Now.ToString("dd/MM/yyyy"); // Default value
+
+    // Safely get principal member details
+    PrincipalMemberDetailsDto principalMemberDetailsDto = Model?.FindPrincipalMemberResponseDto?.PrincipalMemberDetails;
+}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+<div class="content-wrapper p-sm-5">
+    <h3>
+        <i class="fa fa-edit"></i> @ViewData["Title"]
+    </h3>
+    <div class="row">
+        <div class="col-md-3">
+            <ul class="nav nav-pills flex-column">
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active text-dark" style="background-color: #ffc107;" href="#">
+                        1. Worker Main Details
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active" style="background-color: #b5b6b7;" id="employmentdetails">
+                        2. Employment Details
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active" style="background-color: #b5b6b7;" id="accidentdetails">
+                        3. Accident Details
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active" style="background-color: #b5b6b7;" id="accidentdescription">
+                        4. Accident Description
+                    </a>
+                </li>
+
+
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active" style="background-color: #b5b6b7;" id="supportingdocuments">
+                        5. Supporting Documents
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active" style="background-color: #b5b6b7;" id="contactdetails">
+                        6. Contact Details
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <div class="col-md-9">
+            <!-- Remove the form tag and replace with a div -->
+            <div>
+                <div class="row">
+                    <div class="col-md-9">
+                        <div class="card card-light">
+                            <div class="card-header">
+                                <h3 class="card-title">Main Details</h3>
+                            </div>
+                            @if (principalMemberDetailsDto != null)
+                            {
+                                <!-- Remove the hidden fields if they are not used in the next page -->
+                                <input type="hidden" name="ssnNumber" value="@principalMemberDetailsDto.SsnNumber" />
+                                <input type="hidden" name="birthdate" value="@dateOfBirth" id="birthdate" />
+
+                                <div class="form-horizontal">
+                                    <div class="card-body">
+                                        <div class="form-group row">
+                                            <label class="col-sm-2 col-sm-4 col-form-label">Employer Trading Name</label>
+                                            <div class="col-sm-8">
+                                                <input value="@principalMemberDetailsDto.LastEmployerName" type="text" class="form-control form-control-sm" disabled>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group row">
+                                            <label class="col-sm-2 col-sm-4 col-form-label">Business Partner Number</label>
+                                            <div class="col-sm-8">
+                                                <input value="@principalMemberDetailsDto.BpNumber" type="text" class="form-control form-control-sm" disabled>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group row">
+                                            <label class="col-sm-2 col-sm-4 col-form-label">Full Name</label>
+                                            <div class="col-sm-8">
+                                                <input value="@(principalMemberDetailsDto.FirstName + " " + principalMemberDetailsDto.Surname)" type="text" class="form-control form-control-sm" disabled>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group row">
+                                            <label class="col-sm-2 col-sm-4 col-form-label">Date of Birth</label>
+                                            <div class="col-sm-8">
+                                                <input value="@principalMemberDetailsDto.BirthDate.ToString("dd-MM-yyyy")" type="text" class="form-control form-control-sm" disabled>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group row">
+                                            <label class="col-sm-2 col-sm-4 col-form-label">Last Employer BP Number</label>
+                                            <div class="col-sm-8">
+                                                <input type="text" class="form-control form-control-sm" value="@principalMemberDetailsDto.BpNumber" disabled>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group row">
+                                            <label asp-for="@principalMemberDetailsDto.SsnNumber" class="col-sm-2 col-sm-4 col-form-label">Social Security Number </label>
+                                            <div class="col-sm-8">
+                                                <input value="@principalMemberDetailsDto.SsnNumber" type="text" class="form-control form-control-sm" id="ssnNumber" disabled="true">
+                                                <span asp-validation-for="@principalMemberDetailsDto.SsnNumber" class="text-danger text-xs"></span>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group row">
+                                            <label asp-for="@principalMemberDetailsDto.IdNumber" class="col-sm-2 col-sm-4 col-form-label">National ID Number </label>
+                                            <div class="col-sm-8">
+                                                <input asp-for="@principalMemberDetailsDto.IdNumber" type="text" class="form-control form-control-sm" id="IdNumber" disabled="true" maxlength="50">
+                                                <span asp-validation-for="@principalMemberDetailsDto.IdNumber" class="text-danger text-xs"></span>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group row">
+                                            <label class="col-sm-2 col-sm-4 col-form-label">Age</label>
+                                            <div class="col-sm-8">
+                                                <input value="@principalMemberDetailsDto.Age" type="text" class="form-control form-control-sm" disabled>
+                                            </div>
+                                        </div>
+
+
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="card-body">
+                                    <div class="alert alert-danger">
+                                        Principal member details not found. Please go back and search again.
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                @if (principalMemberDetailsDto != null)
+                {
+                    <div class="mt-3">
+                        <a href="@Url.Action("APWCSNonMemberClaim", "APWCSNonMemberClaimRegistration")" class="btn btn-warning btn-md">Back</a>
+                        <!-- Change the Next button to an anchor tag -->
+                        <a href="@Url.Action("DisplayAPWCSPrincipalMemberEmploymentDetails", "APWCSNonMemberClaimRegistration")" class="btn btn-info btn-md" id="btnMainDetailsNext">
+                            Next <i class="fas fa-step-forward"></i>
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <div class="mt-3">
+                        <a href="@Url.Action("APWCSNonMemberClaim", "APWCSNonMemberClaimRegistration")" class="btn btn-warning btn-md">Back to Search</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function() {
+        // Simple date validation
+        $('#DateOfEvent').on('change', function() {
+            let dateValue = $(this).val();
+            let errorMessage = $('#dateOfEventErrorMessage');
+
+            if (dateValue && isValidDate(dateValue)) {
+                errorMessage.hide();
+            } else {
+                errorMessage.show();
+            }
+        });
+
+        function isValidDate(dateString) {
+            // Simple date validation - you can enhance this as needed
+            let regex = /^\d{2}\/\d{2}\/\d{4}$/;
+            return regex.test(dateString);
+        }
+
+        // Form submission handling (removed because we removed the form)
+    });
+</script>

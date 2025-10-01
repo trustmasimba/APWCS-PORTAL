@@ -1,0 +1,68 @@
+﻿@model Portal.Services.Documents.PrepareViewDocumentsService.Models.UserRoles
+
+@{
+    ViewData["Title"] = "Revoke Role";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="fas fa-user-shield"></i> Revoke Role</h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item active"> Revoke Role</li>
+                </ol>
+            </div>
+        </div>
+    </div><!-- /.container-fluid -->
+</section>
+
+
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Revoke">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-group" hidden>
+                <label asp-for="UserId" class="control-label" hidden></label>
+                <input asp-for="UserId" class="form-control" hidden/>
+                <span asp-validation-for="UserId" class="text-danger" hidden></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Usernames" class="control-label"></label>
+                <input asp-for="Usernames" class="form-control" />
+                <span asp-validation-for="Usernames" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="FullName" class="control-label"></label>
+                <input asp-for="FullName" class="form-control" readonly />
+                <span asp-validation-for="FullName" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Organiation" class="control-label"></label>
+                <input asp-for="Organiation" class="form-control" readonly />
+                <span asp-validation-for="Organiation" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="RoleId" class="control-label"></label>
+                <select asp-for="RoleId" asp-items="Model.RoleSelectList" class="form-control">
+                    <option value="">Select Role</option>
+                </select>
+                <span asp-validation-for="RoleId" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Revoke" class="btn btn-danger" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+

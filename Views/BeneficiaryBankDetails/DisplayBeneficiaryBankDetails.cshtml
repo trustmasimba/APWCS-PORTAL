@@ -1,0 +1,1002 @@
+﻿@using Portal.Services.BankDetails.Dtos
+@using Portal.Services.Beneficiaries.Dtos
+@using Portal.Services.Documents.Dtos
+@model Portal.Controllers.MemberClaims.ViewModels.BankBankBranchesViewModel
+
+@{
+    ViewBag.Title = "Claim Registration";
+    Layout = "~/Views/Shared/_LayoutEmployee.cshtml";
+
+    BankDetailDto bankDetailDto = Model.BankDetailDto;
+    ViewDocumentsDto viewDocumentsDto = Model.ViewDocumentsDto;
+    BeneficiaryDto beneficiary = Model.PreparedClaimDto.BeneficiaryDto;
+}
+
+<button id="submitBankDetails" hidden class="btn btn-sm btn-info" data-toggle="modal" data-target="#addBankDetails">
+    Add Bank Details
+</button>
+
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="fas fa-user-edit" aria-hidden="true"></i>Beneficiary</h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item">
+                        <a asp-controller="Dashboard" asp-action="Index">Home</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-controller="MyProfile" asp-action="Index">Member Details</a>
+                    </li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</section>
+
+<form name="formUpdateProfile" asp-controller="SaveClaim" asp-action="SaveClaim" enctype="multipart/form-data" method="post" autocomplete="off" id="beneficiaryBankDetails">
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="main-body">
+<div class="row gutters-sm">
+<div class="col-md-12">
+    <div class="card mb-3">
+        <div class="card-header bg-info">
+            <span class="text-sm">Personal Details</span>
+        </div>
+        <div class="card-body">
+            <input type="hidden" name="documentDetails" id="documentDetails">
+            <div class="row">
+                <div class="col-sm-2">
+                    <h6 class="mb-0  text-sm">
+                        <strong>BP Number</strong><font class="text-danger"></font>
+                    </h6>
+                </div>
+                <div class="col-sm-4 text-secondary">
+                    <input name="PrincipalMemberBP" class="form-control form-control-sm bg-white" value="@beneficiary.DependentBpNumber" id="bpNumber" readonly/>
+                    <span asp-validation-for="@beneficiary.DependentBpNumber" class="text-danger text-xs"></span>
+                </div>
+                <div class="col-sm-2">
+                    <h6 class="mb-0  text-sm">
+                        <strong>SSN Number</strong><font class="text-danger"></font>
+                    </h6>
+                </div>
+                <div class="col-sm-4 text-secondary">
+                    <input value="@beneficiary.SsnNumber" class="form-control form-control-sm bg-white" placeholder="SSN Number" readonly/>
+                    <span asp-validation-for="@beneficiary.SsnNumber" class="text-danger text-xs"></span>
+                </div>
+            </div>
+            <br/>
+            <div class="row">
+                <div class="col-sm-2">
+                    <h6 class="mb-0  text-sm">
+                        <strong>Full Name</strong><font class="text-danger"></font>
+                    </h6>
+                </div>
+                <div class="col-sm-4 text-secondary">
+                    <input class="form-control form-control-sm bg-white" value="@beneficiary.FirstName @beneficiary.Surname" placeholder="Full Name" readonly/>
+                    <span asp-validation-for="@beneficiary.FirstName" class="text-danger text-xs"></span>
+                </div>
+                <div class="col-sm-2">
+                    <h6 class="mb-0  text-sm">
+                        <strong>Relationship</strong><font class="text-danger"></font>
+                    </h6>
+                </div>
+                <div class="col-sm-4 text-secondary">
+                    <input value="@beneficiary.Relationship" class="form-control form-control-sm bg-white" placeholder="Relationship" readonly/>
+                    <span asp-validation-for="@beneficiary.RelationshipTypeCode" class="text-danger text-xs"></span>
+                </div>
+            </div>
+            <br/>
+            <div class="row">
+                <div class="col-sm-2">
+                    <h6 class="mb-0  text-sm">
+                        <strong>Date of Birth</strong><font class="text-danger"></font>
+                    </h6>
+                </div>
+                <div class="col-sm-4 text-secondary">
+                    <input name="DateOfBirth" class="form-control form-control-sm bg-white" value="@beneficiary.BirthDate.ToString("dd-MM-yyyy")" placeholder="Date of Birth" readonly/>
+                    <span asp-validation-for="@beneficiary.BirthDate" class="text-danger text-xs"></span>
+                </div>
+                <div class="col-sm-2">
+                    <h6 class="mb-0  text-sm">
+                        <strong>Sex</strong><font class="text-danger"></font>
+                    </h6>
+                </div>
+                <div class="col-sm-4 text-secondary">
+                    <input value="@(beneficiary.Sex == "M" ? "Male" : "Female")" class="form-control form-control-sm bg-white" placeholder="Sex" readonly/>
+                    <span asp-validation-for="@beneficiary.Sex" class="text-danger text-xs"></span>
+                </div>
+            </div>
+            <br/>
+            <div class="row">
+                <div class="col-sm-2">
+                    <h6 class="mb-0  text-sm">
+                        <strong>Cause of Claim</strong><font class="text-danger">*</font>
+                    </h6>
+                </div>
+                <div class="col-sm-4 text-secondary">
+                    <input value="@Model.PreparedClaimDto.CauseOfClaimDescription" class="form-control form-control-sm bg-white" placeholder="Cause Of Claim" readonly/>
+                    <span asp-validation-for="@Model.PreparedClaimDto.CauseOfClaimDescription" class="text-danger text-xs"></span>
+                </div>
+                <div class="col-sm-2">
+                    <h6 class="mb-0 text-sm">
+                        <strong id="llb">Date of @Model.PreparedClaimDto.CauseOfClaimDescription</strong><font class="text-danger">*</font>
+                    </h6>
+                </div>
+                <div class="col-sm-4 text-secondary">
+                    <input name="DateOfEvent" class="form-control form-control-sm bg-white" value="@Model.PreparedClaimDto.DateOfEvent.ToString("dd-MM-yyyy")" type="text" readonly/>
+                    <span asp-validation-for="@Model.PreparedClaimDto.DateOfEvent" class="text-danger text-xs"></span>
+                </div>
+            </div>
+            <br/>
+        </div>
+    </div>
+</div>
+<div class="col-md-12" id="bankDetails">
+    <div class="card mb-3">
+        <div class="card-header bg-info">
+            <span class="text-sm">Bank Details</span>
+        </div>
+        <div class="card-body">
+            <input type="hidden" name="branchCode" id="branchCode" value="@bankDetailDto?.BranchCode">
+            <input type="hidden" name="SchemeType" id="SchemeType" value="@bankDetailDto?.SchemeType">
+            <input type="hidden" name="BusinessPartnerNumber" id="BusinessPartnerNumber" value="@bankDetailDto?.BusinessPartnerNumber">
+            <div class="row">
+                <div class="col-sm-2">
+                    <h6 class="mb-0  text-sm">
+                        <strong>Bank Name</strong><font class="text-danger"></font>
+                    </h6>
+                </div>
+                <div class="col-sm-4 text-secondary" id="bankNameDiv">
+                    @Html.DropDownListFor(x => x.BankDetailDto.BankCode, Model.Banks, "Select Bank", new { @class = "form-control form-control-sm bg-white", id = "bankName" })
+                    <span asp-validation-for="@Model.Banks" class="text-danger text-xs"></span>
+                </div>
+                <div class="col-sm-2">
+                    <h6 class="mb-0  text-sm">
+                        <strong>Branch Name</strong><font class="text-danger"></font>
+                    </h6>
+                </div>
+                <div class="col-sm-4 text-secondary" id="bankBranchDiv">
+                    @Html.DropDownListFor(x => x.BankDetailDto.BranchCode, Model.BankBranches, "Select Bank Branch", new { @class = "form-control form-control-sm bg-white", id = "bankBranch" })
+                    <span asp-validation-for="@Model.Banks" class="text-danger text-xs"></span>
+                </div>
+            </div>
+            <br/>
+            <div class="row">
+                <div class="col-sm-2">
+                    <h6 class="mb-0  text-sm">
+                        <strong>Account Number</strong><font class="text-danger"></font>
+                    </h6>
+                </div>
+                <div class="col-sm-4 text-secondary" id="accountNumberDiv">
+                    <input name="AccountNumber" value="@bankDetailDto?.AccountNumber" class="form-control form-control-sm bg-white" id="accountNumber"/>
+                </div>
+                <div class="col-sm-2">
+                    <h6 class="mb-0  text-sm">
+                        <strong>Bank Code</strong><font class="text-danger"></font>
+                    </h6>
+                </div>
+                <div class="col-sm-4 text-secondary">
+                    <input name="BankCode" class="form-control form-control-sm bg-white" value="@bankDetailDto?.BankCode" id="bankCode" readonly/>
+                </div>
+            </div>
+            <br/>
+        </div>
+    </div>
+</div>
+<div class="col-md-12" id="claimsDocuments">
+    <div class="card mb-3">
+        <div class="card-header bg-info">
+            <span class="text-sm">Claim Documents</span>
+        </div>
+        <div class="card-body" id="cardBodyDiv">
+            <div class="single-documents-container">
+                @foreach (DocumentNameDto claimDocumentNameDto in viewDocumentsDto.SingleDocuments)
+                {
+                    <div class="row single-documents" style="margin-bottom: 5px !important;">
+                        <div class="col-md-4">
+                            <h6 class="mb-0 text-sm">
+                                <strong>@claimDocumentNameDto.DocumentTypeDescription</strong>
+                                <font class="text-danger"></font>
+                            </h6>
+                        </div>
+                        <div class="col-sm-8 text-secondary">
+                            <input type="file" name="files" id="exampleInputFile" value="@claimDocumentNameDto.DocumentTypeCode" class="btn btn-sm btn-default">
+                            <button style="padding: 7px 18px;" class="btn btn-sm btn-default cancel-button" type="button" id="pseudoCancel"> Cancel </button>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            @foreach (DocumentNameDto totalDocument in viewDocumentsDto.TotalDocuments)
+            {
+                @if (totalDocument.GroupName is not null && totalDocument.TotalDocuments is not 0)
+                {
+                    <div class="row total-documents" style="margin: 15px 0 !important;">
+                        <fieldset class="border col-md-12 total-documents-fieldset" style="padding-bottom: 20px !important; border-radius: 3px !important; padding-right: 15px !important; padding-left: 15px !important;">
+                            <legend class="w-auto">
+                                <h6 class="mb-0 text-sm" style="color: #17a2b8!important;">
+                                    <strong>Provide all the @totalDocument.GroupName documents</strong>
+                                    <font class="text-danger"></font>
+                                </h6>
+                            </legend>
+                            @for (int i = 1; i <= totalDocument.TotalDocuments; i++)
+                            {
+                                <div class="form-row" style="margin-bottom: 5px !important;">
+                                    <div class="col-sm-4">
+                                        <h6 class="mb-0 text-sm">
+                                            <strong>@totalDocument.DocumentTypeDescription @i</strong>
+                                            <font class="text-danger"></font>
+                                        </h6>
+                                    </div>
+                                    <div class="col-sm-8 text-secondary total-document">
+                                        <input type="file" name="files" id="exampleInputFile" value="@totalDocument.DocumentTypeCode" class="btn btn-sm btn-default">
+                                        <button style="padding: 7px 18px;" class="btn btn-sm btn-default cancel-button" type="button" id="pseudoCancel"> Cancel </button>
+                                    </div>
+                                </div>
+                            }
+                        </fieldset>
+                    </div>
+                }
+            }
+
+            @foreach (KeyValuePair<string, List<DocumentNameDto>> groupedDocumentNamesDto in viewDocumentsDto.GroupedDocumentNamesDto)
+            {
+                <div class="row grouped-documents" style="margin-right: 0 !important; margin-left: 0 !important;">
+                    <fieldset class="border col-md-12 grouped-documents-fieldset" style="padding-bottom: 20px !important; border-radius: 3px !important;  padding-right: 15px !important; padding-left: 15px !important;">
+                        <legend class="w-auto">
+                            <h6 class="mb-0 text-sm" style="color: #17a2b8!important;">
+                                <strong>Provide any one of the @groupedDocumentNamesDto.Key documents</strong>
+                                <font class="text-danger"></font>
+                            </h6>
+                        </legend>
+                        @foreach (DocumentNameDto claimDocumentNameDto in groupedDocumentNamesDto.Value)
+                        {
+                            <div class="form-row" style="margin-bottom: 5px !important;">
+                                <div class="col-sm-4">
+                                    <h6 class="mb-0 text-sm" style="padding-top: 10px;">
+                                        <strong>@claimDocumentNameDto.DocumentTypeDescription</strong>
+                                        <font class="text-danger"></font>
+                                    </h6>
+                                </div>
+                                <div class="col-sm-8 text-secondary">
+                                    <input type="file" value="@claimDocumentNameDto.DocumentTypeCode" name="files" id="exampleInputFile" class="btn btn-sm btn-default">
+                                    <button style="padding: 7px 18px;" class="btn btn-sm btn-default cancel-button" type="button" id="pseudoCancel"> Cancel </button>
+                                </div>
+                            </div>
+                        }
+                    </fieldset>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+</div>
+</div>
+<button class="btn btn-md btn-info btn-sm" type="submit">
+    <i class="fa fa-paper-plane" aria-hidden="true"></i> Submit Claim
+</button>
+<br/>
+<br/>
+</form>
+
+@{
+    <script>    
+        let fileDetails = [];
+        let bankNameValue = null;
+        let bankCodeValue = null;
+        let branchCodeValue = null;
+        let accountNumberValue = null;
+        
+        bankCodeValue = $("#bankName").val().length === 0 ? null : $("#bankName").val();
+        accountNumberValue = $('#accountNumber').val().length === 0 ? null : $('#accountNumber').val();
+        bankNameValue = $('#bankName option:selected').text() === 'Select Bank' ? null : $('#bankName option:selected').text();        
+        branchCodeValue = $('#bankBranch option:selected').text() === 'Select Bank Branch' ? 0 : $('#bankBranch option:selected').text();
+    
+        $("#bankName").on("change", function() {
+            
+            let selectedBankCode = $(this).val();
+            
+            $("#accountNumber").val("");
+            
+            accountNumberValue = null;
+            
+            bankNameValue = $('#bankName option:selected').text() === "Select Bank" ? null :  $('#bankName option:selected').text();          
+            bankCodeValue = bankNameValue === null ? 0 : selectedBankCode;   
+            
+            $("#branchCode").val(0);
+            $('#bankBranch option:selected').text("Select Bank Branch");
+            
+            branchCodeValue = 0;
+            
+            showValue(bankCodeValue);          
+        })
+        
+        $("#bankBranch").on("change", function(){
+            
+            const branchCode = $(this).val();
+            $("#branchCode").val(branchCode);
+            
+            branchCodeValue = branchCode;
+        })	
+        
+        $('#accountNumber').on('input propertychange paste', function() {
+            accountNumberValue = $(this).val();
+        });	
+        
+        function showValue(bankCode)
+        {			   
+            $("#bankCode").val(bankCode);
+            
+            if (bankCode !== 0) {
+                
+                $.get("/SaveBeneficiaryBankDetails/DetailsView", { bankCode: bankCode }, function (result) {                
+                    
+                    let bankCodeOptions = "<option value=''>Select Bank Branch</option>";
+                    
+                    for (let i = 0; i < result.length; i++) {
+                        bankCodeOptions += "<option value=" + result[i].code + ">" + result[i].codeDescription + "</option>";
+                    }
+                    
+                    $("#bankBranch").empty().append(bankCodeOptions);
+                });  
+            }           
+        }  
+        
+        $('input[type=file]').change(function(e) { 
+        
+            let selectedFiles = [];            
+            const file = $(this)[0].files[0];
+            const documentType = $(this).attr("value");
+           
+            $('input[type=file]').each(function( index, element ) {
+                
+                if (typeof element.files[0] !== 'undefined' && !selectedFiles.includes(element.files[0].name)) {
+                    selectedFiles.push(element.files[0].name);
+                }
+            });
+            
+            if (typeof file !== 'undefined') {
+                
+                if (fileDetails.filter(e => e.filename === file.name).length === 0) {
+                    
+                    if ($('#msgCannotAttach').length) {
+                        $('#msgCannotAttach').remove();
+                    }
+                
+                    fileDetails.push({ filename: file.name, documentType: documentType });
+                } else {
+                    $(this).val('');
+                    $('#cardBodyDiv').prepend('<div id="msgCannotAttach" class="text-danger text-sm">You cannot attach the same document twice</div>');
+                }
+            }
+            
+            let fileDetailsNames = fileDetails.map(fileDetail => fileDetail.filename);
+            
+            let removedElement = fileDetailsNames.filter(x => !selectedFiles.includes(x));
+            
+            if (removedElement.length !== 0) {
+               let index = fileDetails.findIndex(selectedFile => selectedFile.filename === removedElement[0].toString());
+               fileDetails.splice(index, 1);
+            }
+            
+            $('#documentDetails').val(JSON.stringify(fileDetails));
+        });
+        
+        $('.cancel-button').click( function(event) {
+            
+            const $fileElement = $(this).closest('.text-secondary').children('input');
+            
+            let file = $fileElement[0].files[0];
+            
+            if (typeof file !== 'undefined') {
+                
+                let index = fileDetails.findIndex(fileDetail => fileDetail.filename === file.name);
+                
+                $fileElement.val('');
+                
+                fileDetails.splice(index, 1);
+                
+                $('#documentDetails').val(JSON.stringify(fileDetails));
+            }            
+        });
+        
+        $("#beneficiaryBankDetails").submit(function (event) { 
+                       
+            let isAllTotalDocumentsAvailable = true;
+            let isAllGroupedDocumentsAvailable = true;
+            let areAllSingleDocumentsNotAvailable = false;
+            
+            const bankNameValues = bankNameValue === null;
+            const bankCodeValues = bankCodeValue === null;
+            const branchCodeValues = branchCodeValue === 0;
+            const accountNumberValues = accountNumberValue === null;
+
+            $('#msgBankName').toggle(bankNameValues);
+            $('#msgBranchCode').toggle(branchCodeValues);
+            $('#msgBankCodeValue').toggle(bankCodeValues);            
+            $('#msgAccountNumber').toggle(accountNumberValues);
+            
+            const $totalDocumentsElements = $('.total-documents').find('input');
+            
+            console.log('$totalDocumentsElements');
+            console.log($totalDocumentsElements);
+            console.log($totalDocumentsElements.length > 0);
+            
+            if ($totalDocumentsElements.length > 0) {
+            
+                $totalDocumentsElements.each(function( index, element ) {
+                    
+                    const totalDocumentFile = element.files[0];
+                    
+                    if (typeof totalDocumentFile === 'undefined') {                    
+                        isAllTotalDocumentsAvailable = false;
+                    } 
+                });
+            } else {
+                isAllTotalDocumentsAvailable = true;
+            }  
+            
+            if (isAllTotalDocumentsAvailable) {
+                $('#msgTotalDocumentFile').remove();
+            } else if (!$('#msgTotalDocumentFile').length) {
+                $('.total-documents-fieldset')
+                .prepend('<span id="msgTotalDocumentFile" class="text-danger text-sm">All the documents are required</span>');
+            }
+           //===========================================================================================================
+            const $singleDocumentsElements = $('.single-documents').find('input');
+            
+            console.log('$singleDocumentsElements');
+            console.log($singleDocumentsElements);
+            
+            $singleDocumentsElements.each(function( index, element ) {
+                
+                const singleDocumentFile = element.files[0];
+                
+                if (typeof singleDocumentFile === 'undefined') {                    
+                    areAllSingleDocumentsNotAvailable = true;
+                } 
+            });  
+            
+            if (areAllSingleDocumentsNotAvailable && $('#msgSingleDocumentFile').length === 0) {
+                $('.single-documents-container')
+                .prepend('<span id="msgSingleDocumentFile" class="text-danger text-sm">All the documents are required</span>');
+            } else if ($('#msgSingleDocumentFile').length > 0 && !areAllSingleDocumentsNotAvailable) {
+                $('#msgSingleDocumentFile').remove();
+            }
+            
+            //==========================================================================================================
+            
+            const $groupedDocumentsElements = $('.grouped-documents').find('input');
+            
+            console.log('$groupedDocumentsElements');
+            console.log($groupedDocumentsElements);
+            
+            if ($groupedDocumentsElements.length !== 0) {
+            
+                $groupedDocumentsElements.each(function( index, element ) {
+                    
+                    const groupedDocumentFile = element.files[0];
+                    
+                    if (typeof groupedDocumentFile !== 'undefined') {                    
+                        isAllGroupedDocumentsAvailable = false;
+                    } 
+                }); 
+            } else {
+                isAllGroupedDocumentsAvailable = false;
+            }
+            
+            if (!isAllGroupedDocumentsAvailable) {
+                $('#msgGroupedDocumentFile').remove();
+            } else if (!$('#msgGroupedDocumentFile').length) {
+                $('.grouped-documents-fieldset')
+                .prepend('<span id="msgGroupedDocumentFile" class="text-danger text-sm">At least one document is required</span>');
+            }
+            
+            if (bankNameValues) {
+                if (!$("#msgBankName").length) {
+                    $('#bankNameDiv').append('<span id="msgBankName" class="text-danger text-sm col-12">Bank name is required.</span>');
+                }
+            } else {
+                $('#msgBankName').remove();
+            }
+            
+            if (branchCodeValues) {
+                if (!$("#msgBankBranch").length) {
+                    $('#bankBranchDiv').append('<span id="msgBankBranch" class="text-danger text-sm col-12">Bank branch is required.</span>');
+                }
+            } else {
+                $('#msgBankBranch').remove();
+            }
+
+            if (accountNumberValues) {
+                if (!$("#msgAccountNumber").length) {
+                    $('#accountNumberDiv').append('<span id="msgAccountNumber" class="text-danger text-sm col-12">Account number is required.</span>');
+                }
+            } else {
+                $('#msgAccountNumber').remove();
+            }
+            
+            console.log(bankNameValues);
+            console.log(bankCodeValues);
+            console.log(branchCodeValues);
+            console.log(accountNumberValues);
+            console.log(isAllTotalDocumentsAvailable);
+            console.log(isAllGroupedDocumentsAvailable);
+            console.log(areAllSingleDocumentsNotAvailable);
+            
+            if (bankNameValues || bankCodeValues || branchCodeValues || accountNumberValues || !isAllTotalDocumentsAvailable || isAllGroupedDocumentsAvailable || areAllSingleDocumentsNotAvailable)
+            {
+                event.preventDefault();
+            }
+        });
+	</script>
+}
+
+
+
+
+@*@using Portal.Services.BankDetails.Dtos
+@using Portal.Services.Beneficiaries.Dtos
+@using Portal.Services.Documents.Dtos
+@model Portal.Controllers.MemberClaims.ViewModels.BankBankBranchesViewModel
+
+@{
+    ViewBag.Title = "Claim Registration";
+    Layout = "~/Views/Shared/_LayoutEmployee.cshtml";
+
+    BankDetailDto bankDetailDto = Model.BankDetailDto;
+    ViewDocumentsDto viewDocumentsDto = Model.ViewDocumentsDto;
+    BeneficiaryDto beneficiary = Model.PreparedClaimDto.BeneficiaryDto;
+}
+
+<button id="submitBankDetails" hidden class="btn btn-sm btn-info" data-toggle="modal" data-target="#addBankDetails">
+    Add Bank Details
+</button>
+
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="fas fa-user-edit" aria-hidden="true"></i>Beneficiary</h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item"><a asp-controller="MyProfile" asp-action="Index">Member Details</a></li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</section>
+
+<form name="formUpdateProfile" asp-controller="SaveClaim" asp-action="SaveClaim" enctype="multipart/form-data" method="post" autocomplete="off" id="beneficiaryBankDetails">
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="main-body">
+<div class="row gutters-sm">
+<div class="col-md-12"> 
+    <div class="card mb-3">
+        <div class="card-header bg-info">
+            <span class="text-sm">Personal Details</span>
+        </div>
+        <div class="card-body">
+            <input type="hidden" name="documentDetails" id="documentDetails">
+            <div class="row">
+                <div class="col-sm-2">
+                    <h6 class="mb-0  text-sm"><strong>BP Number</strong><font class="text-danger"></font></h6>
+                </div>
+                <div class="col-sm-4 text-secondary">
+                    <input name="PrincipalMemberBP" class="form-control form-control-sm bg-white" value="@beneficiary.DependentBpNumber" id="bpNumber" readonly />
+                    <span asp-validation-for="@beneficiary.DependentBpNumber" class="text-danger text-xs"></span>
+                </div>
+                <div class="col-sm-2">
+                    <h6 class="mb-0  text-sm"><strong>SSN Number</strong><font class="text-danger"></font></h6>
+                </div>
+                <div class="col-sm-4 text-secondary">
+                    <input value="@beneficiary.SsnNumber" class="form-control form-control-sm bg-white" placeholder="SSN Number" readonly />
+                    <span asp-validation-for="@beneficiary.SsnNumber" class="text-danger text-xs"></span>
+                </div>
+            </div>
+            <br />
+            <div class="row">
+                <div class="col-sm-2">
+                    <h6 class="mb-0  text-sm"><strong>Full Name</strong><font class="text-danger"></font></h6>
+                </div>
+                <div class="col-sm-4 text-secondary">
+                    <input class="form-control form-control-sm bg-white" value="@beneficiary.FirstName @beneficiary.Surname" placeholder="Full Name" readonly />
+                    <span asp-validation-for="@beneficiary.FirstName" class="text-danger text-xs"></span>
+                </div>
+                <div class="col-sm-2">
+                    <h6 class="mb-0  text-sm"><strong>Relationship</strong><font class="text-danger"></font></h6>
+                </div>
+                <div class="col-sm-4 text-secondary">
+                    <input value="@beneficiary.Relationship" class="form-control form-control-sm bg-white" placeholder="Relationship" readonly />
+                    <span asp-validation-for="@beneficiary.RelationshipTypeCode" class="text-danger text-xs"></span>
+                </div>
+            </div>
+            <br/>
+            <div class="row">
+                <div class="col-sm-2">
+                    <h6 class="mb-0  text-sm"><strong>Date of Birth</strong><font class="text-danger"></font></h6>
+                </div>
+                <div class="col-sm-4 text-secondary">
+                    <input name="DateOfBirth" class="form-control form-control-sm bg-white" value="@beneficiary.BirthDate.ToString("dd-MM-yyyy")" placeholder="Date of Birth" readonly />
+                    <span asp-validation-for="@beneficiary.BirthDate" class="text-danger text-xs"></span>
+                </div>
+                <div class="col-sm-2">
+                    <h6 class="mb-0  text-sm"><strong>Sex</strong><font class="text-danger"></font></h6>
+                </div>
+                <div class="col-sm-4 text-secondary">
+                    <input value="@(beneficiary.Sex == "M" ? "Male" : "Femal")" class="form-control form-control-sm bg-white" placeholder="Sex" readonly />
+                    <span asp-validation-for="@beneficiary.Sex" class="text-danger text-xs"></span>
+                </div>
+            </div>
+            <br/>
+            <div class="row">
+                <div class="col-sm-2">
+                    <h6 class="mb-0  text-sm"><strong>Cause of Claim</strong><font class="text-danger">*</font></h6>
+                </div>
+                <div class="col-sm-4 text-secondary">
+                    <input value="@Model.PreparedClaimDto.CauseOfClaimDescription" class="form-control form-control-sm bg-white" placeholder="Cause Of Claim" readonly />
+                    <span asp-validation-for="@Model.PreparedClaimDto.CauseOfClaimDescription" class="text-danger text-xs"></span>
+                </div>
+                <div class="col-sm-2">
+                    <h6 class="mb-0 text-sm"><strong id="llb">Date of @Model.PreparedClaimDto.CauseOfClaimDescription</strong><font class="text-danger">*</font></h6>
+                </div>
+                <div class="col-sm-4 text-secondary">
+                    <input name="DateOfEvent" class="form-control form-control-sm bg-white" value="@Model.PreparedClaimDto.DateOfEvent.ToString("dd-MM-yyyy")" type="text" readonly/>
+                    <span asp-validation-for="@Model.PreparedClaimDto.DateOfEvent" class="text-danger text-xs"></span>
+                </div>
+            </div>
+            <br/>
+        </div>
+    </div>
+</div>
+<div class="col-md-12" id="bankDetails">
+    <div class="card mb-3">
+        <div class="card-header bg-info">
+            <span class="text-sm">Bank Details</span>
+        </div>
+        <div class="card-body">
+            <input type="hidden" name="branchCode" id="branchCode" value="@bankDetailDto?.BranchCode">
+            <input type="hidden" name="SchemeType" id="SchemeType" value="@bankDetailDto?.SchemeType">
+            <input type="hidden" name="BusinessPartnerNumber" id="BusinessPartnerNumber" value="@bankDetailDto?.BusinessPartnerNumber">
+            <div class="row">
+                <div class="col-sm-2">
+                    <h6 class="mb-0  text-sm">
+                        <strong>Bank Name</strong><font class="text-danger"></font>
+                    </h6>
+                </div>
+                <div class="col-sm-4 text-secondary" id="bankNameDiv">
+                    @Html.DropDownListFor(x => x.BankDetailDto.BankCode, @Model.Banks, "Select Bank", new {@class = "form-control form-control-sm bg-white", @id = "bankName"})
+                    <span asp-validation-for="@Model.Banks" class="text-danger text-xs"></span>
+                </div>
+                <div class="col-sm-2">
+                    <h6 class="mb-0  text-sm"><strong>Branch Name</strong><font class="text-danger"></font></h6>
+                </div>
+                <div class="col-sm-4 text-secondary" id="bankBranchDiv">
+                    @Html.DropDownListFor(x => x.BankDetailDto.BranchCode, @Model.BankBranches, "Select Bank Branch", new {@class = "form-control form-control-sm bg-white", @id = "bankBranch"})
+                    <span asp-validation-for="@Model.Banks" class="text-danger text-xs"></span>
+                </div>
+            </div>
+            <br/>
+            <div class="row">
+                <div class="col-sm-2">
+                    <h6 class="mb-0  text-sm"><strong>Account Number</strong><font class="text-danger"></font></h6>
+                </div>
+                <div class="col-sm-4 text-secondary" id="accountNumberDiv">
+                    <input name="AccountNumber" value="@bankDetailDto?.AccountNumber" class="form-control form-control-sm bg-white" id="accountNumber"/>
+                </div>
+                <div class="col-sm-2">
+                    <h6 class="mb-0  text-sm"><strong>Bank Code</strong><font class="text-danger"></font></h6>
+                </div>
+                <div class="col-sm-4 text-secondary">
+                    <input name="BankCode" class="form-control form-control-sm bg-white" value="@bankDetailDto?.BankCode" id="bankCode" readonly/>
+                </div>
+            </div>
+            <br/>
+        </div>
+    </div>
+</div>
+<div class="col-md-12" id="claimsDocuments">
+    <div class="card mb-3">
+        <div class="card-header bg-info">
+            <span class="text-sm">Claim Documents</span>
+        </div>
+        <div class="card-body" id="cardBodyDiv">
+                        
+            @foreach(DocumentNameDto claimDocumentNameDto in viewDocumentsDto.SingleDocuments)
+            {
+                <div class="row" style="margin-bottom: 5px !important;">
+                    <div class="col-md-4">
+                        <h6 class="mb-0 text-sm">
+                            <strong>@claimDocumentNameDto.DocumentTypeDescription</strong>
+                            <font class="text-danger"></font>
+                        </h6>
+                    </div>
+                    <div class="col-sm-8 text-secondary">
+                        <input type="file" name="files" id="exampleInputFile" value="@claimDocumentNameDto.DocumentTypeCode" class="btn btn-sm btn-default">
+                        <button style="padding: 7px 18px;" class="btn btn-sm btn-default cancel-button" type="button" id="pseudoCancel"> Cancel </button>
+                    </div>
+                </div>
+            }
+                        
+            @foreach (DocumentNameDto totalDocument in viewDocumentsDto.TotalDocuments)
+            {
+                <div class="row total-documents" style="margin: 15px 0 !important;">
+                    <fieldset class="border col-md-12 total-documents-fieldset" style="padding-bottom: 20px !important; border-radius: 3px !important; padding-right: 15px !important; padding-left: 15px !important;">
+                        <legend class="w-auto">
+                            <h6 class="mb-0 text-sm" style="color: #17a2b8!important;">
+                                <strong>Provide all the @totalDocument.GroupName documents</strong>
+                                <font class="text-danger"></font>
+                            </h6>
+                        </legend>
+                        @for (int i = 1; i <= totalDocument.TotalDocuments; i++)
+                        {
+                            <div class="form-row" style="margin-bottom: 5px !important;">
+                                <div class="col-sm-4">
+                                    <h6 class="mb-0 text-sm">
+                                        <strong>@totalDocument.DocumentTypeDescription @i</strong>
+                                        <font class="text-danger"></font>
+                                    </h6>
+                                </div>
+                                <div class="col-sm-8 text-secondary total-document">
+                                    <input type="file" name="files" id="exampleInputFile" value="@totalDocument.DocumentTypeCode" class="btn btn-sm btn-default">
+                                    <button style="padding: 7px 18px;" class="btn btn-sm btn-default cancel-button" type="button" id="pseudoCancel"> Cancel </button>
+                                </div>
+                            </div>
+                        }
+                    </fieldset>
+                </div>
+            }
+                        
+            @foreach (KeyValuePair<string, List<DocumentNameDto>> groupedDocumentNamesDto in viewDocumentsDto.GroupedDocumentNamesDto)
+            {
+                <div class="row grouped-documents" style="margin-right: 0 !important; margin-left: 0 !important;">
+                    <fieldset class="border col-md-12 grouped-documents-fieldset" style="padding-bottom: 20px !important; border-radius: 3px !important;  padding-right: 15px !important; padding-left: 15px !important;">
+                        <legend class="w-auto">
+                            <h6 class="mb-0 text-sm" style="color: #17a2b8!important;">
+                                <strong>Provide any one of the @groupedDocumentNamesDto.Key documents</strong>
+                                <font class="text-danger"></font>
+                            </h6>
+                        </legend>
+                        @foreach(DocumentNameDto claimDocumentNameDto in groupedDocumentNamesDto.Value)
+                        {
+                            <div class="form-row" style="margin-bottom: 5px !important;">
+                                <div class="col-sm-4">
+                                    <h6 class="mb-0 text-sm" style="padding-top: 10px;">
+                                        <strong>@claimDocumentNameDto.DocumentTypeDescription</strong>
+                                        <font class="text-danger"></font>
+                                    </h6>
+                                </div>
+                                <div class="col-sm-8 text-secondary">
+                                    <input type="file" value="@claimDocumentNameDto.DocumentTypeCode" name="files" id="exampleInputFile" class="btn btn-sm btn-default">
+                                    <button style="padding: 7px 18px;" class="btn btn-sm btn-default cancel-button" type="button" id="pseudoCancel"> Cancel </button>
+                                </div>
+                            </div>
+                        }
+                    </fieldset>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+</div>
+</div>
+<button class="btn btn-md btn-info btn-sm" type="submit">
+    <i class="fa fa-paper-plane" aria-hidden="true"></i> Submit Claim
+</button>
+<br/>
+<br/>
+</form>
+
+@{
+    <script>    
+        let fileDetails = [];
+        let bankNameValue = null;
+        let bankCodeValue = null;
+        let branchCodeValue = null;
+        let accountNumberValue = null;
+        
+        bankCodeValue = $("#bankName").val().length === 0 ? null : $("#bankName").val();
+        accountNumberValue = $('#accountNumber').val().length === 0 ? null : $('#accountNumber').val();
+        bankNameValue = $('#bankName option:selected').text() === 'Select Bank' ? null : $('#bankName option:selected').text();        
+        branchCodeValue = $('#bankBranch option:selected').text() === 'Select Bank Branch' ? 0 : $('#bankBranch option:selected').text();
+    
+        $("#bankName").on("change", function() {
+            
+            let selectedBankCode = $(this).val();
+            
+            $("#accountNumber").val("");
+            
+            accountNumberValue = null;
+            
+            bankNameValue = $('#bankName option:selected').text() === "Select Bank" ? null :  $('#bankName option:selected').text();          
+            bankCodeValue = bankNameValue === null ? 0 : selectedBankCode;   
+            
+            $("#branchCode").val(0);
+            $('#bankBranch option:selected').text("Select Bank Branch");
+            
+            branchCodeValue = 0;
+            
+            showValue(bankCodeValue);          
+        })
+        
+        $("#bankBranch").on("change", function(){
+            
+            const branchCode = $(this).val();
+            $("#branchCode").val(branchCode);
+            
+            branchCodeValue = branchCode;
+        })	
+        
+        $('#accountNumber').on('input propertychange paste', function() {
+            accountNumberValue = $(this).val();
+        });	
+        
+        function showValue(bankCode)
+        {			   
+            $("#bankCode").val(bankCode);
+            
+            if (bankCode !== 0) {
+                
+                $.get("/SaveBeneficiaryBankDetails/DetailsView", { bankCode: bankCode }, function (result) {                
+                    
+                    let bankCodeOptions = "<option value=''>Select Bank Branch</option>";
+                    
+                    for (let i = 0; i < result.length; i++) {
+                        bankCodeOptions += "<option value=" + result[i].code + ">" + result[i].codeDescription + "</option>";
+                    }
+                    
+                    $("#bankBranch").empty().append(bankCodeOptions);
+                });  
+            }           
+        }  
+        
+        $('input[type=file]').change(function(e) { 
+        
+            let selectedFiles = [];            
+            const file = $(this)[0].files[0];
+            const documentType = $(this).attr("value");
+           
+            $('input[type=file]').each(function( index, element ) {
+                
+                if (typeof element.files[0] !== 'undefined' && !selectedFiles.includes(element.files[0].name)) {
+                    selectedFiles.push(element.files[0].name);
+                }
+            });
+            
+            if (typeof file !== 'undefined') {
+                
+                if (fileDetails.filter(e => e.filename === file.name).length === 0) {
+                    
+                    if ($('#msgCannotAttach').length) {
+                        $('#msgCannotAttach').remove();
+                    }
+                
+                    fileDetails.push({ filename: file.name, documentType: documentType });
+                } else {
+                    $(this).val('');
+                    $('#cardBodyDiv').prepend('<div id="msgCannotAttach" class="text-danger text-sm">You cannot attach the same document twice</div>');
+                }
+            }
+            
+            let fileDetailsNames = fileDetails.map(fileDetail => fileDetail.filename);
+            
+            let removedElement = fileDetailsNames.filter(x => !selectedFiles.includes(x));
+            
+            if (removedElement.length !== 0) {
+               let index = fileDetails.findIndex(selectedFile => selectedFile.filename === removedElement[0].toString());
+               fileDetails.splice(index, 1);
+            }
+            
+            $('#documentDetails').val(JSON.stringify(fileDetails));
+        });
+        
+        $('.cancel-button').click( function(event) {
+            
+            const $fileElement = $(this).closest('.text-secondary').children('input');
+            
+            let file = $fileElement[0].files[0];
+            
+            if (typeof file !== 'undefined') {
+                
+                let index = fileDetails.findIndex(fileDetail => fileDetail.filename === file.name);
+                
+                $fileElement.val('');
+                
+                fileDetails.splice(index, 1);
+                
+                $('#documentDetails').val(JSON.stringify(fileDetails));
+            }            
+        });
+        
+        $("#beneficiaryBankDetails").submit(function (event) { 
+                       
+            let isAllTotalDocumentsAvailable = true;
+            let isAllGroupedDocumentsAvailable = true;
+            
+            const bankNameValues = bankNameValue === null;
+            const bankCodeValues = bankCodeValue === null;
+            const branchCodeValues = branchCodeValue === 0;
+            const accountNumberValues = accountNumberValue === null;
+
+            $('#msgBankName').toggle(bankNameValues);
+            $('#msgBranchCode').toggle(branchCodeValues);
+            $('#msgBankCodeValue').toggle(bankCodeValues);            
+            $('#msgAccountNumber').toggle(accountNumberValues);
+            
+            const $totalDocumentsElements = $('.total-documents').find('input');
+            
+            $totalDocumentsElements.each(function( index, element ) {
+                
+                const totalDocumentFile = element.files[0];
+                
+                if (typeof totalDocumentFile === 'undefined') {                    
+                    isAllTotalDocumentsAvailable = false;
+                } 
+            });  
+            
+            if (isAllTotalDocumentsAvailable) {
+                $('#msgTotalDocumentFile').remove();
+            } else if (!$('#msgTotalDocumentFile').length) {
+                $('.total-documents-fieldset')
+                .prepend('<span id="msgTotalDocumentFile" class="text-danger text-sm">All the documents are required</span>');
+            }
+            
+            const $groupedDocumentsElements = $('.grouped-documents').find('input');
+            
+            $groupedDocumentsElements.each(function( index, element ) {
+                
+                const groupedDocumentFile = element.files[0];
+                
+                if (typeof groupedDocumentFile !== 'undefined') {                    
+                    isAllGroupedDocumentsAvailable = false;
+                } 
+            }); 
+            
+            if (!isAllGroupedDocumentsAvailable) {
+                $('#msgGroupedDocumentFile').remove();
+            } else if (!$('#msgGroupedDocumentFile').length) {
+                $('.grouped-documents-fieldset')
+                .prepend('<span id="msgGroupedDocumentFile" class="text-danger text-sm">At least one document is required</span>');
+            }
+            
+            if (bankNameValues) {
+                if (!$("#msgBankName").length) {
+                    $('#bankNameDiv').append('<span id="msgBankName" class="text-danger text-sm col-12">Bank name is required.</span>');
+                }
+            } else {
+                $('#msgBankName').remove();
+            }
+            
+            if (branchCodeValues) {
+                if (!$("#msgBankBranch").length) {
+                    $('#bankBranchDiv').append('<span id="msgBankBranch" class="text-danger text-sm col-12">Bank branch is required.</span>');
+                }
+            } else {
+                $('#msgBankBranch').remove();
+            }
+
+            if (accountNumberValues) {
+                if (!$("#msgAccountNumber").length) {
+                    $('#accountNumberDiv').append('<span id="msgAccountNumber" class="text-danger text-sm col-12">Account number is required.</span>');
+                }
+            } else {
+                $('#msgAccountNumber').remove();
+            }
+            
+            if (bankNameValues || bankCodeValues || branchCodeValues || accountNumberValues || !isAllTotalDocumentsAvailable || isAllGroupedDocumentsAvailable)
+            {
+                event.preventDefault();
+            }
+        });
+	</script>
+}
+*@

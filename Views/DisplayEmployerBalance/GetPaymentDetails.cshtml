@@ -1,0 +1,145 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+@model Portal.Claims.Dtos.BeneficiaryBankDropDownElements;
+
+@{
+    string balanceErrorMessage = @Model.ComplianceCertificateErrorList;
+    
+    ViewBag.Title = "Make  Payments";
+    Layout = "_Layout";
+
+}
+
+    <section class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h4><i class="nav-icon fa fa-fw fa-donate"></i> @ViewBag.Title</h4>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                        <li class="breadcrumb-item active"> @ViewBag.Title</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </section>
+<form enctype="multipart/form-data" asp-controller="DisplayEmployerBalance" asp-action="ProcessPaymentDetails" method="post" class="mt-3" id="">
+    @* <div asp-validation-summary="All" class="text-danger"></div>*@
+    <div class="card">
+        <div class="card-header bg-info text-white">
+            Payment Details
+        </div>
+        <div class="card-body text-sm" style="padding-bottom: 0 !important;">
+            <div class="col-12 row">
+                <div class="col-12">
+                    <H6>@balanceErrorMessage</H6>
+                </div>
+            </div>
+            <hr/>
+            <div class="row">
+                <div class="col-2">
+                    <label>Currency:</label>
+                </div>
+                <div class="col-sm-2">
+                    <label>
+                        @* <input class="form-control" placeholder="Currency" id="currency" name="currency" required type="text" /> *@
+                        @Html.DropDownList("Currency", Model.CurrenciesDropDownElements, 
+                            "Select Currency",
+                            new { @class = "form-control form-control bg-white", 
+                                id = "currency", 
+                                name = "currency" })
+                        <span @*asp-validation-for="SelectedPeriod"*@ class="text-danger text-xs">@ViewData["error"]</span>
+                    </label>
+                </div>
+                <div class="col-2">
+                    <label>POBS Amount:</label>
+                </div>
+                <div class="col-sm-2">
+                    <label>
+                        <input class="form-control" placeholder="POBS Amount" id="pobsAmount" name="pobsAmount" required type="number" min="0" />
+                        <span class="text-danger text-xs">@ViewData["error"]</span>
+                    </label>
+                </div>
+                <div class="col-2">
+                    <label>APWCS Amount:</label>
+                </div>
+                <div class="col-sm-2">
+                    <label>
+                        <input class="form-control" placeholder="APWCS Amount" id="apwcsAmount" name="apwcsAmount" required type="number" min="0" />
+                        <span class="text-danger text-xs">@ViewData["error"]</span>
+                    </label>
+                </div>
+            </div>
+            <hr/>
+        </div>
+        <div class="card-footer text-left bg-white">
+            <button type="submit" class="btn btn-sm btn-info text-white pull-left" id="makePayment">
+                <i class="nav-icon fa fa-credit-card" aria-hidden="true"></i>
+                Make Payment
+            </button>
+        </div>
+    </div>
+</form>
+<script>
+    $(document).ready(function() {
+        let selectedCurrencyType = null;
+        $('#makePayment').prop('disabled', true);
+        console.log( "pobsAmount" ); 
+         
+         $("#pobsAmount").on("blur keyup paste keydown", function(){
+            let pobsAmount = $(this).val(); 
+            console.log( pobsAmount );  
+            evaluate();
+         });
+         
+         $("#apwcsAmount").on("blur keyup paste keydown", function(){
+            let pobsAmount = $(this).val(); 
+            console.log( pobsAmount );  
+            evaluate();
+         });
+         
+         function evaluate() {
+             
+             let apwcsValue = $("#apwcsAmount").val();
+            let pobsValue = $("#pobsAmount").val();
+            
+            console.log(apwcsValue);
+            console.log(pobsValue);
+            console.log(selectedCurrencyType !== null);
+            console.log(selectedCurrencyType !== 'null');
+            console.log(selectedCurrencyType !== "Select Currency");
+            
+            if (selectedCurrencyType !== null && pobsValue >= 0 && pobsValue.length > 0 && apwcsValue >= 0 && apwcsValue.length > 0) {
+                console.log( "777pobsAmount" ); 
+                console.log( selectedCurrencyType ); 
+                if (selectedCurrencyType !== "Select Currency")
+                    $('#makePayment').prop('disabled', false);
+                else 
+                     $('#makePayment').prop('disabled', true);
+            } else {
+                $('#makePayment').prop('disabled', true);
+            }
+         }
+         
+        $("#currency").on('change', function () {
+            selectedCurrencyType = $('#currency option:selected').text();
+             console.log(selectedCurrencyType); 
+            evaluate();
+        });
+         
+         
+         
+         
+         // $('#apwcsAmount').keyup(function() {
+         //    
+         //     console.log($(this).val());
+         //     console.log($('#pobsAmount').val());
+         //    
+         //    if($(this).val() === 0 && $('#pobsAmount').val() === 0) {
+         //       $(':input[type="submit"]').prop('disabled', false);
+         //    }
+         // });
+     });
+</script>

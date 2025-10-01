@@ -1,0 +1,2821 @@
+﻿@inject IHttpContextAccessor HttpContextAccessor
+@using Microsoft.AspNetCore.Http
+@using Portal.Claims.Enums
+@using Portal.E_Commerce.Exceptions
+@model Portal.Claims.Dtos.BeneficiaryPersonalDetailsViewModal;
+
+@{
+    ViewData["Title"] = "Beneficiary's Personal Details";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+
+    string operation = "SendingOtp";
+
+    ISession session = HttpContextAccessor.HttpContext?.Session;
+
+    string idNumber = session?.GetString(ClaimSessionVariables.IdNumber);
+    string nameOfEvent = session?.GetString(ClaimSessionVariables.ClaimReason);
+    string dateOfEventSession = session?.GetString(ClaimSessionVariables.DateOfEvent);
+    string hasChildDependent = session?.GetString(ClaimSessionVariables.HasChildDependent);
+    string selectedRelationship = session?.GetString(ClaimSessionVariables.SelectedRelationship);
+
+    if (nameOfEvent is null)
+    {
+        throw new SessionExpiredException("Session has expired please restart the process.");
+    }
+
+    bool isDeathClaimReason = nameOfEvent.Equals(nameof(ClaimReasonType.Death));
+    string relationshipClass = "form-control form-control-sm bg-white" + (isDeathClaimReason ? " disabled-element" : "");
+    bool isMemberClaimType =
+        nameof(ClaimReasonType.Invalidity).Equals(nameOfEvent) || nameof(ClaimReasonType.Retirement).Equals(nameOfEvent);
+}
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/4.6.2/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.13.0/css/all.min.css" rel="stylesheet">
+<link rel="stylesheet" href="~/css/toastr-notification.css" />
+
+<style>
+    .form-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.95);
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .form-overlay.show {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .form-overlay .spinner-content {
+        text-align: center;
+        color: #6c757d;
+    }
+
+    /* Custom Spinner Styles */
+    .custom-spinner {
+        width: 60px;
+        height: 60px;
+        border: 6px solid #e9ecef;
+        border-top: 6px solid #007bff;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+
+    @@keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    .spinner-content {
+        display: flex;
+        flex-direction: column;     /* stack children vertically */
+        justify-content: center;    /* center vertically */
+        align-items: center;
+    }
+    .child {
+        width: 120px;
+        height: 50px;
+        margin: 5px;
+        background: lightblue;
+        text-align: center;
+        line-height: 50px;
+    }
+    .pulse-spinner {
+        width: 40px;
+        height: 40px;
+        background-color: #007bff;
+        border-radius: 50%;
+        animation: pulse-scale 1.5s ease-in-out infinite;
+    }
+
+    @@keyframes pulse-scale {
+        0% { transform: scale(0); opacity: 1; }
+        100% { transform: scale(1); opacity: 0; }
+    }
+    
+    .declared-employment {
+        font-size: 89% !important;
+        font-weight: 700;
+        margin-bottom: 0 !important;
+        display: block !important;
+    }
+    .nav-tabs .nav-link.disabled {
+        background-color: #64BFCF !important;
+    }
+    .declared-employment-checkbox {
+        float: left !important;
+        margin-top: 2px !important;
+        margin-right: 8px !important;
+    }
+    .hidden {
+        display: none;
+    }
+    .verification-inputs .col-sm-2 {
+        padding-right: 0 !important;
+        padding-left: 0 !important;
+    }
+    .disabled-element {
+        pointer-events: none;
+    }
+    .example {
+        margin: 30px 0;
+        padding: 20px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+    }
+
+    .example h3 {
+        margin-top: 0;
+        color: #333;
+    }
+
+    .flex-container {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .flex-container input[type="checkbox"] {
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+
+    .flex-container label {
+        flex: 1;
+    }
+
+    .grid-container {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 8px;
+        align-items: start;
+    }
+
+    .grid-container input[type="checkbox"] {
+        margin-top: 2px;
+    }
+
+    .a_link {
+        color: #17a2b8 !important;
+    }
+
+    .float-container {
+        overflow: hidden;
+    }
+
+    .float-container input[type="checkbox"] {
+        float: left;
+        margin-top: 2px;
+        margin-right: 8px;
+    }
+
+    @@media (min-width: 576px) {
+        .col-sm-2 {
+            max-width: 15%;
+        }
+    }
+
+    .float-container label {
+        display: block;
+    }
+
+    .table-container {
+        display: table;
+        width: 100%;
+    }
+
+    .table-container input[type="checkbox"] {
+        display: table-cell;
+        vertical-align: top;
+        width: 1%;
+        padding-right: 8px;
+        padding-top: 2px;
+    }
+
+    .table-container label {
+        display: table-cell;
+        vertical-align: top;
+    }
+
+    .position-container {
+        position: relative;
+        padding-left: 25px;
+    }
+
+    .position-container input[type="checkbox"] {
+        position: absolute;
+        left: 0;
+        top: 2px;
+    }
+
+    .position-container label {
+        display: block;
+    }
+
+    .verification-inputs {
+         display: flex;
+         justify-content: center;
+         margin-bottom: 20px;
+     }
+
+    .verification-inputs input:focus {
+        border-color: #17a2b8;
+    }
+
+    .verification-inputs input.filled {
+        border-color: #17a2b8;
+        background-color: #f0f8f0;
+    }
+    input[type="checkbox"] {
+        accent-color: #17a2b8;
+    }
+    .six-digit-code {
+        text-align: center; font-size: 15px !important; color: #666 !important;
+    }
+    .alert-success {
+        color: #fff;
+        background-color: #d4edda !important;
+        border-color: #c3e6cb !important;
+    }
+    .alert {
+        position: relative;
+        padding: 0rem;
+        margin-bottom: 1rem;
+        border: 1px solid transparent;
+        border-radius: .25rem;
+    }
+    .modal-message {
+        color: #666 !important; font-size: 15px !important;
+    }
+    .verify-its-you {
+        font-weight: bold !important; font-size: 20px; text-align: center;
+    }
+    .phone-icon {
+        font-weight: bold !important; font-size: 20px; text-align: center;
+    }
+    .phone-icon-width {
+        width: 80px;
+    }
+    .modal-body-override {
+        padding: 0 1.75rem 1rem 1.75rem !important; text-align: center;
+    }
+    .modal-header-override {
+        border-bottom: 0 !important; padding: 1rem 1rem 0.5rem 1rem !important;
+    }
+</style>
+
+<div id="claimantVerificationModal" class="modal fade" tabindex="-1" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog modal-md" style="width: 20% !important;">
+        <div class="modal-content" style="border: none !important;">
+            <form method="post" asp-controller="ManageEmployments" id="submitMassTerminationModal"
+                  asp-action="MassTerminationValidations" enctype="multipart/form-data">
+                <div class="modal-header modal-header-override">
+                    <button type="button" class="close" id="closeBtn" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body modal-body-override">
+                    <div class="form-group row">
+                        <div class="col-sm-12 phone-icon">
+                            <img src="/img/transaction.png" alt="" class="phone-icon-width"/>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-sm-12 verify-its-you">
+                            Verify its you.
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-sm-12 modal-message">
+                            We sent a verification code to your phone. Please check your phone and enter the code below.
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-sm-12 six-digit-code">
+                            6-digits code *
+                        </div>
+                    </div>
+                    <div class="form-group row verification-inputs">
+                        <div class="col-sm-2">
+                            <input maxlength="1" class="form-control code-input" type="text" data-index="0">
+                        </div>
+                        <div class="col-sm-2">
+                            <input maxlength="1" class="form-control code-input" type="text" data-index="1">
+                        </div>
+                        <div class="col-sm-2">
+                            <input maxlength="1" class="form-control code-input" type="text" data-index="2">
+                        </div>
+                        <div class="col-sm-2">
+                            <input maxlength="1" class="form-control code-input float-right" type="text" data-index="3">
+                        </div>
+                        <div class="col-sm-2">
+                            <input maxlength="1" class="form-control code-input float-right" type="text" data-index="4">
+                        </div>
+                        <div class="col-sm-2">
+                            <input maxlength="1" class="form-control code-input float-right" type="text" data-index="5">
+                        </div>
+                    </div>
+                    <div class="form-group row" style="margin-bottom: 0.75rem !important;">
+                        <div class="col-sm-12" id="submitBtnDiv">
+                            <button type="button" id="submitBtn" class="btn btn-block btn-info" disabled>
+                                Verify Code
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-group row" style="margin-bottom: 0 !important;">
+                        <div class="col-sm-12" style="text-align: center; font-size: 15px;" id="resendCodeLinkDiv">
+                            <a href="" class="a_link" id="resendCodeLink">Resend Code</a>
+                        </div>
+                        <div class="col-sm-12" id="successMsgDiv">
+                            <div class="alert alert-success col-sm-12">
+                                <span id="successMsg" class="text-success small">
+
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-sm-12" id="errorMsgDiv">
+                            <div class="alert alert-danger col-sm-12">
+                                <span id="errorMsg" class="small">
+
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="messageModal" tabindex="-1" role="dialog" aria-labelledby="messageModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+
+            <div class="modal-header text-white">
+                <h4 class="modal-title text-dark">
+                    <i class="fas fa-exclamation-triangle"></i> Message
+                </h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <div class="modal-body text-center">
+                <p id="warningMessage"></p>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-info" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="content-wrapper p-sm-5" xmlns="http://www.w3.org/1999/html">
+    <h3>
+        <i class="fa fa-edit"></i> @ViewData["Title"]
+    </h3>
+    <div class="row">
+        <div class="col-md-3">
+            <ul class="nav nav-pills flex-column">
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" id="profile" href="#">
+                        1. Principal Member Main Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" id="profile" href="#">
+                        2. Principal Member Employment Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" id="profile" href="#">
+                        3. Supporting Documents <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active text-dark" style="background-color: #ffc107;" id="change-password">
+                        4. Beneficiaries Details
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <div class="col-md-9">
+            <div id="toastr-container"></div>
+            <div class="row">
+                <div class="col-md-9">
+                    <div class="card card-light">
+                        <div class="card-header">
+                            <h3 class="card-title">Beneficiary's Personal Details</h3>
+                        </div>
+                        <div class="form-horizontal">
+                            <div class="card-body">
+                                <div class="col-lg-12" id="card">
+                                    
+                                    <div id="formOverlay" class="form-overlay">
+                                        <div class="spinner-content">
+                                            <div class="custom-spinner"></div>
+                                            <div class="loading-text mt-3">
+                                                <h5>Sending Verification Code...</h5>
+                                                <p class="mb-0">Please wait a moment</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div id="formSavingOverlay" class="form-overlay">
+                                        <div class="spinner-content">
+                                            <div class="custom-spinner"></div>
+                                            <div class="loading-text mt-3">
+                                                <h5>Saving Claim...</h5>
+                                                <p class="mb-0">Please wait a moment</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="card-body p-0">
+                                        <div class="alert alert-info p-2 text-sm">
+                                            <strong>Instruction:</strong><br>
+                                            Please complete the required information in each tab below:<br>
+                                            <ul class="mb-2 pt-2">
+                                                <li>
+                                                    <strong>Contact Details Tab:</strong>
+                                                    Provide the beneficiary's valid contact information including address, email, phone number, city and country.
+                                                </li>
+                                                <li>
+                                                    <strong>Bank Details Tab:</strong>
+                                                    Enter the beneficiary's correct bank information for payments. This should include the bank name, branch, and account number for each one of the two currencies (USD and ZWG).
+                                                </li>
+                                            </ul>
+                                            <strong>Note:</strong> Both tabs must be completed before you can continue.
+                                        </div>
+                                        <ul class="nav nav-tabs nav-fill" id="myTab" role="tablist">
+                                            <li class="nav-item" role="presentation" style="@(!isMemberClaimType ? "display:none;" : "")">
+                                                <a class="nav-link navLink active" id="deceased-personal-tab" data-toggle="tab"
+                                                   href="#deceased-personal" role="tab">
+                                                    Personal Details
+                                                </a>
+                                            </li>
+                                            <li class="nav-item" role="presentation" style="@(isMemberClaimType ? "display:none;" : "")">
+                                                <a class="nav-link navLink" id="personal-tab" data-toggle="tab"
+                                                   href="#personal" role="tab">
+                                                    Personal Details
+                                                </a>
+                                            </li>
+                                            <li class="nav-item" role="presentation" id="contact-tab1">
+                                                <a class="nav-link navLink" id="contact-tab" data-toggle="tab"
+                                                   href="#contact" role="tab">
+                                                    Contact Details
+                                                </a>
+                                            </li>
+                                            <li class="nav-item" role="presentation">
+                                                <a class="nav-link navLink" id="bank-tab" data-toggle="tab" href="#bank"
+                                                   role="tab">
+                                                    Bank Details
+                                                </a>
+                                            </li>
+                                            <li class="nav-item" role="presentation">
+                                                <a class="nav-link navLink" id="approvals-tab" data-toggle="tab"
+                                                   href="#approvals" role="tab">
+                                                    Verification
+                                                </a>
+                                            </li>
+                                        </ul>
+
+                                        <!-- Tab panes -->
+                                        <div class="tab-content" id="myTabContent">
+
+                                            <!-- Deceased Personal Details Tab -->
+                                            <div class="tab-pane fade show active" id="deceased-personal" role="tabpanel" style="@(!isMemberClaimType ? "display:none;" : "")">
+                                                <div class="form-section">
+                                                    <h4 class="section-title">Personal Information</h4>
+                                                    <form id="deceasedPersonalForm">
+                                                        <div class="form-row">
+                                                            <div class="col-sm-2">
+                                                                <h6 class="mb-0 text-sm required-field">
+                                                                    <strong>Nationality</strong>
+                                                                </h6>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                <input disabled
+                                                                       type="text"
+                                                                       id="DeceasedNationalityCode"
+                                                                       name="DeceasedNationalityCode"
+                                                                       class="form-control form-control-sm">
+                                                            </div>
+                                                            <div class="col-sm-2">
+                                                                <h6 class="mb-0 text-sm required-field">
+                                                                    <strong>ID Number:</strong>
+                                                                </h6>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                <input disabled
+                                                                       type="text"
+                                                                       name="IdNumber"
+                                                                       id="DeceasedIdNumber"
+                                                                       class="form-control form-control-sm">
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-row">
+                                                            <div class="col-sm-2">
+                                                                <h6 class="mb-0 text-sm required-field">
+                                                                    <strong>First Name:</strong>
+                                                                </h6>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                <input name="FirstName"
+                                                                       type="text"
+                                                                       class="form-control form-control-sm"
+                                                                       id="DeceasedFirstName" disabled/>
+                                                            </div>
+                                                            <div class="col-sm-2">
+                                                                <h6 class="mb-0 text-sm required-field">
+                                                                    <strong>Title:</strong>
+                                                                </h6>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                <input name="DeceasedTitle" type="text"
+                                                                       class="form-control form-control-sm"
+                                                                       id="DeceasedTitle" disabled>
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-row">
+                                                            <div class="col-sm-2">
+                                                                <h6 class="mb-0 text-sm required-field">
+                                                                    <strong>Last Name:</strong>
+                                                                </h6>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                <input name="DeceasedLastName"
+                                                                       type="text" class="form-control form-control-sm"
+                                                                       id="DeceasedLastName" disabled>
+                                                            </div>
+                                                            <div class="col-sm-2">
+                                                                <h6 class="mb-0 text-sm required-field">
+                                                                    <strong>Relationship Type:</strong>
+                                                                </h6>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                <input name="DeceasedRelationshipType"
+                                                                       type="text"
+                                                                       class="form-control form-control-sm"
+                                                                       id="DeceasedRelationshipType" disabled>
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-row">
+                                                            <div class="col-sm-2">
+                                                                <h6 class="mb-0 text-sm required-field">
+                                                                    <strong>Citizenship:</strong>
+                                                                </h6>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                <input name="DeceasedCitizenshipCode"
+                                                                       type="text"
+                                                                       class="form-control form-control-sm"
+                                                                       id="DeceasedCitizenshipCode" disabled>
+                                                            </div>
+                                                            <div class="col-sm-2">
+                                                                <h6 class="mb-0 text-sm required-field">
+                                                                    <strong>Date of Birth:</strong>
+                                                                </h6>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                <input name="DeceasedDateOfBirth"
+                                                                       type="text" disabled
+                                                                       class="form-control form-control-sm datepicker"
+                                                                       id="DeceasedDateOfBirth"/>
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-row">
+                                                            <div class="col-sm-2">
+                                                                <h6 class="mb-0 text-sm required-field">
+                                                                    <strong>Gender:</strong>
+                                                                </h6>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                <input name="DeceasedGender"
+                                                                       type="text"
+                                                                       class="form-control form-control-sm"
+                                                                       id="DeceasedGender" disabled>
+                                                            </div>
+                                                            <div class="col-sm-2">
+                                                                <h6 class="mb-0 text-sm required-field">
+                                                                    <strong>Marital Status:</strong>
+                                                                </h6>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                <input name="DeceasedMaritalStatusCode"
+                                                                       type="text"
+                                                                       class="form-control form-control-sm"
+                                                                       id="DeceasedMaritalStatusCode" disabled>
+                                                            </div>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                                <!-- Navigation for Personal Details Tab -->
+                                                <div class="tab-navigation">
+                                                    @*     <div></div> <!-- Empty div to push Next button to the right --> *@
+                                                    @*     <button type="button" class="btn btn-link btn-sm btn-nav" id="nextToDeceasedContact"> *@
+                                                    @*         Next <i class="fas fa-arrow-right ml-2"></i> *@
+                                                    @*     </button> *@
+                                                </div>
+                                            </div>
+
+                                            <!-- Personal Details Tab -->
+                                            <div class="tab-pane fade" id="personal" role="tabpanel" style="@(isMemberClaimType ? "display:none;" : "")">
+                                                <div class="form-section">
+                                                    <h4 class="section-title">Personal Information</h4>
+                                                    <form id="personalForm">
+                                                        <div class="form-row">
+                                                            <div class="col-sm-2">
+                                                                <h6 class="mb-0 text-sm required-field">
+                                                                    <strong>Nationality</strong>
+                                                                </h6>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                @Html.DropDownList("NationalityCode",
+                                                                    Model.NationalitiesElements,
+                                                                    "Select Nationality",
+                                                                    new
+                                                                    {
+                                                                        @class = "form-control form-control-sm",
+                                                                        id = "NationalityCode",
+                                                                        name = "NationalityCode"
+                                                                    })
+                                                                <span class="error-message" id="NationalityCode-error"></span>
+                                                            </div>
+                                                            <div class="col-sm-2">
+                                                                <h6 class="mb-0 text-sm required-field">
+                                                                    <strong>ID Number:</strong>
+                                                                </h6>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                <input name="IdNumber" placeholder="ID Number"
+                                                                       type="text" class="form-control form-control-sm"
+                                                                       id="IdNumber">
+                                                                <span class="error-message" id="IdNumber-error"></span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-row">
+                                                            <div class="col-sm-2">
+                                                                <h6 class="mb-0 text-sm required-field">
+                                                                    <strong>First Name:</strong>
+                                                                </h6>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                <input name="FirstName" placeholder="First Name"
+                                                                       type="text" class="form-control form-control-sm"
+                                                                       id="FirstName"/>
+                                                                <span class="error-message" id="FirstName-error"></span>
+                                                            </div>
+                                                            <div class="col-sm-2">
+                                                                <h6 class="mb-0 text-sm required-field">
+                                                                    <strong>Title:</strong>
+                                                                </h6>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                @Html.DropDownList("Title",
+                                                                    Model.TitlesElements, "Select Title",
+                                                                    new
+                                                                    {
+                                                                        @class = "form-control form-control-sm bg-white",
+                                                                        id = "Title",
+                                                                        name = "Title"
+                                                                    })
+                                                                <span class="error-message" id="Title-error"></span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-row">
+                                                            <div class="col-sm-2">
+                                                                <h6 class="mb-0 text-sm required-field">
+                                                                    <strong>Last Name:</strong>
+                                                                </h6>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                <input name="LastName" placeholder="Last Name"
+                                                                       type="text" class="form-control form-control-sm"
+                                                                       id="LastName">
+                                                                <span class="error-message" id="LastName-error"></span>
+                                                            </div>
+                                                            <div class="col-sm-2">
+                                                                <h6 class="mb-0 text-sm required-field">
+                                                                    <strong>Relationship Type:</strong>
+                                                                </h6>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                @Html.DropDownList("RelationshipType",
+                                                                    Model.RelationshipTypesElements,
+                                                                    "Select Relationship To Principal Member",
+                                                                    new
+                                                                    {
+                                                                        @class = relationshipClass,
+                                                                        id = "RelationshipType",
+                                                                        name = "RelationshipType"
+                                                                    })
+                                                                <span class="error-message" id="RelationshipType-error">
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-row">
+                                                            <div class="col-sm-2">
+                                                                <h6 class="mb-0 text-sm required-field">
+                                                                    <strong>Citizenship:</strong>
+                                                                </h6>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                @Html.DropDownList("CitizenshipCode",
+                                                                    Model.CitizenshipElements,
+                                                                    "Select Citizenship",
+                                                                    new
+                                                                    {
+                                                                        @class = "form-control form-control-sm bg-white",
+                                                                        id = "CitizenshipCode",
+                                                                        name = "CitizenshipCode"
+                                                                    })
+                                                                <span class="error-message" id="CitizenshipCode-error">
+                                                                </span>
+                                                            </div>
+                                                            <div class="col-sm-2">
+                                                                <h6 class="mb-0 text-sm required-field">
+                                                                    <strong>Date of Birth:</strong>
+                                                                </h6>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                <input name="DateOfBirth" placeholder="Date of Birth"
+                                                                       type="text"
+                                                                       class="form-control form-control-sm datepicker"
+                                                                       id="DateOfBirth"/>
+                                                                <span class="error-message" id="DateOfBirth-error"></span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-row">
+                                                            <div class="col-sm-2">
+                                                                <h6 class="mb-0 text-sm required-field">
+                                                                    <strong>Gender:</strong>
+                                                                </h6>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                @Html.DropDownList("Gender",
+                                                                    Model.GenderElements,
+                                                                    "Select Gender",
+                                                                    new
+                                                                    {
+                                                                        @class = "form-control form-control-sm bg-white",
+                                                                        id = "Gender",
+                                                                        name = "Gender"
+                                                                    })
+                                                                <span class="error-message" id="Gender-error"></span>
+                                                            </div>
+                                                            <div class="col-sm-2">
+                                                                <h6 class="mb-0 text-sm required-field">
+                                                                    <strong>Marital Status:</strong>
+                                                                </h6>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                @Html.DropDownList("MaritalStatusCode",
+                                                                    Model.MaritalStatusesElements,
+                                                                    "Select Marital Status",
+                                                                    new
+                                                                    {
+                                                                        @class = "form-control form-control-sm bg-white",
+                                                                        id = "MaritalStatusCode",
+                                                                        name = "MaritalStatusCode"
+                                                                    })
+                                                                <span class="error-message" id="MaritalStatusCode-error">
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                                <!-- Navigation for Personal Details Tab -->
+                                                @* <div class="tab-navigation"> *@
+                                                @*     <div></div> *@
+                                                @*     <button type="button" *@
+                                                @*             class="btn btn-link btn-sm btn-nav" *@
+                                                @*             id="nextToContact"> *@
+                                                @*         Next <i class="fas fa-arrow-right ml-2"></i> *@
+                                                @*     </button> *@
+                                                @* </div> *@
+                                            </div>
+
+                                            <!-- Contact Details Tab -->
+                                            <div class="tab-pane fade" id="contact" role="tabpanel">
+                                                <div class="form-section">
+                                                    <h4 class="section-title">Contact Information</h4>
+                                                    <form id="contactForm">
+                                                        <input type="hidden" id="Address3" name="Address3" value=" "/>
+                                                        <input type="hidden" value="Harare" id="RegionCode"
+                                                               name="RegionCode">
+                                                        <input type="hidden" id="TelephoneNumber" name="TelephoneNumber"
+                                                               value=" "/>
+                                                        <div class="form-row">
+                                                            <div class="col-sm-4">
+                                                                <h6 class="mb-0 text-sm required-field">
+                                                                    <strong>Address</strong>
+                                                                </h6>
+                                                            </div>
+                                                            <div class="form-group col-sm-8">
+                                                                <input type="text" class="form-control form-control-sm"
+                                                                       id="Address1" placeholder="Address"
+                                                                       name="Address1">
+                                                                <span class="error-message" id="Address1-error"></span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-row">
+                                                            <div class="col-sm-4">
+                                                                <h6 class="mb-0 text-sm required-field"></h6>
+                                                            </div>
+                                                            <div class="form-group col-sm-8">
+                                                                <input type="text" class="form-control form-control-sm"
+                                                                       id="Address2" placeholder="Address 2"
+                                                                       name="Address2">
+                                                                <span class="error-message" id="Address2-error"></span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-row">
+                                                            <div class="col-sm-4">
+                                                                <h6 class="mb-0 text-sm required-field">
+                                                                    <strong>Country</strong>
+                                                                </h6>
+                                                            </div>
+                                                            <div class="form-group col-sm-8">
+                                                                @Html.DropDownList("CountryCode", Model.AllCountries, "Select Country", new { @class = "form-control form-control-sm bg-white", id = "CountryCode", name = "CountryCode" })
+                                                                <span class="error-message" id="CountryCode-error"></span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-row">
+                                                            <div class="col-sm-4">
+                                                                <h6 class="mb-0 text-sm required-field">
+                                                                    <strong>City</strong>
+                                                                </h6>
+                                                            </div>
+                                                            <div class="form-group col-sm-8">
+                                                                @Html.DropDownList("TownCode", Model.AllCities, "Select City", new { @class = "form-control form-control-sm bg-white", id = "TownCode", name = "TownCode" })
+                                                                <span class="error-message" id="TownCode-error"></span>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="form-row">
+                                                            <div class="col-sm-4">
+                                                                <h6 class="mb-0 text-sm">
+                                                                    <strong>Email</strong>
+                                                                </h6>
+                                                            </div>
+                                                            <div class="form-group col-sm-8">
+                                                                <input type="text" class="form-control form-control-sm"
+                                                                       id="EmailAddress" name="EmailAddress"/>
+                                                                @* <span class="error-message" id="EmailAddress-error"></span> *@
+                                                                <div class="invalid-email text-sm text-danger col-sm-12">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-row">
+                                                            <div class="col-sm-4">
+                                                                <h6 class="mb-0 text-sm required-field">
+                                                                    <strong>Mobile Number</strong>
+                                                                </h6>
+                                                            </div>
+                                                            <div class="col-sm-8">
+                                                                <input type="text" class="form-control form-control-sm"
+                                                                       id="MobileNumber" placeholder="Mobile Number"
+                                                                       name="MobileNumber"/>
+                                                                <span class="error-message" id="MobileNumber-error"></span>
+                                                                <span class="text-danger text-xs">
+                                                                    Please make sure the phone number is valid, active, and associated with a phone that is within your reach.
+                                                                </span>
+                                                                <span class="text-danger text-xs"
+                                                                      id="mobileNumberErrorMessage">
+                                                                    Please enter digits only
+                                                                </span>
+                                                                <span class="text-xs text-danger"
+                                                                      id="mobileNumberLengthErrorMessage">
+                                                                    Mobile number length must not be greater than 10 digits
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                    </form>
+                                                </div>
+
+                                                <!-- Navigation for Contact Details Tab -->
+                                                @* <div class="tab-navigation"> *@
+                                                @*     <button type="button" class="btn btn-link btn-sm btn-nav" id="prevToPersonal"> *@
+                                                @*         <i class="fas fa-arrow-left mr-2"></i> Previous *@
+                                                @*     </button> *@
+                                                @*     <button type="button" class="btn btn-link btn-sm btn-nav" id="nextToBank"> *@
+                                                @*         Next <i class="fas fa-arrow-right ml-2"></i> *@
+                                                @*     </button> *@
+                                                @* </div> *@
+                                            </div>
+
+                                            <!-- Bank Details Tab -->
+                                            <div class="tab-pane fade" id="bank" role="tabpanel">
+                                                <div class="form-section mb-0">
+                                                    <h4 class="section-title">ZWG Banking Details</h4>
+                                                    <form id="bankForm">
+                                                        <div class="form-row">
+                                                            <div class="col-sm-2">
+                                                                <h6 class="mb-0 text-sm required-field">
+                                                                    <strong>Bank Name:</strong>
+                                                                </h6>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                @Html.DropDownList("BankCode",
+                                                                    Model.BanksDropDownElements,
+                                                                    "Select Bank Name",
+                                                                    new
+                                                                    {
+                                                                        @class = "form-control form-control-sm bg-white",
+                                                                        id = "BankCode",
+                                                                        name = "BankCode"
+                                                                    })
+                                                                <span class="error-message" id="BankCode-error"></span>
+                                                            </div>
+                                                            <div class="col-sm-2">
+                                                                <h6 class="mb-0 text-sm required-field">
+                                                                    <strong>Branch:</strong>
+                                                                </h6>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                <select name="BranchCode" id="BranchCode"
+                                                                        class="form-control form-control-sm bg-white">
+                                                                    <option value="">Select Bank First</option>
+                                                                </select>
+                                                                <span class="error-message" id="Branch-error"></span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-row">
+                                                            <div class="col-sm-2">
+                                                                <h6 class="mb-0 text-sm required-field">
+                                                                    <strong>Account Name:</strong>
+                                                                </h6>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                <input name="AccountName"
+                                                                       class="form-control form-control-sm bg-white"
+                                                                       id="AccountName"/>
+                                                                <span id="AccountNameErrorMessage"
+                                                                      class="text-danger text-sm">
+                                                                    You are only allowed to enter letters.
+                                                                </span>
+                                                                <span class="error-message" id="AccountName-error">
+                                                                </span>
+                                                            </div>
+                                                            <div class="col-sm-2">
+                                                                <h6 class="mb-0 text-sm required-field">
+                                                                    <strong>Account Number:</strong>
+                                                                </h6>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                <input name="AccountNumber"
+                                                                       class="form-control form-control-sm bg-white"
+                                                                       id="AccountNumber"/>
+                                                                <span id="AccountNumberErrorMessage"
+                                                                      class="text-danger text-sm">
+                                                                    Please enter numbers only
+                                                                </span>
+                                                                <span class="error-message" id="AccountNumber-error">
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-row">
+                                                            <div class="col-sm-2">
+                                                                <h6 class="mb-0 text-sm required-field">
+                                                                    <strong>Currency:</strong>
+                                                                </h6>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                <input name="Currency" value="ZWG" readonly=""
+                                                                       class="form-control form-control-sm bg-white"
+                                                                       id="Currency"/>
+                                                                <span class="error-message" id="Currency-error"></span>
+                                                            </div>
+                                                        </div>
+
+                                                        @* <hr style="background-color: #17a2b8 !important;"/> *@
+                                                        @* <div class="row"> *@
+                                                        @*     <label class="col-sm-2 col-form-label"> *@
+                                                        @*     </label> *@
+                                                        @*     <div class="form-group col-sm-10 small" *@
+                                                        @*          style="margin-bottom: 0 !important;"> *@
+                                                        @*         <div class="container float-container"> *@
+                                                        @*             <input type="checkbox" id="declaredEmployment" *@
+                                                        @*                    name="DeclaredEmployment"> *@
+                                                        @*             <label for="float1" *@
+                                                        @*                    style="font-weight: normal !important;"> *@
+                                                        @*                 I hereby certify that the Information I have *@
+                                                        @*                 provided is correct and *@
+                                                        @*                 accurate and I am aware that giving false *@
+                                                        @*                 Information shall render me *@
+                                                        @*                 liable to prosecution. *@
+                                                        @*             </label> *@
+                                                        @*         </div> *@
+                                                        @*     </div> *@
+                                                        @* </div> *@
+                                                        @* <div class="row"> *@
+                                                        @*     <div class="col-sm-2 col-form-label"> *@
+                                                        @*     </div> *@
+                                                        @*     <div class="text-center col-sm-10"> *@
+                                                        @*         <button type="button" *@
+                                                        @*                 class="btn btn-primary btn-submit btn-block" *@
+                                                        @*                 id="submitAllForms"> *@
+                                                        @*             <i class="fas fa-paper-plane mr-2"></i>Add *@
+                                                        @*             Beneficiary *@
+                                                        @*         </button> *@
+                                                        @*     </div> *@
+                                                        @* </div> *@
+                                                    </form>
+                                                </div>
+                                                <div class="form-section pt-0 pb-3" id="usdFormSection">
+                                                    <h4 class="section-title">USD Banking Details</h4>
+                                                    <form id="usdBankForm">
+                                                        <div class="form-row">
+                                                            <div class="col-sm-2">
+                                                                <h6 class="mb-0 text-sm required-field">
+                                                                    <strong>Bank Name:</strong>
+                                                                </h6>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                @Html.DropDownList("usdBankCode",
+                                                                    Model.BanksDropDownElements,
+                                                                    "Select Bank Name",
+                                                                    new
+                                                                    {
+                                                                        @class = "form-control form-control-sm bg-white",
+                                                                        id = "usdBankCode",
+                                                                        name = "usdBankCode"
+                                                                    })
+                                                                <span class="error-message" id="usdBankCode-error">
+                                                                </span>
+                                                            </div>
+                                                            <div class="col-sm-2">
+                                                                <h6 class="mb-0 text-sm required-field">
+                                                                    <strong>Branch:</strong>
+                                                                </h6>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                <select name="usdBranchCode" id="usdBranchCode"
+                                                                        class="form-control form-control-sm bg-white">
+                                                                    <option value="">Select Bank First</option>
+                                                                </select>
+                                                                <span class="error-message" id="usdBranch-error"></span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-row">
+                                                            <div class="col-sm-2">
+                                                                <h6 class="mb-0 text-sm required-field">
+                                                                    <strong>Account Name:</strong>
+                                                                </h6>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                <input name="usdAccountName"
+                                                                       class="form-control form-control-sm bg-white"
+                                                                       id="usdAccountName"/>
+                                                                <span id="usdAccountNameErrorMessage"
+                                                                      class="text-danger text-sm">
+                                                                    You are only allowed to enter letters.
+                                                                </span>
+                                                                <span class="error-message" id="usdAccountName-error">
+                                                                </span>
+                                                            </div>
+                                                            <div class="col-sm-2">
+                                                                <h6 class="mb-0 text-sm required-field">
+                                                                    <strong>Account Number:</strong>
+                                                                </h6>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                <input name="usdAccountNumber"
+                                                                       class="form-control form-control-sm bg-white"
+                                                                       id="usdAccountNumber"/>
+                                                                <span id="usdAccountNumberErrorMessage"
+                                                                      class="text-danger text-sm">
+                                                                    Please enter numbers only
+                                                                </span>
+                                                                <span class="error-message" id="usdAccountNumber-error">
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-row">
+                                                            <div class="col-sm-2">
+                                                                <h6 class="mb-0 text-sm required-field">
+                                                                    <strong>Currency:</strong>
+                                                                </h6>
+                                                            </div>
+                                                            <div class="form-group col-md-4">
+                                                                <input name="usdCurrency" value="USD" readonly=""
+                                                                       class="form-control form-control-sm bg-white"
+                                                                       id="usdCurrency"/>
+                                                                <span class="error-message" id="usdCurrency-error"></span>
+                                                            </div>
+                                                        </div>
+
+                                                        <hr style="background-color: #17a2b8 !important;"/>
+                                                        <div class="row" id="addBeneficiaryDetails">
+                                                            <div class="col-sm-2 col-form-label"></div>
+                                                            <div class="text-center col-sm-10">
+                                                                <button type="button"
+                                                                        class="btn btn-primary btn-submit btn-block"
+                                                                        id="submitAllForms">
+                                                                    <i class="fas fa-paper-plane mr-2"></i>
+                                                                    Add Beneficiary Details
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                                <!-- Navigation for Bank Details Tab -->
+                                                @* <div class="tab-navigation"> *@
+                                                @*     <button type="button" class="btn btn-link btn-sm btn-nav" id="prevToContact"> *@
+                                                @*         <i class="fas fa-arrow-left mr-2"></i> Previous *@
+                                                @*     </button> *@
+                                                @*     <button type="button" class="btn btn-link btn-sm btn-nav" id="nextToApprovals"> *@
+                                                @*         Next <i class="fas fa-arrow-right ml-2"></i> *@
+                                                @*     </button> *@
+                                                @* </div> *@
+                                            </div>
+
+                                            <!-- Approvals Tab -->
+                                            <div class="tab-pane fade" id="approvals" role="tabpanel">
+                                                <div class="table-container">
+                                                    <h4 class="section-title mb-3">
+                                                        Verify Added Beneficiaries
+                                                        <button
+                                                            class="btn btn-link btn-sm pull-right"
+                                                            id="addAnotherBeneficiary">
+                                                            Add Another Beneficiary <i class="fas fa-plus"></i>
+                                                        </button>
+                                                    </h4>
+                                                    <div id="approvalContent">
+                                                        <div class="empty-state text-center">
+                                                            <i class="fas fa-inbox fa-3x mb-3 text-muted"></i>
+                                                            <p class="text-sm">No beneficiaries have been added yet. Please complete and
+                                                                add the forms to see them here.</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="form-row">
+                                                    <div class="form-group col-md-12 small" style="margin-bottom: 0 !important;">
+                                                        <input type="checkbox" id="declaredEmployment" name="DeclaredEmployment" class="declared-employment-checkbox">
+                                                        <label for="declaredEmployment" class="declared-employment">
+                                                            I hereby certify that the Information I have
+                                                            provided is correct and
+                                                            accurate and I am aware that giving false
+                                                            Information shall render me
+                                                            liable to prosecution.
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                                <div class="tab-navigation">
+                                                    @* <button type="button" class="btn btn-link btn-sm btn-nav" id="prevToBank"> *@
+                                                    @*     <i class="fas fa-arrow-left mr-2"></i> Previous *@
+                                                    @* </button> *@
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="form-row">
+                <a asp-controller="NonMemberClaimRegistration" asp-action="Close" class="btn btn-warning btn-md mr-1">
+                    Cancel
+                </a>
+                <form asp-controller="NonMemberClaimRegistration" asp-action="SaveClaimRegistration" method="post"
+                      id="nonMemberClaimRegistrationForm">
+                    <button type="submit" value="submit" disabled class="btn btn-info btn-md" id="nonMemberClaimSubmit">
+                        Submit <i class="fas fa-paper-plane"></i>
+                    </button>
+                </form>
+                @* <a asp-controller="NonMemberClaimRegistration" *@
+                @*    asp-action="UploadNonMemberClaimRegistrationDocuments" *@
+                @*    class="btn btn-info btn-md"> *@
+                @*     <i class="fas fa-step-backward"></i> Previous *@
+                @* </a> *@
+                @* <button type="submit" class="btn btn-info btn-md" disabled="true" id="btnMainDetailsNext"> *@
+                @*     Next <i class="fas fa-step-forward"></i> *@
+                @* </button> *@
+            </div>
+            @* </form> *@
+        </div>
+    </div>
+</div>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.bundle.min.js"></script>
+<script src="http://code.jquery.com/ui/1.10.2/jquery-ui.js"></script>
+<script src="~/js/toastr-notification.js"></script>
+<script>
+    
+    $(window).resize(function () {
+        
+        let windowWidth = $(window).width();
+        
+        if (windowWidth > 1650) {
+
+            $('.verification-inputs input').css({
+                width: '45px',
+                height: '45px'
+            });
+            
+        } else if (windowWidth > 1480) {
+            
+            $('.verification-inputs input').css({
+                width: '40px',
+                fontSize: '12px',
+                height: '40px'
+            });
+        } else if (windowWidth > 1300) {
+            
+            $('.verification-inputs input').css({
+                width: '35px',
+                fontSize: '12px',
+                height: '35px'
+            });
+        } else if (windowWidth > 1150) {
+            
+            $('.verification-inputs input').css({
+                width: '30px',
+                fontSize: '12px',
+                height: '30px'
+            });
+        }
+    });
+        
+    let $input = $('input');
+    let submissionData = [];
+    let $title = $('#Title');
+    let $gender = $('#Gender');
+    let $idNumber = $("#IdNumber");
+    let $townCode = $('#TownCode');
+    let $address1 = $("#Address1");
+    let $address2 = $("#Address2");
+    let $address3 = $("#Address3");
+    let $lastName = $("#LastName");
+    let $firstName = $("#FirstName");
+    let $regionCode = $('#RegionCode');
+    let $dateOfBirth = $("#DateOfBirth");
+    let $countryCode = $('#CountryCode');
+    let $personalTab = $('#personal-tab');
+    let $emailAddress = $("#EmailAddress");
+    let $mobileNumber = $("#MobileNumber");
+    let $messageModal = $("#messageModal");
+    let $warningMessage = $("#warningMessage");
+    let $submitAllForms = $('#submitAllForms');
+    let $citizenshipCode = $('#CitizenshipCode');
+    let $dobErrorMessage = $("#dobErrorMessage");
+    let $approvalContent = $('#approvalContent');
+    let $nationalityCode = $('#NationalityCode');
+    let $relationshipType = $("#RelationshipType");
+    let $tabsCollection = $('a[data-toggle="tab"]');
+    let $maritalStatusCode = $('#MaritalStatusCode');
+    let $btnMainDetailsNext = $('#btnMainDetailsNext');
+    let $dobGreaterErrorMessage = $("#dobGreaterErrorMessage");
+    let $contributorsChildSubmit = $('#contributorsChildSubmit');
+    let isMemberClaimType = @isMemberClaimType.ToString().ToLower();
+    
+    function showFormOverlay() {
+        $('#formOverlay').addClass('show');
+    }
+
+    function hideAllOverlays() {
+        $('#formOverlay').removeClass('show');
+    }
+    
+    function showSavingFormOverlay() {
+        $('#formSavingOverlay').addClass('show');
+    }
+
+    function hideSavingFormOverlay() {
+        $('#formSavingOverlay').removeClass('show');
+    }
+
+    $(document).ready(function () {
+
+        $btnMainDetailsNext.prop('disabled', true);
+
+        $('#addAnotherBeneficiary').click(function () {
+            clearAllForms();
+            $personalTab.click();
+            $("#personal, #contact, #bank, #deceased-personal")
+                .find('input, select')
+                .removeClass('validation-success');
+        });
+
+        if (isMemberClaimType) {
+            $("#deceased-personal-tab").tab('show');
+        } else {
+            $("#personal-tab").tab('show');
+
+            let selectedRelationship = '@selectedRelationship';
+            
+            if (selectedRelationship) {
+
+                $('#RelationshipType option').filter(function() {
+                    selectedRelationship = selectedRelationship === 'Other' ? 'Executor' : selectedRelationship;
+                    return selectedRelationship === $(this).text();
+                }).prop('selected', true);
+            } else
+                $('#RelationshipType')
+                    .prop("disabled", false)
+                    .removeClass("disabled-element");
+        }
+
+        function getFormIdTabId(tabIdFirstName) {
+
+            let allTabsForms = $('.tab-pane form');
+            return allTabsForms.filter(function() {
+                return this.id.startsWith(tabIdFirstName);
+            });
+        }
+
+        $tabsCollection.on('click', function (e) {
+
+            let tabId = $(this).attr('id');
+            
+            if (tabId === 'personal-tab' && submissionData.length > 0) {
+
+                $("#Gender, #CitizenshipCode, #RelationshipType")
+                    .prop("disabled", false)
+                    .removeClass("disabled-element");
+                
+                $('.nav-tabs .nav-link').each(function () {
+                    $(this)
+                        .removeClass('disabled')
+                        .removeAttr('tabindex')
+                        .removeAttr('aria-disabled');
+                });
+            }
+
+            let currentlyActiveTabId = $('.nav-tabs .nav-link.active').attr('id');
+            let currentlyActiveTabIdPart = currentlyActiveTabId.split('-')[0];
+
+            let form = getFormIdTabId(currentlyActiveTabIdPart);
+
+            let usdForm = null;
+            let formId = form.attr('id');
+
+            let targetedTabId = $(this).attr('id');
+
+            if (targetedTabId === 'personal-tab') {
+                $("#personal, #contact, #bank, #deceased-personal")
+                        .find('input, select')
+                    .removeClass('validation-success');
+            }
+
+            if (formId) {
+                validateRegistrationForm(formId);
+            }
+
+            if (formId !== undefined && formId.toLowerCase().includes('bank')) {
+                validateRegistrationForm('usdBankForm');
+                usdForm = $('#usdBankForm');
+            }
+
+            if (form.find('.validation-error').length > 0 || (usdForm && usdForm.find('.validation-error').length > 0)) {
+                e.preventDefault();
+                return false;
+            }
+
+            e.preventDefault();
+            if (!$(this).hasClass('active')) {
+                $(this).tab('show');
+                if (targetedTabId === 'approvals-tab') {
+                    $submitAllForms.click();
+                }
+            }
+        });
+
+        // Form validation and completion tracking
+        function validateForm(formId) {
+
+            const form = $('#' + formId)[0];
+
+            if (form && form.checkValidity()) {
+                return form.checkValidity();
+            }
+            return false;
+        }
+
+        function markTabCompleted(tabId) {
+            $('#' + tabId + '-tab').addClass('completed');
+        }
+
+        // Monitor form completion
+        $('input, select, textarea').on('blur change', function () {
+            const form = $(this).closest('form');
+            const formId = form.attr('id');
+
+            if (validateForm(formId)) {
+                const tabId = form.closest('.tab-pane').attr('id');
+                markTabCompleted(tabId);
+            }
+        });
+
+        // Submit all forms
+        $submitAllForms.on('click', function () {
+            // Validate all forms
+            const bankValid = validateForm('bankForm');
+            const contactValid = validateForm('contactForm');
+            const usdBankValid = validateForm('usdBankForm');
+            const personalValid = validateForm('personalForm');
+            const consentChecked = true;
+
+            if (!personalValid || !contactValid || !bankValid || !consentChecked || !usdBankValid) {
+
+                $warningMessage.text('Please complete all required fields and accept the consent before submitting.');
+                $messageModal.modal('show');
+                return;
+            }
+            // $submitAllForms.prop('disabled', false);
+
+            // Collect all form data
+            const bankData = $('#bankForm').serializeArray();
+            const contactData = $('#contactForm').serializeArray();
+            const usdBankData = $('#usdBankForm').serializeArray();
+            const personalData = $('#personalForm').serializeArray();
+
+            if (personalData[0]['value'].length === 0 && isMemberClaimType) {
+                personalData.push(
+                    { "name": "FirstName", "value": beneficiaryPerson['principalMemberDetails']['firstName'] },
+                    { "name": "LastName", "value": beneficiaryPerson['principalMemberDetails']['surname'] },
+                    { "name": "NationalityCode", "value": beneficiaryPerson['principalMemberDetails']['nationalityCode'] },
+                    { "name": "IdNumber", "value": beneficiaryPerson['principalMemberDetails']['idNumber'] },
+                    { "name": "Title", "value": beneficiaryPerson['principalMemberDetails']['title'] },
+                    { "name": "RelationshipType", "value": beneficiaryPerson['principalMemberDetails']['relationshipType'] },
+                    { "name": "CitizenshipCode", "value": beneficiaryPerson['principalMemberDetails']['citizenshipCode'] },
+                    { "name": "DateOfBirth", "value": beneficiaryPerson['principalMemberDetails']['birthDate'] },
+                    { "name": "Gender", "value": beneficiaryPerson['principalMemberDetails']['gender'] },
+                    { "name": "MaritalStatusCode", "value": beneficiaryPerson['principalMemberDetails']['maritalStatusCode'] },
+                )
+            }
+
+            // Create submission object
+            const submission = {
+                id: Date.now(),
+                timestamp: new Date().toLocaleString(),
+                personal: {},
+                contact: {},
+                bank: {},
+                usdBank: {}
+            };
+
+            bankData.forEach(item => submission.bank[item.name] = item.value);
+            contactData.forEach(item => submission.contact[item.name] = item.value);
+            usdBankData.forEach(item => {
+                submission.usdBank[item.name] = item.value;
+            });
+            personalData.forEach(item => {
+                submission.personal[item.name] = item.value
+            });
+
+            submissionData.push(submission);
+
+            if (isMemberClaimType) {
+                $('#bank-tab').addClass('disabled-element');
+                $('#contact-tab').addClass('disabled-element');
+                $('#deceased-personal-tab').addClass('disabled-element');
+            }
+
+            // Update approvals tab
+            updateApprovalsTab();
+            clearAllForms();
+
+            // Mark approvals tab as completed
+            markTabCompleted('approvals');
+
+            $('#approvals-tab').tab('show');
+
+            if (isMemberClaimType && submissionData.length === 1) {
+                $('#submitAllForms').prop('disabled', true);
+                $('#addAnotherBeneficiary').prop('disabled', true);
+            }
+
+            $warningMessage.text('Information submitted successfully!');
+            $messageModal.modal('show');
+
+            setTimeout(() => {
+                $messageModal.modal('hide');
+            }, 1750);
+            
+            let tabCounter = 0;
+            $('.nav-tabs .nav-link').each(function () {
+                tabCounter++;
+                
+                if (tabCounter === 5) {
+                    console.log(tabCounter);
+                    return false;
+                }
+                $(this)
+                    .addClass('disabled')
+                    .attr('tabindex', '-1')
+                    .attr('aria-disabled', 'true');
+            });
+            
+            checkFormValidation();
+        });
+
+        function clearAllForms() {
+            $('#bankForm')[0].reset();
+            $('#usdBankForm')[0].reset();
+            $('#contactForm')[0].reset();
+            $('#personalForm')[0].reset();
+        }
+
+        function updateApprovalsTab() {
+
+            if (submissionData.length === 0) {
+                $approvalContent.html(`
+                        <div class="empty-state text-center">
+                            <i class="fas fa-inbox"></i>
+                            <h5>No Submissions Yet</h5>
+                            <p>Complete and submit the forms to see your information here for review.</p>
+                        </div>
+                    `);
+                return;
+            }
+
+            let html = '';
+            submissionData.forEach((submission, index) => {
+                console.log(submission);
+                html += `
+                    <div class="approval-table mb-4">
+                        <div class="section-header d-flex justify-content-between align-items-center">
+                            <span>Submission #${index + 1} - ${submission.timestamp}</span>
+                            <div>
+                                <button class="btn btn-warning btn-sm mr-2" onclick="editSubmission(${submission.id})">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                <button class="btn btn-danger btn-sm" onclick="deleteSubmission(${submission.id})">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </div>
+                        </div>
+                        <div class="p-3">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <h6 class="text-info mb-3">Personal Details</h6>
+                                    <div class="data-row p-2">
+                                        <table>
+                                            <tr>
+                                                <td class="col1">
+                                                    <span class="mb-0 td-text-sm"><strong>Name:</strong></span>
+                                                </td>
+                                                <td class="col2">
+                                                    ${submission['personal']['Title']} ${submission['personal']['FirstName']} ${submission['personal']['LastName']}
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="col1">
+                                                    <span class="mb-0 td-text-sm"><strong>DOB:</strong></span>
+                                                </td>
+                                                <td class="col2">${submission['personal']['DateOfBirth']}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="col1">
+                                                    <span class="mb-0 td-text-sm"><strong>Gender:</strong></span>
+                                                </td>
+                                                <td class="col2">${submission['personal']['Gender']}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="col1">
+                                                    <span class="mb-0 td-text-sm"><strong>ID Number:</strong></span>
+                                                </td>
+                                                <td class="col2">${submission['personal']['IdNumber']}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="col1">
+                                                    <span class="mb-0 td-text-sm">
+                                                        <strong>Nationality:</strong>
+                                                    </span>
+                                                </td>
+                                                <td class="col2">${submission['personal']['NationalityCode']}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="col1">
+                                                    <span class="mb-0 td-text-sm">
+                                                        <strong>Relationship Type:</strong>
+                                                    </span>
+                                                </td>
+                                                <td class="col2">${submission['personal']['RelationshipType']}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="col1">
+                                                    <span class="mb-0 td-text-sm">
+                                                        <strong>Citizenship:</strong>
+                                                    </span>
+                                                </td>
+                                                <td class="col2">${submission['personal']['CitizenshipCode']}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="col1">
+                                                    <span class="mb-0 td-text-sm">
+                                                        <strong>Marital Status:</strong>
+                                                    </span>
+                                                </td>
+                                                <td class="col2">${submission['personal']['MaritalStatusCode']}</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <h6 class="text-info mb-3">Contact Details</h6>
+                                    <div class="data-row p-2">
+                                        <table>
+                                            <tr>
+                                                <td class="col1">
+                                                    <span class="mb-0 td-text-sm"><strong>Address:</strong></span>
+                                                </td>
+                                                <td class="col2">${submission['contact']['Address1']}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="col1">
+                                                    <span class="mb-0 td-text-sm"><strong></strong></span>
+                                                </td>
+                                                <td class="col2">${submission['contact']['Address2']}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="col1">
+                                                    <span class="mb-0 td-text-sm">
+                                                        <strong>Phone Number:</strong>
+                                                    </span>
+                                                </td>
+                                                <td class="col2">${submission['contact']['MobileNumber']}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="col1">
+                                                    <span class="mb-0 td-text-sm"><strong>Email:</strong></span>
+                                                </td>
+                                                <td class="col2">${submission['contact']['EmailAddress']}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="col1">
+                                                    <span class="mb-0 td-text-sm"><strong>City:</strong></span>
+                                                </td>
+                                                <td class="col2">${submission['contact']['TownCode']}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="col1">
+                                                    <span class="mb-0 td-text-sm"><strong>Country:</strong></span>
+                                                </td>
+                                                <td class="col2">${submission['contact']['CountryCode']}</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <h6 class="text-info mb-3">Bank Details</h6>
+                                    <div class="data-row p-2">
+                                        <table>
+                                            <tr>
+                                                <td class="col1">
+                                                    <span class="mb-0 td-text-sm">
+                                                        <strong>ZWG Bank Name:</strong>
+                                                    </span>
+                                                </td>
+                                                <td class="col2">${submission['bank']['BankCode']}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="col1">
+                                                    <span class="mb-0 td-text-sm"><strong>ZWG Branch</strong></span>
+                                                </td>
+                                                <td class="col2">${submission['bank']['BranchCode']}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="col1">
+                                                    <span class="mb-0 td-text-sm">
+                                                        <strong>ZWG Account Name:</strong>
+                                                    </span>
+                                                </td>
+                                                <td class="col2">${submission['bank']['AccountName']}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="col1">
+                                                    <span class="mb-0 td-text-sm">
+                                                        <strong>ZWG A/C:</strong>
+                                                    </span>
+                                                </td>
+                                                <td class="col2">${submission['bank']['AccountNumber']}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="col1">
+                                                    <span class="mb-0 td-text-sm"><strong>Currency:</strong></span>
+                                                </td>
+                                                <td class="col2">${submission['bank']['Currency']}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="col1">
+                                                    <span class="mb-0 td-text-sm"><strong>&nbsp;</strong></span>
+                                                </td>
+                                                <td class="col2">&nbsp;</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="col1">
+                                                    <span class="mb-0 td-text-sm">
+                                                        <strong>USD Bank Name:</strong>
+                                                    </span>
+                                                </td>
+                                                <td class="col2">${submission['usdBank']['usdBankCode']}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="col1">
+                                                    <span class="mb-0 td-text-sm"><strong>USD Branch</strong></span>
+                                                </td>
+                                                <td class="col2">${submission['usdBank']['usdBranchCode']}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="col1">
+                                                    <span class="mb-0 td-text-sm">
+                                                        <strong>USD Account Name:</strong>
+                                                    </span>
+                                                </td>
+                                                <td class="col2">${submission['usdBank']['usdAccountName']}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="col1">
+                                                    <span class="mb-0 td-text-sm">
+                                                        <strong>USD A/C:</strong>
+                                                    </span>
+                                                </td>
+                                                <td class="col2">${submission['usdBank']['usdAccountNumber']}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="col1">
+                                                    <span class="mb-0 td-text-sm"><strong>Currency:</strong></span>
+                                                </td>
+                                                <td class="col2">${submission['usdBank']['usdCurrency']}</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            $approvalContent.html(html);
+        }
+
+        // Global functions for edit and delete
+        window.editSubmission = function (id) {
+
+            $('#bank-tab').removeClass('disabled-element');
+            $('#contact-tab').removeClass('disabled-element');
+            $('#deceased-personal-tab').removeClass('disabled-element');
+
+            $('.nav-tabs .nav-link').each(function () {
+                $(this)
+                    .removeClass('disabled')
+                    .removeClass('completed')
+                    .removeAttr('tabindex')
+                    .removeAttr('aria-disabled');
+            });
+            
+
+            const submission = submissionData.find(s => s.id === id);
+            if (submission) {
+                // Populate forms with existing data
+                Object.keys(submission['personal']).forEach(key => {
+                    $(`#${key}`).val(submission['personal'][key]);
+                });
+                Object.keys(submission['contact']).forEach(key => {
+                    $(`#${key}`).val(submission['contact'][key]);
+                });
+                Object.keys(submission['bank']).forEach(key => {
+                    $(`#${key}`).val(submission['bank'][key]);
+                });
+                Object.keys(submission['usdBank']).forEach(key => {
+                    $(`#${key}`).val(submission['usdBank'][key]);
+                });
+
+                // Remove the submission to be edited
+                submissionData = submissionData.filter(s => s.id !== id);
+                updateApprovalsTab();
+
+                // Go to first tab
+                $personalTab.tab('show');
+
+                $warningMessage.text('Data loaded for editing. Please review and resubmit.');
+                $messageModal.modal('show');
+            }
+        };
+
+        window.deleteSubmission = function (id) {
+            if (confirm('Are you sure you want to delete this submission?')) {
+                submissionData = submissionData.filter(s => s.id !== id);
+                updateApprovalsTab();
+
+                $warningMessage.text('Submission deleted successfully.');
+                $messageModal.modal('show');
+            }
+        };
+    });
+
+    function blinkTab(tabSelector) {
+
+        let blinkCount = 0;
+        let interval = setInterval(function () {
+            $(tabSelector).toggleClass('blink-highlight');
+            blinkCount++;
+            if (blinkCount === 6) {
+                clearInterval(interval);
+                $(tabSelector).removeClass('blink-highlight');
+            }
+        }, 500);
+    }
+
+    let inputs = $('#personalForm').find('input[type="text"], select');
+
+    function validateAllFilled() {
+        let allFilled = true;
+        inputs.each(function() {
+            console.log($(this).val());
+            if (!$(this).val().trim()) {
+                allFilled = false;
+                return false;
+            }
+        });
+        if (allFilled) {
+            console.log('✅ All inputs have values');
+            blinkTab('#personal-tab');
+        } else {
+            console.log('❌ Some inputs are empty');
+        }
+    }
+
+    // inputs.on('input paste change', function() {
+        validateAllFilled();
+    // });
+
+    let $lastBornChildDetails = $('#lastBornChildDetails');
+
+    $("#mobileNumberErrorMessage").hide();
+    $("#telephoneNumberErrorMessage").hide();
+    $("#mobileNumberLengthErrorMessage").hide();
+    $("#telephoneNumberLengthErrorMessage").hide();
+
+    let isEmailValid = false;
+    let emailHasValue = false;
+    let isCitySelected = false;
+    let isRegionSelected = false;
+    let address1HasValue = false;
+    let address2HasValue = false;
+    let address3HasValue = false;
+    let isCountrySelected = false;
+    let mobileNumberHasValue = false;
+
+    $("#TownCode, #CountryCode, #RegionCode").change(function () {
+
+        isCitySelected = $townCode.val() !== 'Select City' && $townCode.val().length > 0;
+        isRegionSelected = $regionCode.val() !== 'Select Region' && $regionCode.val().length > 0;
+        isCountrySelected = $countryCode.val() !== 'Select Country' && $countryCode.val().length > 0;
+    });
+
+    $input.on('keyup paste keydown', function () {
+
+        address1HasValue = typeof $address1.val() !== 'undefined' && $address1.val().length > 0;
+        address2HasValue = typeof $address2.val() !== 'undefined' && $address2.val().length > 0;
+        address3HasValue = typeof $address3.val() !== 'undefined' && $address3.val().length > 0;
+        emailHasValue = typeof $emailAddress.val() !== 'undefined' && $emailAddress.val().length > 0;
+        mobileNumberHasValue = typeof $mobileNumber.val() !== 'undefined' && $mobileNumber.val().length > 0;
+    });
+
+    $emailAddress.on("blur keyup paste keydown", function () {
+
+        let email = $emailAddress.val();
+
+        if (email.length > 0) {
+
+            let filter = /^([\w-\.]+)\@@((\[[0 - 9]{1, 3}\.[0-9]{1, 3}\.[0-9]{1, 3}\.)|(([\w-]+\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})(\]?)$/;
+            if (!filter.test(email)) {
+                $(".invalid-email:empty").append("Invalid Email Address");
+                // $("#submit").attr("disabled", true);
+                isEmailValid = false;
+            } else {
+                // $("#submit").attr("disabled", false);
+                $(".invalid-email").empty();
+                isEmailValid = true;
+            }
+        }
+    });
+
+    // function isFormValid() {
+    //
+    //     if (isCitySelected && isRegionSelected && address1HasValue && isCountrySelected && mobileNumberHasValue && isEmailValid) {
+    //         $(':input[type="submit"]').prop('disabled', false);
+    //     } else {
+    //         $(':input[type="submit"]').prop('disabled', true);
+    //     }
+    // }
+
+    $("#MobileNumber, #TelephoneNumber").on("input", function () {
+
+        let stringControl = $(this).attr('id').toLowerCase();
+        let stringControlLength = $(this).val().length;
+        let regexp = /[^0-9]/g;
+
+        // console.log($(this).val().match(regexp));
+        console.log(stringControl);
+        // console.log(stringControlLength);
+
+        if ($(this).val().match(regexp)) {
+
+            $(this).val($(this).val().replace(regexp, ''));
+
+            if ("mobilenumber".toLowerCase().indexOf(stringControl) !== -1) {
+                $("#mobileNumberErrorMessage").show();
+            }
+            if ("telephonenumber".toLowerCase().indexOf(stringControl) !== -1) {
+                $("#telephoneNumberErrorMessage").show();
+            }
+        } else {
+
+            if (stringControlLength > 10) {
+                if ("mobilenumber".toLowerCase().indexOf(stringControl) === -1) {
+                    $("#telephoneNumberLengthErrorMessage").show();
+                }
+                if ("telephonenumber".toLowerCase().indexOf(stringControl) === -1) {
+                    $("#mobileNumberLengthErrorMessage").show();
+                }
+            } else {
+
+                if ("telephonenumber".toLowerCase().indexOf(stringControl) === 0) {
+                    $("#telephoneNumberLengthErrorMessage").hide();
+                }
+                if ("mobilenumber".toLowerCase().indexOf(stringControl) === 0) {
+                    $("#mobileNumberLengthErrorMessage").hide();
+                }
+            }
+
+            if ("mobileNumberErrorMessage".toLowerCase().indexOf(stringControl) === 0) {
+                $("#mobileNumberErrorMessage").hide();
+            }
+            if ("telephoneNumberErrorMessage".toLowerCase().indexOf(stringControl) === 0) {
+                $("#telephoneNumberErrorMessage").hide();
+            }
+        }
+    });
+
+    let otp = 0;
+    let verificationCode = 0;
+    let isErrorClosed = false;
+    let beneficiaryPerson = null;
+    let userHasBankDetails = false;
+    let $bankCode = $("#BankCode");
+    let $currency = $("#Currency");
+    let $branchCode = $("#BranchCode");
+    let $usdCurrency = $('#usdCurrency');
+    let $usdBankCode = $('#usdBankCode');
+    let $accountName = $("#AccountName");
+    let $accountNumber = $("#AccountNumber");
+    let $usdBranchCode = $('#usdBranchCode');
+    let $successMsgDiv = $("#successMsgDiv");
+    let $usdAccountName = $("#usdAccountName");
+    let $resendCodeLink = $("#resendCodeLink");
+    let $usdAccountNumber = $("#usdAccountNumber");
+    let $resendCodeLinkDiv = $("#resendCodeLinkDiv");
+    let $declaredEmployment = $('#declaredEmployment');
+
+    $(document).ready(function () {
+
+        $resendCodeLink.addClass('disabled');
+
+        $successMsgDiv.hide();
+        $resendCodeLinkDiv.show();
+
+        let $errorMsg = $('#errorMsg');
+        let wasCloseBtnClicked = false;
+        let $submitBtn = $('#submitBtn');
+        let $codeInput = $('.code-input');
+        let $successMsg = $('#successMsg');
+        let $errorMsgDiv = $('#errorMsgDiv');
+        let $nonMemberClaimSubmit = $('#nonMemberClaimSubmit');
+        let $claimantVerificationModal = $('#claimantVerificationModal');
+
+        $errorMsgDiv.hide();
+
+        $declaredEmployment.prop('disabled', true);
+        $nonMemberClaimSubmit.prop('disabled', true);
+
+        $declaredEmployment.change(function () {
+            if ($(this).is(':checked')) {
+                saveClaimVerificationCode();
+            } else {
+                $claimantVerificationModal.modal('hide');
+            }
+        });
+
+        function saveClaimVerificationCode() {
+            showFormOverlay("SendingOtp");
+            $.ajax({
+                type: "POST",
+                url: "/NonMemberClaimRegistration/SaveClaimVerificationCode",
+                data: {
+                    beneficiaryDetails: JSON.stringify({ submissionData })
+                },
+                success: function (claimVerificationOtpResponse) {
+
+                    let response = claimVerificationOtpResponse["success"];
+
+                    if (response) {
+                        hideAllOverlays();
+                        $claimantVerificationModal.modal('show');
+                    }
+                },
+                failure: function (response) {
+                    $warningMessage.text(response.responseText);
+                    $messageModal.modal('show');
+                },
+                error: function (response) {
+                    $warningMessage.text(response.responseText);
+                    $messageModal.modal('show');
+                }
+            });
+        }
+
+        $resendCodeLink.click(function () {
+            saveClaimVerificationCode();
+        })
+
+        $claimantVerificationModal.on('hidden.bs.modal', function () {
+
+            if (wasCloseBtnClicked) {
+                $('#declaredEmployment').prop('disabled', true);
+            } else {
+                $('#declaredEmployment').prop('checked', false);
+            }
+            clearForm();
+        });
+
+        $claimantVerificationModal.on('shown.bs.modal', function () {
+            $codeInput.first().focus();
+        });
+
+        function closeModal() {
+
+            $('#modalOverlay').fadeOut(300);
+            clearForm();
+            $codeInput.val('').removeClass('filled');
+
+            console.log('isErrorClosed ' + isErrorClosed);
+
+            if (!isErrorClosed) {
+                $submitBtn.prop('disabled', true);
+                $('#showModal').prop('checked', false);
+            }
+        }
+
+        $('#closeBtn, #modalOverlay').click(function (e) {
+
+            wasCloseBtnClicked = true;
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        $('.modal').click(function (e) {
+            e.stopPropagation();
+            e.preventDefault();
+        });
+
+        $codeInput.on('input', function () {
+
+            const $this = $(this);
+            const index = parseInt($this.data('index'));
+            const value = $this.val();
+
+            if (!/^\d*$/.test(value)) {
+                $this.val('');
+                return;
+            }
+
+            if (value) {
+                $this.addClass('filled');
+                if (index < 5) {
+                    $('.code-input[data-index="' + (index + 1) + '"]').focus();
+                }
+            } else {
+                $this.removeClass('filled');
+            }
+
+            checkAllInputsFilled();
+        });
+
+        $codeInput.on('keydown', function (e) {
+            const $this = $(this);
+            const index = parseInt($this.data('index'));
+
+            if (e.key === 'Backspace') {
+                if ($this.val() === '' && index > 0) {
+                    $('.code-input[data-index="' + (index - 1) + '"]').focus();
+                } else {
+                    $this.val('').removeClass('filled');
+                    checkAllInputsFilled();
+                }
+            }
+        });
+
+        $codeInput.first().on('paste', function (e) {
+            e.preventDefault();
+            const paste = (e.originalEvent.clipboardData || window.clipboardData).getData('text');
+            const digits = paste.replace(/\D/g, '').substring(0, 6);
+
+            $codeInput.each(function (index) {
+                if (digits[index]) {
+                    $(this).val(digits[index]).addClass('filled');
+                }
+            });
+            checkAllInputsFilled();
+        });
+
+        function checkAllInputsFilled() {
+            const filledInputs = $('.code-input.filled').length;
+            $submitBtn.prop('disabled', filledInputs < 6);
+
+            if (filledInputs === 6) {
+
+                showSavingFormOverlay();
+                $.ajax({
+                    type: "GET",
+                    url: "/NonMemberClaimRegistration/VerifyClaimVerificationCode",
+                    data: {
+                        enteredOneTimePassword: getVerificationCode()
+                    },
+                    success: function (response) {
+
+                        let isVerified = response['data']['isVerified'];
+                        let responseMessage = response['responseMessage'];
+
+                        if (isVerified) {
+
+                            $successMsg.text(responseMessage);
+                            $successMsgDiv.show();
+                            $resendCodeLinkDiv.hide();
+                            $submitBtn.text("Submitting Claim...").addClass('disabled');
+
+                            setTimeout(() => {
+                                $successMsgDiv.hide();
+                                $resendCodeLinkDiv.show();
+                                $codeInput.prop('disabled', true);
+                                $resendCodeLink.removeAttr('href').addClass('disabled');
+
+                                $nonMemberClaimSubmit.prop('disabled', false);
+                                $('#closeBtn').click();
+                                $nonMemberClaimSubmit.click();
+                                
+                                setTimeout(() => {
+                                    hideSavingFormOverlay();
+                                }, 3000);
+                            }, 3000);
+                        } else {
+
+                            $errorMsg.text(responseMessage);
+                            $errorMsgDiv.show();
+                            $resendCodeLinkDiv.hide();
+                            $submitBtn.addClass('disabled');
+                            $codeInput.val('').removeClass('filled error');
+                            $codeInput.first().focus();
+                            $resendCodeLink.removeAttr('href').addClass('disabled');
+
+                            setTimeout(() => {
+
+                                $errorMsgDiv.hide();
+                                $resendCodeLinkDiv.show();
+
+                                isErrorClosed = true;
+                                $resendCodeLink
+                                    .attr('href', '') // Set the actual link
+                                    .removeClass('disabled')             // Remove 'disabled' class if present
+                                    .css('pointer-events', 'auto')       // Ensure it can be clicked
+                                    .css('opacity', '1');
+                                // $claimantVerificationModal.modal('hide');
+                                // $declaredEmployment.prop('disabled', true);
+                                // $resendCodeLinkDiv.show();
+                                // $submitBtn.addClass('disabled');
+                                // $codeInput.prop('disabled', true);
+                                // $resendCodeLink.removeAttr('href').addClass('disabled');
+                                //
+                                // $('#nonMemberClaimSubmit').prop('disabled', false);
+                                // $('#closeBtn').click();
+                                // $('#nonMemberClaimSubmit').click();
+                            }, 3000);
+                        }
+                    },
+                    failure: function (response) {
+                        alert(response.responseText);
+                    },
+                    error: function (response) {
+                        alert(response.responseText);
+                    }
+                });
+            }
+        }
+
+        function getVerificationCode() {
+
+            let code = '';
+            $codeInput.each(function () {
+                code += $(this).val();
+            });
+            return code;
+        }
+
+        $submitBtn.click(function (e) {
+
+            const code = $codeInput.map(function () {
+                return $(this).val();
+            }).get().join('');
+            e.preventDefault();
+        });
+
+        $('#resendLink').click(function (e) {
+            e.preventDefault();
+            // alert('Verification code resent!');
+            // Reset inputs
+            $codeInput.val('').removeClass('filled');
+            $submitBtn.prop('disabled', true);
+            $codeInput.first().focus();
+        });
+
+        $(document).keydown(function (e) {
+            if (e.key === 'Escape' && $('#modalOverlay').is(':visible')) {
+                closeModal();
+            }
+        });
+
+        function clearForm() {
+
+            $codeInput.val('').removeClass('filled error');
+            $submitBtn.prop('disabled', true);
+            $('.message').hide();
+        }
+
+        $("#BankCode option:contains('Select Bank Name')").attr('selected', 'selected');
+
+        $('#BankCode, #usdBankCode').on('change', function () {
+
+            let inputId = $(this).attr('id');
+            console.log(inputId);
+            $.ajax({
+                type: "GET",
+                url: "/NonMemberClaimRegistration/GetBankBranches/",
+                data: {bankCode: $(this).val()},
+                success: function (bankBranches) {
+
+                    if (inputId === 'BankCode')
+                        if ($('#BranchCode option').length > 1) {
+                            $('#BranchCode').empty();
+                        }
+                    else
+                        if ($('#usdBranchCode option').length > 1) {
+                            $('#usdBranchCode').empty();
+                        }
+
+                    $.each(bankBranches, function (val, bankBranch) {
+                        if (inputId === 'BankCode') {
+                            $('#BranchCode').append($('<option></option>').val(bankBranch.value).html(bankBranch.text));
+                        } else
+                            $('#usdBranchCode').append($('<option></option>').val(bankBranch.value).html(bankBranch.text))
+                    });
+                },
+                failure: function (response) {
+                    alert(response.responseText);
+                },
+                error: function (response) {
+                    alert(response.responseText);
+                }
+            });
+        });
+    });
+
+    $contributorsChildSubmit.click(function () {
+        $('#BranchCode').empty().append(new Option('Select Bank First', ''));
+    });
+
+    let isBranchSelected = false;
+    let isBankNameSelected = false;
+    let isCurrencySelected = false;
+    let accountNameHasValue = false;
+    let isUsdBranchSelected = false;
+    let accountNumberHasValue = false;
+    let isUsdBankNameSelected = false;
+    let isUsdCurrencySelected = false;
+    let usdAccountNameHasValue = false;
+    let usdAccountNumberHasValue = false;
+
+    $("#AccountNameErrorMessage").hide();
+    $("#AccountNumberErrorMessage").hide();
+    $("#usdAccountNameErrorMessage").hide();
+    $("#usdAccountNumberErrorMessage").hide();
+
+    $input.on('keyup paste keydown', function () {
+
+        accountNameHasValue = typeof $accountName.val() !== 'undefined' && $accountName.val().length > 0;
+        accountNumberHasValue = typeof $accountNumber.val() !== 'undefined' && $accountNumber.val().length > 0;
+
+        checkFormValidation();
+    });
+
+    $("#BankCode, #BranchCode, #Currency, #usdBankCode, #usdBranchCode, #usdCurrency").change(function () {
+
+        isBranchSelected = $branchCode.val() !== 'Select Bank First' && $branchCode.val().length > 0;
+        isCurrencySelected = $currency.val() !== 'Select Currency' && $currency.val().length > 0;
+        isBankNameSelected = $bankCode.val() !== 'Select Bank Name' && $bankCode.val().length > 0;
+
+        isUsdBranchSelected = $usdBranchCode.val() !== 'Select Bank First' && $usdBranchCode.val().length > 0;
+        isCurrencySelected = $usdCurrency.val() !== 'Select Currency' && $usdCurrency.val().length > 0;
+        isBankNameSelected = $usdBankCode.val() !== 'Select Bank Name' && $usdBankCode.val().length > 0;
+
+        checkFormValidation();
+        enableSubmitButton();
+    });
+
+    $accountName.on("input", function () {
+        let stringControl = $(this).attr('id').toLowerCase();
+        let regexp = /[^a-zA-Z\s]+/;
+        if ($(this).val().match(regexp)) {
+            $(this).val($(this).val().replace(regexp, ''));
+            if ("AccountNameErrorMessage".toLowerCase().indexOf(stringControl) !== -1) {
+                $("#AccountNameErrorMessage").show();
+            }
+        } else {
+
+            if ("AccountNameErrorMessage".toLowerCase().indexOf(stringControl) === 0) {
+                $("#AccountNameErrorMessage").hide();
+            }
+        }
+        enableSubmitButton();
+    });
+
+    $usdAccountName.on("input", function () {
+        let stringControl = $(this).attr('id').toLowerCase();
+        let regexp = /[^a-zA-Z\s]+/;
+        if ($(this).val().match(regexp)) {
+            $(this).val($(this).val().replace(regexp, ''));
+            if ("usdAccountNameErrorMessage".toLowerCase().indexOf(stringControl) !== -1) {
+                $("#usdAccountNameErrorMessage").show();
+            }
+        } else {
+
+            if ("usdAccountNameErrorMessage".toLowerCase().indexOf(stringControl) === 0) {
+                $("#usdAccountNameErrorMessage").hide();
+            }
+        }
+        enableSubmitButton();
+    });
+
+    $accountNumber.on("input", function () {
+
+        let stringControl = $(this).attr('id').toLowerCase();
+        let stringControlLength = $(this).val().length;
+        let regexp = /[^0-9]/g;
+
+        if ($(this).val().match(regexp)) {
+            $(this).val($(this).val().replace(regexp, ''));
+
+            if ("AccountNumberErrorMessage".toLowerCase().indexOf(stringControl) !== -1) {
+                $("#AccountNumberErrorMessage").show();
+            }
+        } else {
+
+            if (stringControlLength > 10) {
+                if ("AccountNumberErrorMessage".toLowerCase().indexOf(stringControl) === -1) {
+                    $("#AccountNumberErrorMessage").show();
+                }
+            } else {
+                if ("AccountNumberErrorMessage".toLowerCase().indexOf(stringControl) === 0) {
+                    $("#AccountNumberErrorMessage").hide();
+                }
+            }
+
+            if ("AccountNumberErrorMessage".toLowerCase().indexOf(stringControl) === 0) {
+                $("#AccountNumberErrorMessage").hide();
+            }
+        }
+        enableSubmitButton();
+    });
+
+    $usdAccountNumber.on("input", function () {
+
+        let stringControl = $(this).attr('id').toLowerCase();
+        let stringControlLength = $(this).val().length;
+        let regexp = /[^0-9]/g;
+
+        if ($(this).val().match(regexp)) {
+            $(this).val($(this).val().replace(regexp, ''));
+
+            if ("usdAccountNumberErrorMessage".toLowerCase().indexOf(stringControl) !== -1) {
+                $("#usdAccountNumberErrorMessage").show();
+            }
+        } else {
+
+            if (stringControlLength > 10) {
+                if ("usdAccountNumberErrorMessage".toLowerCase().indexOf(stringControl) === -1) {
+                    $("#usdAccountNumberErrorMessage").show();
+                }
+            } else {
+                if ("usdAccountNumberErrorMessage".toLowerCase().indexOf(stringControl) === 0) {
+                    $("#usdAccountNumberErrorMessage").hide();
+                }
+            }
+
+            if ("usdAccountNumberErrorMessage".toLowerCase().indexOf(stringControl) === 0) {
+                $("#usdAccountNumberErrorMessage").hide();
+            }
+        }
+        enableSubmitButton();
+    });
+
+    function checkFormValidation() {
+
+        if (submissionData.length > 0) {
+
+            if (isErrorClosed) {
+                console.log('checkFormValidation()');
+            }
+            $declaredEmployment.prop('disabled', false);
+        } else {
+            $(':input[type="submit"]').prop('disabled', true);
+        }
+    }
+
+    function enableSubmitButton() {
+
+        if (isBankNameSelected && isBranchSelected && accountNameHasValue && accountNumberHasValue && isCurrencySelected) {
+            // $('#contributorsChildSubmit').prop('disabled', false);
+        } else {
+            $declaredEmployment.prop('disabled', true);
+            $contributorsChildSubmit.prop('disabled', true);
+        }
+    }
+
+    $("#idErrorMessage").hide();
+    $dobErrorMessage.hide();
+    $("#lastNameErrorMessage").hide();
+    $("#firstNameErrorMessage").hide();
+    $("#otherNamesErrorMessage").hide();
+    $dobGreaterErrorMessage.hide();
+
+    function f(stringVariable) {
+
+        let replacement = "*".repeat(stringVariable.length - 4);
+        return stringVariable.substring(0, 3) + replacement;
+    }
+
+    function maskString1(str) {
+        if (!str) return "";
+        if (str.length <= 1) return str; // nothing to mask
+
+        let visible = str.charAt(0);           // keep first char
+        let masked = "*".repeat(str.length - 1); // mask the rest
+        return visible + masked;
+    }
+
+    function maskDate(dateStr) {
+
+        dateStr = dateStr.split('T')[0];
+        let datePaths = dateStr.split('-');
+        let formattedDate = datePaths[2] + '/' + datePaths[1] + '/' + datePaths[0];
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+            throw new Error("Invalid date format. Expected yyyy-mm-dd");
+        }
+
+        let [day, month, year] = formattedDate.split("/");
+        day = "*" + day.charAt(1);
+        month = "*" + month.charAt(1);
+        year = year.charAt(0) + "**" + year.charAt(3);
+
+        return `${day}/${month}/${year}`;
+    }
+
+    function maskString(str) {
+        if (!str) return "";
+        if (str.length <= 3) return str; // nothing to mask
+
+        let visible = str.slice(-3); // last 3 chars
+        let masked = "*".repeat(str.length - 3); // mask the rest
+        return masked + visible;
+    }
+
+    if (isMemberClaimType) {
+
+        $("#target :input").prop("disabled", true);
+
+        $.ajax({
+
+            type: "GET",
+            url: "/NonMemberClaimRegistration/FindPrincipalMemberAjax/",
+            data: {
+                idNumber: '@idNumber',
+                isMemberClaimType: isMemberClaimType,
+            },
+            success: function (person) {
+
+                beneficiaryPerson = person;
+
+                let memberDetails = person['principalMemberDetails'];
+                let principalMemberDetails = beneficiaryPerson['principalMemberDetails'];
+
+                principalMemberDetails['gender'] = '*****';
+                principalMemberDetails['nationalityCode'] = '*****';
+                principalMemberDetails['relationshipType'] = 'SELF';
+                principalMemberDetails['maritalStatusCode'] = "*****";
+                principalMemberDetails['title'] = maskString1(memberDetails['title']);
+                principalMemberDetails['surname'] = maskString1(memberDetails['surname']);
+                principalMemberDetails['birthDate'] = maskDate(memberDetails['birthDate']);
+                principalMemberDetails['idNumber'] = maskString1(memberDetails['idNumber']);
+                principalMemberDetails['firstName'] = maskString1(memberDetails['firstName']);
+                principalMemberDetails['citizenshipCode'] = maskString1(memberDetails['citizenshipCode']);
+
+                $("#DeceasedTitle").val(principalMemberDetails['title']);
+                $("#DeceasedGender").val(principalMemberDetails['gender']);
+                $("#DeceasedLastName").val(principalMemberDetails['surname']);
+                $('#DeceasedIdNumber').val(principalMemberDetails['idNumber']);
+                $('#DeceasedFirstName').val(principalMemberDetails['firstName']);
+                $("#DeceasedDateOfBirth").val(principalMemberDetails['birthDate']);
+                $('#DeceasedNationalityCode').val(principalMemberDetails['nationalityCode']);
+                $("#DeceasedCitizenshipCode").val(principalMemberDetails['citizenshipCode']);
+                $("#DeceasedRelationshipType").val(principalMemberDetails['relationshipType']);
+                $("#DeceasedMaritalStatusCode").val(principalMemberDetails['maritalStatusCode']);
+
+                $(':input[type="submit"]').prop('disabled', false);
+
+                if (person.isValid) {
+                    $idNumber.val(person['formattedIdNumber']);
+                    $("#idErrorMessage").hide();
+                }
+            },
+            failure: function (response) {
+                alert(response.responseText);
+            },
+            error: function (response) {
+                alert(response.responseText);
+            }
+        });
+    }
+
+    let isTitleSelected = false;
+    let idNumberHasValue = false;
+    let isGenderSelected = false;
+    let lastNameHasValue = false;
+    let firstNameHasValue = false;
+    let isBirthDateGreater = false;
+    let isDateNotFuturistic = false;
+    let dateOfBirthHasValue = false;
+    let isCitizenshipCodeSelected = false;
+    let isNationalityCodeSelected = false;
+    let isRelationshipTypeSelected = false;
+    let isMaritalStatusCodeSelected = false;
+
+    $("#Title, #Gender, #MaritalStatusCode, #RelationshipType, #NationalityCode, #CitizenshipCode").change(function () {
+
+        if ($title.val() !== 'Select Title' && $title.val().length > 0) {
+            isTitleSelected = true;
+        }
+        if ($gender.val() !== 'Select Gender' && $gender.val().length > 0) {
+            isGenderSelected = true;
+        }
+        if ($maritalStatusCode.val() !== 'Select Gender' && $maritalStatusCode.val().length > 0) {
+            isMaritalStatusCodeSelected = true;
+        }
+        if ($relationshipType.val() !== 'Select Relationship To Principal Member' && $relationshipType.val().length > 0) {
+            isRelationshipTypeSelected = true;
+        }
+        if ($nationalityCode.val() !== 'Select Nationality' && $nationalityCode.val().length > 0) {
+            isNationalityCodeSelected = true;
+        }
+        if ($citizenshipCode.val() !== 'Select Citizenship' && $citizenshipCode.val().length > 0) {
+            isCitizenshipCodeSelected = true;
+        }
+
+        checkFormValidation();
+    });
+
+    $dateOfBirth.datepicker({
+        onSelect: function (date) {
+            dateOfBirthStatus(date);
+        }, maxDate: 0,
+    });
+
+    $dateOfBirth.on('keyup paste keydown', function () {
+        dateOfBirthStatus($dateOfBirth.val());
+    });
+
+    $input.on('keyup paste keydown', function () {
+
+        idNumberHasValue = typeof $idNumber.val() !== 'undefined' && $idNumber.val().length > 0;
+        lastNameHasValue = typeof $lastName.val() !== 'undefined' && $lastName.val().length > 0;
+        firstNameHasValue = typeof $firstName.val() !== 'undefined' && $firstName.val().length > 0;
+
+        checkFormValidation();
+    });
+
+
+    $("#FirstName, #OtherNames, #LastName").on("input", function () {
+        let stringControl = $(this).attr('id').toLowerCase();
+        var regexp = /[^a-zA-Z]/g;
+        if ($(this).val().match(regexp)) {
+            $(this).val($(this).val().replace(regexp, ''));
+            if ("firstNameErrorMessage".toLowerCase().indexOf(stringControl) !== -1) {
+                $("#firstNameErrorMessage").show();
+            } else if ("otherNamesErrorMessage".toLowerCase().indexOf(stringControl) !== -1) {
+                $("#otherNamesErrorMessage").show();
+            } else if ("lastNameErrorMessage".toLowerCase().indexOf(stringControl) !== -1) {
+                $("#lastNameErrorMessage").show();
+            }
+        } else {
+            console.log("firstNameErrorMessage".toLowerCase().indexOf(stringControl));
+            if ("firstNameErrorMessage".toLowerCase().indexOf(stringControl) === 0) {
+                $("#firstNameErrorMessage").hide();
+            } else if ("otherNamesErrorMessage".toLowerCase().indexOf(stringControl) === 0) {
+                $("#otherNamesErrorMessage").hide();
+            } else if ("lastNameErrorMessage".toLowerCase().indexOf(stringControl) === 0) {
+                $("#lastNameErrorMessage").hide();
+            }
+        }
+    });
+
+    $idNumber.on("blur", function () {
+        let idNumber = $(this).val();
+
+        $.ajax({
+            type: "GET",
+            url: "/NonMemberClaimRegistration/FindPrincipalMemberAjax/",
+            data: {idNumber: $(this).val()},
+            success: function (formattedIdNumber) {
+
+                if (formattedIdNumber['validateIdNumberResponseDto']['isValid']) {
+                    $idNumber.val(formattedIdNumber['validateIdNumberResponseDto']['formattedIdNumber']);
+                    $("#idErrorMessage").hide();
+                } else {
+                    $("#idErrorMessage").show();
+                }
+            },
+            failure: function (response) {
+                alert(response.responseText);
+            },
+            error: function (response) {
+                alert(response.responseText);
+            }
+        });
+    })
+
+    $title.on('change', function () {
+
+        let genderValue = null;
+        let genderElement = $("#Gender");
+        let title = $(this).val();
+        if (title === 'MRS' || title === 'MS' || title === 'MISS') {
+            genderValue = "Female (F)";
+
+            $("#Gender option").filter(function() {
+                return $(this).text() === "Female";
+            }).prop("selected", true);
+            genderElement.addClass("disabled-element");
+
+        } else if (title === 'MR') {
+            genderValue = "Male (M)";
+            $("#Gender option").filter(function() {
+                return $(this).text() === "Male";
+            }).prop("selected", true);
+            genderElement.addClass("disabled-element");
+        } else {
+            $("#Gender option").filter(function() {
+                return $(this).text() === "Select Gender";
+            }).prop("selected", true);
+            genderElement.removeClass("disabled-element");
+        }
+
+        if (genderValue)
+            $.ajax({
+                type: "GET",
+                url: "/NonMemberClaimRegistration/SetGenderValue/",
+                data: {gender: genderValue},
+                success: function (formattedIdNumber) {
+                    console.log(formattedIdNumber);
+                },
+                failure: function (response) {
+                    alert(response.responseText);
+                },
+                error: function (response) {
+                    alert(response.responseText);
+                }
+            });
+    });
+
+    $nationalityCode.on('change', function () {
+
+        let nationality = $(this).val().trim();
+        let citizenshipElement = $("#CitizenshipCode");
+
+        nationality = nationality.split('(')[1];
+        nationality = nationality.split(')')[0];
+
+        if (nationality === '1') {
+
+            $("#CitizenshipCode option").filter(function() {
+                return $(this).text() === "Zimbabwean";
+            }).prop("selected", true);
+            citizenshipElement.addClass("disabled-element");
+
+            isCitizenshipCodeSelected = true;
+
+            checkFormValidation();
+        } else {
+            citizenshipElement.prop("disabled", false);
+        }
+
+        $.ajax({
+            type: "GET",
+            url: "/NonMemberClaimRegistration/SetCitizenshipValue/",
+            data: {
+                citizenshipCode: nationality
+            },
+            success: function (formattedIdNumber) {
+                console.log(formattedIdNumber);
+            },
+            failure: function (response) {
+                alert(response.responseText);
+            },
+            error: function (response) {
+                alert(response.responseText);
+            }
+        });
+    });
+
+    function dateOfBirthStatus(date) {
+
+        let stringDateOfBirth = date.split("/");
+        let dateOfBirth = stringDateOfBirth[2] + "-" + stringDateOfBirth[0] + "-" + stringDateOfBirth[1];
+
+        isDateNotFuturistic = new Date() >= new Date(dateOfBirth);
+
+        let stringDateOfEvent = "@dateOfEventSession";
+        let dateParts = stringDateOfEvent.split("/");
+        let dateOfEvent = dateParts[2] + "-" + dateParts[0] + "-" + dateParts[1];
+
+        isBirthDateGreater = new Date(dateOfEvent) > new Date(dateOfBirth);
+
+        if (date.length === 10) {
+            dateOfBirthHasValue = true;
+
+            checkFormValidation();
+
+            if (isDateNotFuturistic) {
+                $dobErrorMessage.hide();
+                if (isBirthDateGreater) {
+                    $dobGreaterErrorMessage.hide();
+                } else {
+                    $dobGreaterErrorMessage.show();
+                }
+            } else {
+                $dobErrorMessage.show();
+            }
+        }
+    }
+
+    function showTab(tabId) {
+        $('.nav-link').removeClass('active');
+        $('.tab-pane').removeClass('show active');
+        $(`#${tabId}-tab`).addClass('active');
+        $(`#${tabId}`).addClass('show active');
+    }
+
+    function fireTabClick(tabId) {
+        let $tab = $('#' + tabId);
+        if ($tab.length) {
+            $tab.trigger('click');   // this reuses your existing handler
+        }
+    }
+
+    $('#nextToContact').click(function() {
+        fireTabClick('contact-tab');
+    });
+
+    $('#prevToPersonal').click(function() {
+        showTab('personal');
+    });
+
+    $('#nextToBank').click(function() {
+        showTab('bank');
+    });
+
+    $('#prevToContact').click(function() {
+        showTab('contact');
+    });
+
+    $('#nextToApprovals').click(function() {
+        showTab('approvals');
+    });
+
+    $('#prevToBank').click(function() {
+        showTab('bank');
+    });
+</script>

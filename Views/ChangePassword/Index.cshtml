@@ -1,0 +1,79 @@
+﻿@model Portal.Services.Documents.PrepareViewDocumentsService.Models.ResetPasswordRequestDto
+
+@{
+    ViewData["Title"] = "Change Password";
+    Layout = "~/Views/Shared/_LayoutEmployee.cshtml";
+}
+
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="fas fa-edit" aria-hidden="true"></i> Change Password</h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item"><a asp-controller="MyProfile" asp-action="Index">Change Password</a></li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</section>
+
+<form method="post" asp-controller="ChangePassword" asp-action="ChangePasswordConfirmation">
+    <div class="panel-body ">
+        <div class="card-body align-items-center " id="PersonDet">
+            <div asp-validation-summary="All" class="text-danger"></div>
+            <div class="col-md-2 col-md-4">
+                <div class="form-group">
+                    <label asp-for="CurrentPassword">Current Password <font class="text-danger">*</font></label>
+                    <input asp-for="CurrentPassword" class="form-control form-control-sm" placeholder="Current Password" autocomplete="off" />
+                    <span asp-validation-for="CurrentPassword" class="text-danger text-xs"></span>
+                </div>
+            </div>
+            <div class="col-md-2 col-md-4">
+                <div class="form-group">
+                    <label asp-for="Password">New Password <font class="text-danger">*</font></label>
+                    <input asp-for="Password" class="form-control form-control-sm" placeholder="New Password" autocomplete="off" />
+                    <span asp-validation-for="Password" class="text-danger text-xs"></span>
+                </div>
+            </div>
+            <div class="col-md-2 col-md-4">
+                <div class="form-group">
+                    <label asp-for="ConfirmPassword">Confirm New Password <font class="text-danger">*</font></label>
+                    <input asp-for="ConfirmPassword" class="form-control form-control-sm" placeholder="Confirm Password" autocomplete="off" />
+                    <span asp-validation-for="ConfirmPassword" class="text-danger text-xs"></span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-sm btn-info">Change Password</button>
+        </div>
+    </div>
+</form>
+
+
+@*<div class="modal fade" id="aModal" tabindex="-1" role="dialog" aria-labelledby="aModalLabel"
+     aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="aModalLabel">Message</h4>
+            </div>
+            <div class="modal-body">
+                @ViewBag.Result
+            </div>
+            <div class="modal-footer">
+                <a asp-controller="" asp-action="Index" class="btn btn-info">OK</a>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>*@
+
+
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

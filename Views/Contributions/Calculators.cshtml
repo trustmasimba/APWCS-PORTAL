@@ -1,0 +1,55 @@
+﻿@{
+    ViewData["Title"] = "Contribution Calculator";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+}
+
+<br />
+<br />
+
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12 ">
+            <div class="col-md-12 my-auto col-md-offset-0 login-form" id="employer-login">
+                <div class="card card-info" style="padding: 15px;">
+                    <div class="card-header">
+                        <h3 class="card-title">&nbsp;@ViewData["Title"]</h3>
+                    </div>
+
+                    <form method="post" style="box-shadow: 0px 0px 6px #bbb; padding: 10px;">
+                        <div class="panel-body ">
+                            <div class="card-body align-items-center " id="PersonDet">
+                                <div class="loadingMask" id="loadingMask" style="visibility: hidden;"></div>
+                                <div class="text-danger" id="divDeclarationError" name="divDeclarationError">
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-3">
+                                        <label>Enter SSR Number:</label>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <input type="text" id="ssrn" name="ssrn" onblur="searchBySSR(this)" class="form-control form-control-sm" minlength=9 maxlength=9 required placeholder="SSR Number." />
+                                    </div>
+                                </div>
+                                 <br />
+                                <div class="row">
+                                    <div class="col-sm-3">
+                                        <label>Select Period:</label>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <input type="text" id="dcperiod" name="dcperiod" class="form-control form-control-sm bg-white calculatorperiodPicker" minlength=4 maxlength=4 required placeholder="Period (Format YYMM)." readonly />
+                                    </div>
+                                </div>
+                                <br />
+
+                                <div id="calculator"></div>
+                            </div>
+                        </div>
+                    </form>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>

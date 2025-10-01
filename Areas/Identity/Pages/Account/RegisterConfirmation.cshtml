@@ -1,0 +1,49 @@
+﻿@page
+@model RegisterConfirmationModel
+@{
+    ViewData["Title"] = "Register confirmation";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+}
+
+<br />
+<br />
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-11 ">
+            <div class="col-md-11 my-auto col-md-offset-0 login-form" id="employer-login">
+                <div class="card card-info" style="padding: 15px;">
+                    <div class="card-header">
+                        <h3 class="card-title">&nbsp;Sign Up confirmation</h3>
+                    </div>
+
+                    <form method="post" style="box-shadow: 0px 0px 6px #bbb; padding: 10px;">
+                        <div class="panel-body ">
+                            <div class="card-body align-items-center " id="PersonDet">
+                                @if (Model.DisplayConfirmAccountLink)
+                                {
+
+                                <p class="center text-dark text-md"><i class="far fa-check-circle fa-3x style='#03787C;'"></i> This app does not currently have a real email sender registered, see <a href="https://aka.ms/aspaccountconf">these docs</a> for how to configure a real email sender.
+                                    Normally this would be emailed: <a id="confirm-link" href="@Model.EmailConfirmationUrl">Click here to confirm your account</a>
+                                </p>
+                                }
+                                else
+                                {
+                                 <p class="center text-dark text-md">
+                                 <i class="far fa-check-circle fa-3x style='#03787C;'"></i> Please check your email to confirm your account.
+                                </p>
+                                }
+                                <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-sm btn-warning">Back</a>
+                                @*<button type="submit" class="btn btn-sm btn-info float-right">Reset Password</button>*@
+                            </div>
+                        </div>
+                    </form>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+

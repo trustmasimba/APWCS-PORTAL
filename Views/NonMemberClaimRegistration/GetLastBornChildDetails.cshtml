@@ -1,0 +1,495 @@
+﻿@using Microsoft.AspNetCore.Http
+@using Portal.Claims.Enums
+@inject IHttpContextAccessor HttpContextAccessor
+@{
+    ViewBag.Title = "Get Last Born Child Details";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+    
+    ISession session = HttpContextAccessor.HttpContext?.Session;
+
+    string eventName = session?.GetString(ClaimSessionVariables.ClaimReason);
+    
+    string idNumber = session?.GetString(ClaimSessionVariables.IdNumber);
+    string dateOfEventSession = session?.GetString(ClaimSessionVariables.DateOfEvent);
+
+    bool isDeathClaimReason = eventName!.Equals(nameof(ClaimReasonType.Death));
+    bool isMemberClaimType =
+        nameof(ClaimReasonType.Invalidity).Equals(eventName) || nameof(ClaimReasonType.Retirement).Equals(eventName);
+}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+<script src="http://code.jquery.com/ui/1.10.2/jquery-ui.js"></script>
+<div class="content-wrapper p-sm-5" xmlns="http://www.w3.org/1999/html">
+    <h3>
+        <i class="fa fa-edit"></i> @ViewData["Title"]
+    </h3>
+    <div class="row">
+        <div class="col-md-3">
+            <ul class="nav nav-pills flex-column">
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" id="profile" href="#">
+                        1. Principal Member Main Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" id="profile" href="#">
+                        2. Principal Member Employment Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" id="profile" href="#">
+                        3. Supporting Documents <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" id="change-password">
+                        4. Beneficiary's Personal Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" id="two-factor">
+                        5. Beneficiary's Contact Details  <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active text-dark" style="background-color: #FFC107;" id="two-factor">
+                        6. Last Born Child's Details
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active" style="background-color: #b5b6b7;" id="zwg-personal-data">
+                        @(isDeathClaimReason ? 7 : 6). Beneficiary ZWG Bank Details
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active" style="background-color: #b5b6b7;" id="personal-data">
+                        @(isDeathClaimReason ? 8 : 7). Beneficiary USD Bank Details
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <div class="col-md-9">
+
+            <form asp-controller="NonMemberClaimRegistration" asp-action="GetBeneficiaryBankDetails" method="post" id="target">
+                <div class="row">
+                    <div class="col-md-9">
+                        <div class="card card-light">
+                            <div class="card-header">
+                                <h3 class="card-title">Last Born Child's Details</h3>
+                            </div>
+                            <div class="form-horizontal">
+                                <div class="card-body">
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-sm-4 col-form-label">
+                                            ID Number <font class="text-danger">*</font>
+                                        </label>
+                                        <div class="col-sm-8">
+                                            <input name="IdNumber" placeholder="ID Number" type="text" class="form-control form-control-sm" id="IdNumber">
+                                        </div>
+                                        <div class="col-sm-4"></div>
+                                        <span id="idErrorMessage" class="text-danger text-sm col-sm-8">
+                                            Enter correct ID Number with the following format. eg 12-345678D99
+                                        </span>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-sm-4 col-form-label">
+                                            Title <font class="text-danger">*</font>
+                                        </label>
+
+                                        <div class="col-sm-8 text-secondary" id="regionDiv">
+                                            @Html.DropDownList("Title", Model.TitlesElements,
+                                                "Select Title", new
+                                                {
+                                                    @class = "form-control form-control-sm bg-white", 
+                                                    id = "Title", 
+                                                    name = "Title"
+                                                })
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-sm-4 col-form-label">First Name <font class="text-danger">*</font></label>
+                                        <div class="col-sm-8">
+                                            <input name="FirstName" placeholder="First Name" type="text" class="form-control form-control-sm" id="FirstName"/>
+                                        </div>
+                                        <div class="col-sm-4"></div>
+                                        <span id="firstNameErrorMessage" class="text-danger text-sm col-sm-8">
+                                            You are only allowed to enter letters.
+                                        </span>
+                                    </div>
+                                    <input name="OtherNames" type="hidden" id="OtherNames">
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-sm-4 col-form-label">Last Name <font class="text-danger">*</font></label>
+                                        <div class="col-sm-8">
+                                            <input name="LastName" placeholder="Last Name" type="text" class="form-control form-control-sm" id="LastName">
+                                        </div>
+                                        <div class="col-sm-4"></div>
+                                        <span id="lastNameErrorMessage" class="text-danger text-sm col-sm-8">
+                                            You are only allowed to enter letters.
+                                        </span>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-sm-4 col-form-label">Date of Birth <font class="text-danger">*</font></label>
+                                        <div class="col-sm-8">
+                                            <input name="DateOfBirth" placeholder="Date of Birth" type="text" class="form-control form-control-sm datepicker" id="DateOfBirth"/>
+                                            <span id="dobErrorMessage" class="text-danger text-sm col-sm-8">
+                                                Date of birth must be in the past. (mm/dd/yyyy)
+                                            </span>
+                                            <span id="dobGreaterErrorMessage" class="text-danger text-sm col-sm-8">
+                                                Date of birth cannot be greater than date of .
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-sm-4 col-form-label">Gender <font class="text-danger">*</font></label>
+
+                                        <div class="col-sm-8 text-secondary" id="regionDiv">
+                                            @Html.DropDownList("Sex", Model.GenderElements, "Select Gender", new { @class = "form-control form-control-sm bg-white", id = "Gender", name = "Gender" })
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-sm-4 col-form-label">Marital Status <font class="text-danger">*</font></label>
+
+                                        <div class="col-sm-8 text-secondary">
+                                            @Html.DropDownList("MaritalStatusCode", Model.MaritalStatusesElements, "Select Marital Status", new { @class = "form-control form-control-sm bg-white", id = "MaritalStatusCode", name = "MaritalStatusCode" })
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-sm-4 col-form-label">Relationship Type <font class="text-danger">*</font></label>
+
+                                        <div class="col-sm-8 text-secondary">
+                                            @Html.DropDownList("RelationshipType",
+                                                Model.RelationshipTypesElements, "Select Relationship To Principal Member",
+                                                new
+                                                {
+                                                    @class = "form-control form-control-sm bg-white",
+                                                    id = "RelationshipType",
+                                                    name = "RelationshipType"
+                                                })
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-sm-4 col-form-label">Nationality <font class="text-danger">*</font></label>
+
+                                        <div class="col-sm-8 text-secondary">
+                                            @Html.DropDownList("NationalityCode", Model.NationalitiesElements, "Select Nationality", new { @class = "form-control form-control-sm bg-white", id = "NationalityCode", name = "NationalityCode" })
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-sm-4 col-form-label">Citizenship <font class="text-danger">*</font></label>
+                                        <div class="col-sm-8 text-secondary">
+                                            @Html.DropDownList("CitizenshipCode", Model.CitizenshipElements, "Select Citizenship", new { @class = "form-control form-control-sm bg-white", id = "CitizenshipCode", name = "CitizenshipCode" })
+                                        </div>
+                                    </div>
+                                    <input name="BirthEntryNumber" type="hidden" id="BirthEntryNumber"/>
+                                    <input name="PassportNumber" type="hidden" id="PassportNumber"/>
+                                    <input name="DriversLicenceNumber" type="hidden" id="DriversLicenceNumber"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="">
+                    <a asp-controller="NonMemberClaimRegistration" asp-action="Close" class="btn btn-warning btn-md">
+                        Cancel
+                    </a>
+                    <a asp-controller="NonMemberClaimRegistration"
+                       asp-action="UploadNonMemberClaimRegistrationDocuments"
+                       class="btn btn-info btn-md">
+                        <i class="fas fa-step-backward"></i> Previous
+                    </a>
+                    <button type="submit" class="btn btn-info btn-md" disabled="true" id="btnMainDetailsNext">
+                        Next <i class="fas fa-step-forward"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+    
+    let $lastBornChildDetails = $('#lastBornChildDetails');
+    @isDeathClaimReason.ToString().ToLower() ? $lastBornChildDetails.show() : $lastBornChildDetails.hide();
+    
+    $("#idErrorMessage").hide(); 
+    $("#dobErrorMessage").hide();
+    $("#lastNameErrorMessage").hide();
+    $("#firstNameErrorMessage").hide();
+    $("#otherNamesErrorMessage").hide();
+    $("#dobGreaterErrorMessage").hide();
+    
+    function f(stringVariable) {
+           
+      let replacement = "*".repeat(stringVariable.length - 4);
+      return stringVariable.substring(0, 3) + replacement;
+    }
+    
+    if ('@isMemberClaimType' === 'True') {
+        console.log('In here');
+        $("#target :input").prop("disabled", true);
+        
+        $.ajax({
+            
+            type: "GET",
+            url: "/NonMemberClaimRegistration/FindPrincipalMemberAjax/",
+            data: { 
+                idNumber: '@idNumber',
+                isMemberClaimType: '@isMemberClaimType',
+            },
+            success: function (formattedIdNumber) {
+              
+              console.log(formattedIdNumber.principalMemberDetails); 
+              
+              $("#Title").replaceWith('<input value="*******" type="text" disabled class="form-control form-control-sm"/>');
+              $("#IdNumber").val(f(formattedIdNumber.principalMemberDetails.idNumber));
+              $("#FirstName").val(f(formattedIdNumber.principalMemberDetails.firstName));
+              $("#LastName").val(f(formattedIdNumber.principalMemberDetails.surname));
+              $("#DateOfBirth").val(f(formattedIdNumber.principalMemberDetails.birthDate));
+              $("#Gender").replaceWith('<input value="*******" type="text" disabled class="form-control form-control-sm"/>');
+              $("#MaritalStatusCode").replaceWith('<input value="*******" type="text" disabled class="form-control form-control-sm"/>');
+              $("#RelationshipType").val("SLF");
+              
+              $("#NationalityCode").replaceWith('<input value="********" type="text" disabled class="form-control form-control-sm"/>');
+              $("#CitizenshipCode").replaceWith('<input value="*********" type="text" disabled class="form-control form-control-sm"/>');
+              
+              $(':input[type="submit"]').prop('disabled', false);
+              
+              if (formattedIdNumber.isValid) {
+                $("#IdNumber").val(formattedIdNumber.formattedIdNumber);
+                $("#idErrorMessage").hide();
+              } 
+            },
+            failure: function (response) {
+              alert(response.responseText);
+            },
+            error: function (response) {
+              alert(response.responseText);
+            }
+            });
+    }
+
+    let isTitleSelected = false; 
+    let idNumberHasValue = false; 
+    let isGenderSelected = false; 
+    let lastNameHasValue = false; 
+    let firstNameHasValue = false; 
+    let isBirthDateGreater = false;
+    let isDateNotFuturistic = false;
+    let dateOfBirthHasValue = false; 
+    let isCitizenshipCodeSelected = false; 
+    let isNationalityCodeSelected = false; 
+    let isRelationshipTypeSelected = false; 
+    let isMaritalStatusCodeSelected = false; 
+    
+    $("#Title, #Gender, #MaritalStatusCode, #RelationshipType, #NationalityCode, #CitizenshipCode").change(function() {
+        
+        if ($('#Title').val() !== 'Select Title' && $('#Title').val().length > 0) {
+           isTitleSelected = true;
+        }
+        if ($('#Gender').val() !== 'Select Gender' && $('#Gender').val().length > 0) {
+           isGenderSelected = true;
+        }
+        if ($('#MaritalStatusCode').val() !== 'Select Gender' && $('#MaritalStatusCode').val().length > 0) {
+           isMaritalStatusCodeSelected = true;
+        }
+        if ($('#RelationshipType').val() !== 'Select Relationship To Principal Member' && $('#RelationshipType').val().length > 0) {
+           isRelationshipTypeSelected = true;
+        }
+        if ($('#NationalityCode').val() !== 'Select Nationality' && $('#NationalityCode').val().length > 0) {
+           isNationalityCodeSelected = true;
+        }
+        if ($('#CitizenshipCode').val() !== 'Select Citizenship' && $('#CitizenshipCode').val().length > 0) {
+           isCitizenshipCodeSelected = true;
+        }
+    
+        checkFormValidation();
+    });
+  
+    $('#DateOfBirth').datepicker({ 
+        onSelect: function(date) {
+            dateOfBirthStatus(date);
+        },maxDate:0,
+    });
+    
+    $('#DateOfBirth').on('keyup paste keydown',function() {  
+        dateOfBirthStatus($('#DateOfBirth').val());
+    });
+    
+    $('input').on('keyup paste keydown',function() {    
+        
+        idNumberHasValue = typeof $("#IdNumber").val() !== 'undefined' && $("#IdNumber").val().length > 0;
+        lastNameHasValue = typeof $("#LastName").val() !== 'undefined' && $("#LastName").val().length > 0;
+        firstNameHasValue = typeof $("#FirstName").val() !== 'undefined' && $("#FirstName").val().length > 0;
+
+        checkFormValidation();
+    });
+    
+    
+  $("#FirstName, #OtherNames, #LastName").on("input", function() {
+      let stringControl = $(this).attr('id').toLowerCase();
+    var regexp = /[^a-zA-Z]/g;
+    if($(this).val().match(regexp)){
+      $(this).val( $(this).val().replace(regexp,'') );   
+      if ("firstNameErrorMessage".toLowerCase().indexOf(stringControl) !== -1) {
+          $("#firstNameErrorMessage").show();
+      } else if ("otherNamesErrorMessage".toLowerCase().indexOf(stringControl) !== -1) {
+          $("#otherNamesErrorMessage").show();
+      } else if ("lastNameErrorMessage".toLowerCase().indexOf(stringControl) !== -1) {
+          $("#lastNameErrorMessage").show();
+      } 
+    } else {
+           console.log("firstNameErrorMessage".toLowerCase().indexOf(stringControl));
+              if ("firstNameErrorMessage".toLowerCase().indexOf(stringControl) === 0) {
+                  $("#firstNameErrorMessage").hide();
+              } else if ("otherNamesErrorMessage".toLowerCase().indexOf(stringControl) === 0) {
+                  $("#otherNamesErrorMessage").hide();
+              } else if ("lastNameErrorMessage".toLowerCase().indexOf(stringControl) === 0) {
+                  $("#lastNameErrorMessage").hide();
+              } 
+    }
+  });
+                        
+        $("#EmailAddress").on("blur keyup paste keydown", function(){
+            var email = $("#EmailAddress").val();
+            
+            var filter = /^([\w-\.]+)\@@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.)|(([\w-]+\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})(\]?)$/;
+            if (!filter.test(email)) {
+              $(".invalid-email:empty").append("Invalid Email Address");
+              // $("#submit").attr("disabled", true);
+              isEmailValid = false;
+            } else {
+              // $("#submit").attr("disabled", false);
+              $(".invalid-email").empty();
+              isEmailValid = true;
+            }
+          });
+        
+        $("#IdNumber").on("blur", function() {
+          let idNumber = $(this).val();
+          
+          $.ajax({
+              type: "GET",
+              url: "/NonMemberClaimRegistration/FindPrincipalMemberAjax/",
+              data: { idNumber: $(this).val() },
+              success: function (formattedIdNumber) {
+                  
+                  if (formattedIdNumber.validateIdNumberResponseDto.isValid) {
+                    $("#IdNumber").val(formattedIdNumber.validateIdNumberResponseDto.formattedIdNumber);
+                    $("#idErrorMessage").hide();
+                  } else {
+                    $("#idErrorMessage").show();
+                  }
+              },
+              failure: function (response) {
+                  alert(response.responseText);
+              },
+              error: function (response) {
+                  alert(response.responseText);
+             }
+          });
+        })
+        
+        $("#Title").on('change', function () {
+            
+            let genderValue = null;
+            let genderElement = $("#Gender");
+            let title = $(this).val();
+            if (title === 'MRS' || title === 'MS' || title === 'MISS') {
+                genderValue = "F";
+                genderElement.val("F");
+                genderElement.prop("disabled", true);
+            } else if (title === 'MR') {
+                genderValue = "M";
+                genderElement.val("M");
+                genderElement.prop("disabled", true);
+            } else {
+                genderValue = "M";
+                genderElement.prop("disabled", false);
+            }          
+           
+            $.ajax({
+              type: "GET",
+              url: "/NonMemberClaimRegistration/SetGenderValue/",
+              data: { gender: genderValue },
+              success: function (formattedIdNumber) {
+                  console.log(formattedIdNumber); 
+              },
+              failure: function (response) {
+                  alert(response.responseText);
+              },
+              error: function (response) {
+                  alert(response.responseText);
+             }
+          }); 
+        });
+        
+        $("#NationalityCode").on('change', function () {
+            
+            let citizenshipElement = $("#CitizenshipCode");
+            let nationality = $(this).val().trim();
+            if (nationality === '1') {
+                citizenshipElement.val("40");
+                citizenshipElement.prop("disabled", true);
+                
+                isCitizenshipCodeSelected = true;                
+                
+                checkFormValidation();       
+            } else {
+                citizenshipElement.prop("disabled", false);
+            }        
+           
+            $.ajax({
+              type: "GET",
+              url: "/NonMemberClaimRegistration/SetCitizenshipValue/",
+              data: { citizenshipCode: citizenshipElement.val().trim() },
+              success: function (formattedIdNumber) {
+                  console.log(formattedIdNumber); 
+              },
+              failure: function (response) {
+                  alert(response.responseText);
+              },
+              error: function (response) {
+                  alert(response.responseText);
+             }
+          });
+        });
+    
+    function dateOfBirthStatus(date) {
+            
+        let stringDateOfBirth = date.split("/");
+        let dateOfBirth = stringDateOfBirth[2] + "-" + stringDateOfBirth[0] + "-" + stringDateOfBirth[1];         
+        
+        isDateNotFuturistic = new Date() >= new Date(dateOfBirth);
+        
+        let stringDateOfEvent = "@dateOfEventSession";
+        let dateParts = stringDateOfEvent.split("/");
+        let dateOfEvent= dateParts[2] + "-" + dateParts[0] + "-" + dateParts[1]; 
+        
+        isBirthDateGreater = new Date(dateOfEvent) > new Date(dateOfBirth);
+            
+        if (date.length === 10) {  
+            dateOfBirthHasValue = true;
+                      
+            checkFormValidation();
+            
+            if (isDateNotFuturistic) {
+                $("#dobErrorMessage").hide();                
+                if (isBirthDateGreater) {
+                   $("#dobGreaterErrorMessage").hide();
+                } else {
+                   $("#dobGreaterErrorMessage").show();
+                }
+              } else {
+                $("#dobErrorMessage").show();
+              }
+        }
+    }
+    
+    function checkFormValidation() {
+        
+      if (isTitleSelected && idNumberHasValue && isGenderSelected && lastNameHasValue && firstNameHasValue && dateOfBirthHasValue && isCitizenshipCodeSelected && isNationalityCodeSelected && isRelationshipTypeSelected && isMaritalStatusCodeSelected && isDateNotFuturistic && isBirthDateGreater) {
+          $(':input[type="submit"]').prop('disabled', false);
+      } else {
+          $(':input[type="submit"]').prop('disabled', true);
+      }
+    }
+</script>

@@ -1,0 +1,44 @@
+﻿@if (ViewData["Error"].ToString().Length == 0)
+{
+    <form asp-controller="EmployerEstimateBill" asp-action="GetEmployerEstimateBills" method="post">
+        <div class="row input-sm">
+            <div class="col-md-2">
+                <!-- text input -->
+                <div class="form-group">
+                    <label class="col-form-label">Business Partner Number :</label>
+                    <input type="text" class="form-control form-control-sm" placeholder="Business Partner Number" value="@ViewData["BPN"]" id="eeBPN" readonly>
+                </div>
+            </div>
+            <div class="col-sm-2">
+                <div class="form-group">
+                    <label class="col-form-label">SSR Number:</label>
+                    <input type="text" class="form-control form-control-sm" placeholder="Social Security Number" id="SSRNumber" name="SsrNumber" value="@ViewData["SSN"]" readonly>
+                </div>
+            </div>
+            <div class="col-sm-2">
+                <div class="form-group">
+                    <label class="col-form-label">Industry Code:</label>
+                    <input type="text" class="form-control form-control-sm" placeholder="Industry Code" value="@ViewData["IndustryCode"]" readonly>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label class="col-form-label">Trade Name :</label>
+                    <input type="text" class="form-control form-control-sm" id="TradeName" name="TradeName" placeholder="Trade Name" value="@ViewData["TradeName"]" readonly>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="row mb-2">
+            <button class="btn btn-success btn-sm text-white" id="btnGenerateStatement"> Generate Statement</button>
+        </div>
+
+    </form>
+}
+else
+{
+    <div class="text-danger">@ViewData["Error"]</div>
+}

@@ -1,0 +1,272 @@
+﻿@page
+@model VerifyOtpModel
+@{
+    ViewData["Title"] = "Verify it's you";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+}
+
+<style>
+    body {
+        background-color: #f8f9fa;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+    }
+
+    .verification-container {
+        max-width: 400px;
+        margin: 30px auto;
+        padding: 30px;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        text-align: center;
+    }
+
+    .email-icon {
+        width: 40px;
+        height: 40px;
+        margin-bottom: 20px;
+        color: #353635;
+    }
+
+    .verification-title {
+        font-size: 24px;
+        font-weight: 600;
+        margin-bottom: 15px;
+        color: #333;
+    }
+
+    .verification-message {
+        color: #666;
+        margin-bottom: 25px;
+        line-height: 1.5;
+        font-size: 15px;
+    }
+
+    .otp-input-container {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 25px;
+    }
+
+    .otp-input {
+        width: 45px;
+        height: 45px;
+        text-align: center;
+        font-size: 20px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        margin: 0 5px;
+    }
+
+        .otp-input:focus {
+            border-color: #037C8E;
+            outline: none;
+        }
+
+    .verify-btn {
+        width: 100%;
+        padding: 12px;
+        background-color: #037C8E;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        font-size: 16px;
+        font-weight: 500;
+        cursor: pointer;
+        margin-bottom: 20px;
+        transition: background-color 0.3s;
+    }
+
+        .verify-btn:hover {
+            background-color: #025f6d;
+        }
+
+        .verify-btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+    .resend-option {
+        color: #666;
+        font-size: 14px;
+    }
+
+    .resend-link {
+        color: #037C8E;
+        background: none;
+        border: none;
+        padding: 0;
+        font: inherit;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+        .resend-link:hover {
+            text-decoration: underline;
+        }
+
+    .text-danger {
+        color: #dc3545;
+        font-size: 14px;
+        margin-bottom: 15px;
+        display: block;
+    }
+
+    .status-message {
+        color: #037C8E;
+        font-size: 14px;
+        margin-bottom: 15px;
+        display: block;
+    }
+
+    .code-label {
+        display: block;
+        text-align: left;
+        margin-bottom: 8px;
+        font-weight: 500;
+    }
+
+    .phone-info {
+        margin-top: 10px;
+        font-size: 14px;
+        color: #666;
+    }
+</style>
+
+<div class="verification-container">
+    <!-- Email icon at the top -->
+    <svg class="email-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" />
+    </svg>
+
+    <div class="verification-title">Verify it's you</div>
+
+    <div class="verification-message">
+        @if (!string.IsNullOrEmpty(Model.MaskedPhoneNumber))
+        {
+            <text>
+                We've sent a 6-digit verification code to:<br>
+                <strong>@Model.Email</strong>
+                <div class="phone-info">
+                    <i class="fas fa-mobile-alt"></i>
+                    and phone number ending with: <strong>@Model.MaskedPhoneNumber</strong>
+                </div>
+            </text>
+        }
+        else
+        {
+            <text>
+                We've sent a 6-digit verification code to:<br>
+                <strong>@Model.Email</strong>
+            </text>
+        }
+
+        
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.StatusMessage))
+    {
+        <div class="status-message">
+            <i class="fas fa-check-circle"></i> @Model.StatusMessage
+        </div>
+    }
+
+    <form id="verify-otp-form" method="post">
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="All" class="text-danger"></div>
+
+        <div class="form-group">
+            <label class="code-label">6-digits code *</label>
+            <div class="otp-input-container">
+                <input type="text" maxlength="1" class="otp-input" id="digit1" autocomplete="off" data-index="1">
+                <input type="text" maxlength="1" class="otp-input" id="digit2" autocomplete="off" data-index="2">
+                <input type="text" maxlength="1" class="otp-input" id="digit3" autocomplete="off" data-index="3">
+                <input type="text" maxlength="1" class="otp-input" id="digit4" autocomplete="off" data-index="4">
+                <input type="text" maxlength="1" class="otp-input" id="digit5" autocomplete="off" data-index="5">
+                <input type="text" maxlength="1" class="otp-input" id="digit6" autocomplete="off" data-index="6">
+            </div>
+            <input type="hidden" asp-for="Input.Code" id="fullOtpCode" />
+            <span asp-validation-for="Input.Code" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="verify-btn" id="verifyButton">Verify Code</button>
+    </form>
+
+    <div class="resend-option">
+        Didn't receive the code?
+        <button type="submit" form="verify-otp-form" asp-page-handler="Resend" class="resend-link">Resend Code</button>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const digitInputs = document.querySelectorAll('.otp-input');
+            const fullOtpInput = document.getElementById('fullOtpCode');
+            const verifyButton = document.getElementById('verifyButton');
+
+            // Auto-focus on the first input
+            digitInputs[0].focus();
+
+            // Handle input for each digit box
+            digitInputs.forEach((input, index) => {
+                // Allow only numbers
+                input.addEventListener('input', function(e) {
+                    this.value = this.value.replace(/[^0-9]/g, '');
+
+                    // Move to next input if a digit is entered
+                    if (this.value.length === 1) {
+                        if (index < digitInputs.length - 1) {
+                            digitInputs[index + 1].focus();
+                        }
+                    }
+
+                    updateFullOtp();
+                });
+
+                // Handle backspace
+                input.addEventListener('keydown', function(e) {
+                    if (e.key === 'Backspace' && this.value.length === 0) {
+                        if (index > 0) {
+                            digitInputs[index - 1].focus();
+                        }
+                    }
+                    updateFullOtp();
+                });
+            });
+
+            // Update the hidden full OTP field
+            function updateFullOtp() {
+                let otp = '';
+                digitInputs.forEach(input => {
+                    otp += input.value;
+                });
+                fullOtpInput.value = otp;
+
+                // Enable/disable verify button based on OTP length
+                verifyButton.disabled = otp.length !== 6;
+            }
+
+            // Paste handler for pasting the full code
+            document.addEventListener('paste', function(e) {
+                const pasteData = e.clipboardData.getData('text');
+                if (/^\d{6}$/.test(pasteData)) {
+                    e.preventDefault();
+                    for (let i = 0; i < 6; i++) {
+                        digitInputs[i].value = pasteData[i];
+                    }
+                    updateFullOtp();
+                    digitInputs[5].focus();
+                }
+            });
+
+            // Initialize button state
+            updateFullOtp();
+        });
+    </script>
+}

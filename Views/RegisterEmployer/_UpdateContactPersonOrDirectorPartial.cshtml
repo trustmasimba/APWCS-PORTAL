@@ -1,0 +1,202 @@
+﻿@model Portal.RegisterEmployer.Models.ContactPersonOrDirector
+
+    <!-- Modal -->
+    <div id="updateContactPersonOrDirector" class="modal fade" role="dialog">
+        <div class="modal-dialog modal-lg">
+
+            <!-- Modal content-->
+            <div class="modal-content">
+                <div class="modal-header light">
+                    <h4 class="modal-title"><i class="fas fa-user-plus"></i> Update Director/ Contact Person </h4>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form asp-controller="RegisterEmployer" asp-action="Update" method="post">
+                        <input name="IsValid" type="hidden" value="@ViewData.ModelState.IsValid.ToString()" />
+                        <div asp-validation-summary="ModelOnly" class="text text-danger text-sm"></div>
+                        <div class="row input-sm">
+                            <div class="col-sm-3">
+                                <div class="form-group">
+                                    <label class="col-form-label">Is Contact Person ? <font class="text-danger">*</font></label>
+                                    <select asp-for="IsContactPerson" asp-items="@ViewBag.isContactPersonSelectList" class="form-control form-control-sm bg-white select2" id="selectContactPerson">
+                                        <option value="">Please Select</option>
+                                    </select>
+                                    <span asp-validation-for="IsContactPerson" class="text-danger text-xs"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-3">
+                                <div class="form-group">
+                                    <label class="col-form-label">Is Director ? <font class="text-danger">*</font></label>
+                                    <select asp-for="IsDirector" asp-items="@ViewBag.isDirectorSelectList" class="form-control form-control-sm bg-white select2" id="selectIsDirector">
+                                        <option value="">Please Select</option>
+                                    </select>
+                                    <span asp-validation-for="IsDirector" class="text-danger text-xs"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <div class="form-group">
+                                    <label class="col-form-label">Director Type <font class="text-danger">*</font></label>
+                                    <select asp-for="DirectorType" asp-items="@ViewBag.directorTypeSelectList" class="form-control form-control-sm bg-white select2" id="selectDirectorType">
+                                        <option value="-1">Please Select</option>
+                                    </select>
+                                    <span asp-validation-for="DirectorType" class="text-danger text-xs"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row input-sm">
+                            <div class="col-sm-3 col-sm-6">
+                                <div class="form-group">
+                                    <label class="col-form-label">First Name: <font class="text-danger">*</font></label>
+                                    <input asp-for="FirstName" class="form-control form-control-sm bg-white">
+                                    <span asp-validation-for="FirstName" class="text-danger text-xs"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3 col-sm-6">
+                                <div class="form-group">
+                                    <label class="col-form-label">Surname: <font class="text-danger">*</font></label>
+                                    <input asp-for="Surname" class="form-control form-control-sm">
+                                    <span asp-validation-for="Surname" class="text-danger text-xs"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row input-sm">
+                            <div class="col-sm-3">
+                                <div class="form-group">
+                                    <label class="col-form-label">Title <font class="text-danger">*</font></label>
+                                    <select asp-for="Title" asp-items="@ViewBag.titleSelectList" class="form-control form-control-sm bg-white select2">
+                                        <option value="">Please Select</option>
+                                    </select>
+                                    <span asp-validation-for="Title" class="text-danger text-xs"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-3">
+                                <div class="form-group">
+                                    <label class="col-form-label">Gender <font class="text-danger">*</font></label>
+                                    <select asp-for="Gender" asp-items="@ViewBag.genderSelectList" class="form-control form-control-sm bg-white select2">
+                                        <option value="">Please Select</option>
+                                    </select>
+                                    <span asp-validation-for="Gender" class="text-danger text-xs"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <div class="form-group">
+                                    <label class="col-form-label">Marital Status <font class="text-danger">*</font></label>
+                                    <select asp-for="MaritalStatusCode" asp-items="@ViewBag.maritalStatusSelectList" class="form-control form-control-sm bg-white select2">
+                                        <option value="">Please Select</option>
+                                    </select>
+                                    <span asp-validation-for="MaritalStatusCode" class="text-danger text-xs"></span>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="row input-sm">
+                            <div class="col-sm-3">
+                                <div class="form-group">
+                                    <label class="col-form-label">Citizenship <font class="text-danger">*</font></label>
+                                    <select asp-for="Citizenship" asp-items="@ViewBag.citizenshipSelectList" class="form-control form-control-sm bg-white select2">
+                                        <option value="">Please Select</option>
+                                    </select>
+                                    <span asp-validation-for="Citizenship" class="text-danger text-xs"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-3">
+                                <div class="form-group">
+                                    <label class="col-form-label">Nationality <font class="text-danger">*</font></label>
+                                    <select asp-for="Nationality" asp-items="@ViewBag.nationalitySelectList" class="form-control form-control-sm bg-white select2">
+                                        <option value="">Please Select</option>
+                                    </select>
+                                    <span asp-validation-for="Nationality" class="text-danger text-xs"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <div class="form-group">
+                                    <label class="col-form-label">Id Number <font class="text-danger">*</font></label>
+                                    <input asp-for="nationalIDNumber" class="form-control form-control-sm">
+                                    <span asp-validation-for="nationalIDNumber" class="text-danger text-xs"></span>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="row input-sm">
+                            <div class="col-sm-3">
+                                <div class="form-group">
+                                    <label class="col-form-label">Birth Date <font class="text-danger">*</font></label>
+                                    <input type="text" asp-for="BirthDate" class="form-control form-control-sm datepickers">
+                                    <span asp-validation-for="BirthDate" class="text-danger text-xs"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-3">
+                                <div class="form-group">
+                                    <label class="col-form-label">Start Date <font class="text-danger">*</font></label>
+                                    <input type="text" asp-for="StartDate" class="form-control form-control-sm datepickers">
+                                    <span asp-validation-for="StartDate" class="text-danger text-xs"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <div class="form-group">
+                                    <label class="col-form-label">Social Security Number</label>
+                                    <input asp-for="ssnNumber" class="form-control form-control-sm">
+                                    <span asp-validation-for="ssnNumber" class="text-danger text-xs"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row input-sm">
+                            <div class="col-sm-6">
+                                <div class="form-group">
+                                    <label class="col-form-label">Email Address: <font class="text-danger">*</font></label>
+                                    <input asp-for="EmailAddress" class="form-control form-control-sm bg-white">
+                                    <span asp-validation-for="EmailAddress" class="text-danger text-xs"></span>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="form-group">
+                                    <label class="col-form-label">Phone Number: <font class="text-danger">*</font></label>
+                                    <input asp-for="PhoneNumber" class="form-control form-control-sm">
+                                    <span asp-validation-for="PhoneNumber" class="text-danger text-xs"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary btn-sm" data-save="modal"><i class="fas fa-send"></i> Submit</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script type="text/javascript">
+        $(".datepickers").datepicker({
+            todayBtn: "linked",
+            language: "it",
+            autoclose: true,
+            todayHighlight: true,
+            changeMonth: true,
+            changeYear: true,
+            dateFormat: 'dd/mm/yy'
+        });
+
+        $("#selectIsDirector").on("change", function () {
+            var e = document.getElementById("selectIsDirector");
+            var isDirector = e.options[e.selectedIndex].value;
+            if (isDirector == 'N') {
+                $("#selectDirectorType").attr('disabled', true)
+            } else {
+                $("#selectDirectorType").attr('disabled', false)
+            }
+        });
+    </script>

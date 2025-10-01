@@ -1,0 +1,522 @@
+﻿@using Microsoft.AspNetCore.Http
+@using Portal.Claims.Enums
+@using Portal.E_Commerce.Exceptions
+@model Portal.Claims.Dtos.DisplayBeneficiaryMemberViewModel;
+@inject IHttpContextAccessor HttpContextAccessor
+
+@{
+    ViewData["Title"] = "Principal Member Employment Details";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+    
+    ISession session = HttpContextAccessor.HttpContext?.Session;
+    string eventName = session?.GetString(ClaimSessionVariables.ClaimReason);
+    if (eventName is null)
+    {
+        throw new SessionExpiredException("Your session has expired please restart the process.");
+    }
+    bool isDeathClaimReason = eventName.Equals(nameof(ClaimReasonType.Death));
+}
+<style>
+    input[type="checkbox"] {
+        accent-color: #17a2b8 !important;
+    }
+    .btn-add-valid {
+        color: #fff;
+        border-color: #17a2b8;
+        background-color: #17a2b8;
+    }
+    .btn-outline-info:hover {
+        background-color: #117a8b !important;
+        border-color: #117a8b !important;
+    }
+    #errorMessage {
+        font-size: 12px !important;
+    }
+    #warningMessage {
+        margin-top: 0;
+        margin-bottom: 0 !important;
+        text-align: center;
+    }
+</style>
+
+<div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            
+            <div class="modal-header">
+                <h4 class="modal-title text-dark">
+                    <i class="fas fa-exclamation-triangle"></i> Warning
+                </h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <p id="warningMessage"></p>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="content-wrapper p-sm-5">
+    <h3>
+        <i class="fa fa-edit"></i> @ViewData["Title"]
+    </h3>
+    <div class="row">
+        <div class="col-md-3">
+            <ul class="nav nav-pills flex-column">
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" id="profile" href="#">
+                        1. Principal Member Main Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active text-dark" style="background-color: #ffc107;" id="email">
+                        2. Principal Member Employment Details
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active" style="background-color: #b5b6b7;" id="change-password">
+                        3. Supporting Documents
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active" style="background-color: #b5b6b7;" id="personal-details">
+                        4. Beneficiaries Details
+                    </a>
+                </li>
+                @* <li class="nav-item"> *@
+                @*     <a class="nav-link mb-1 active" style="background-color: #b5b6b7;" id="two-factor"> *@
+                @*         5. Beneficiary's Contact Details *@
+                @*     </a> *@
+                @* </li> *@
+                @* <li class="nav-item" id="lastBornChildDetails"> *@
+                @*     <a class="nav-link mb-1 active" style="background-color: #b5b6b7;" id="two-factor"> *@
+                @*         6. Last Born Child's Details *@
+                @*     </a> *@
+                @* </li> *@
+                @* <li class="nav-item"> *@
+                @*     <a class="nav-link mb-1 active" style="background-color: #b5b6b7;" id="zwg-personal-data"> *@
+                @*         @(isDeathClaimReason ? 7 : 6). Beneficiary ZWG Bank Details *@
+                @*     </a> *@
+                @* </li> *@
+                @* <li class="nav-item"> *@
+                @*     <a class="nav-link mb-1 active" style="background-color: #b5b6b7;" id="personal-data"> *@
+                @*         @(isDeathClaimReason ? 8 : 7). Beneficiary USD Bank Details *@
+                @*     </a> *@
+                @* </li> *@
+            </ul>
+        </div>
+        <div class="col-md-9" id="partialBodyContent">
+            <form method="post" asp-controller="NonMemberClaimRegistration" 
+                  asp-action="UploadNonMemberClaimRegistrationDocuments" id="employmentForm">
+                <input type="hidden" id="employmentDetailsDtos" name="EmploymentDetailsDtos">
+                <div class="row">
+                    <div class="col-sm-9">
+                        <div class="card card-light">
+                            <div class="card-header">
+                                <h3 class="card-title">Employment History</h3>
+                            </div>
+                            <div class="form-horizontal">
+                                <div class="card-body">
+
+                                    <div class="form-row">
+                                        <div class="form-group col-md-3">
+                                            <label class="text-sm">Employer Name:</label>
+                                            <input type="text" class="form-control form-control-sm" 
+                                                   id="employerName" placeholder="Employer Name" name="EmployerName">
+                                        </div>
+                                        <div class="form-group col-md-3">
+                                            <label class="text-sm">SSR Number:</label>
+                                            <input type="text" class="form-control form-control-sm"
+                                                   id="ssrNumber" placeholder="SSR Number" name="SsrNumber">
+                                            <div id="errorMessage" class="text-danger text-sm">
+                                                Invalid SSRNumber entered.
+                                            </div>
+                                        </div>
+                                        <div class="form-group col-md-3">
+                                            <label class="text-sm">Employment Start Date:</label>
+                                            <input type="text" name="StartDate" id="startDate" 
+                                                   placeholder="Select Start Date"
+                                                   class="form-control form-control-sm datepicker" >
+                                        </div>
+                                        <div class="form-group col-md-3">
+                                            <label class="text-sm">Employment End Date:</label>
+                                            <input type="text" name="EndDate" 
+                                                   class="form-control form-control-sm datepicker" id="endDate" 
+                                                   placeholder="Select End Date">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row" style="text-align: right !important; margin-bottom: 0 !important;">
+                                        <div class="col-sm-12 text-end">
+                                            <button type="button" class="btn btn-sm btn-outline-info" id="addBtn">
+                                                Add Employment <i class="fas fa-plus"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-outline-success" 
+                                                    id="updateBtn" style="display:none;">
+                                                Update Employment <i class="fa fa-pencil-square-o" aria-hidden="true"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-outline-danger" id="cancelBtn"
+                                                    style="display:none;">
+                                                Cancel <i class="fa fa-times" aria-hidden="true"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <hr style="background-color: #17a2b8 !important;"/>
+
+                                    <div class="table-responsive-sm">
+                                        <table id="employmentTable" class="display table-hover table-sm table-striped"
+                                               style="width:100%; font-size:12px">
+                                            <thead>
+                                            <tr>
+                                                <th class="text-left"><b>Employer Name</b></th>
+                                                <th class="text-left"><b>SSR Number</b></th>
+                                                <th class="text-left"><b>Employment Start Date</b></th>
+                                                <th class="text-left"><b>Employment End Date</b></th>
+                                                <th class="text-left"><b>Action</b></th>
+                                            </tr>
+                                            </thead>
+                                            <tbody id="employmentTableBody">
+                                            <tr class="empty-state centre" style="text-align: center !important;">
+                                                <td colspan="5" style="color: #ff0000 !important;">
+                                                    No employment records found. Add your first employment record above.
+                                                </td>
+                                            </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <hr style="background-color: #17a2b8 !important;"/>
+                                    <div class="form-row">
+                                        <div class="form-group col-md-12 small" style="margin-bottom: 0 !important;">
+                                            <input type="checkbox" id="declaredEmployment" name="DeclaredEmployment" value="Bike" style="float: left !important; margin-top: 2px  !important;
+    margin-right: 8px !important;">
+                                            <label for="declaredEmployment" style="font-weight: 400; margin-bottom: 0 !important; display: block !important;">
+                                                I declare that the above-stated employment history constitutes the complete and final list of my employments, and no additional employments shall be brought forward or disclosed thereafter.
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="">
+                    <a asp-controller="NonMemberClaimRegistration" asp-action="Close" class="btn btn-warning btn-md">
+                        Cancel
+                    </a>
+                    <a class="btn btn-info btn-md"
+                       asp-controller="NonMemberClaimRegistration"
+                       asp-action="GetPrincipalMemberMainDetails">
+                        <i class="fas fa-step-backward"></i> Previous
+                    </a>
+                    <button type="submit" class="btn btn-info btn-md" id="btnSubmitEmployments">
+                        Next <i class="fas fa-step-forward"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+    
+    let $lastBornChildDetails = $('#lastBornChildDetails');
+    @isDeathClaimReason.ToString().ToLower() ? $lastBornChildDetails.show() : $lastBornChildDetails.hide();
+
+    $(document).ready(function() {
+
+        let isSsrValid = true;
+        let editingIndex = -1;
+        let employmentData = [];
+        let enteredSsrNumber = '';
+        let $addBtn = $('#addBtn');
+        let $btnEdit = $('.btn-edit');
+        let $endDate = $('#endDate');
+        let $cancelBtn = $('#cancelBtn');
+        let $updateBtn = $('#updateBtn');
+        let $ssrNumber = $('#ssrNumber');
+        let $startDate = $('#startDate');
+        let $messageModal = $('#exampleModal');
+        let $errorMessage = $('#errorMessage');
+        let $employerName = $('#employerName');
+        let $warningMessage = $('#warningMessage');
+        let $employmentForm = $('#employmentForm');
+        let $datePickers = $('#startDate, #endDate');
+        let $btnSubmitEmployments = $('#btnSubmitEmployments');
+        let $employmentDetailsDtos = $("#employmentDetailsDtos");
+
+        $($datePickers).datepicker({
+            dateFormat: "dd/mm/yy"
+        });
+
+        $errorMessage.hide();
+
+        $addBtn.click(function() {
+
+            if (validateForm()) {
+
+                const newEmployment = {
+                    endDate: $endDate.val(),
+                    startDate: $startDate.val(),
+                    ssrNumber: $ssrNumber.val().trim(),
+                    employerName: $employerName.val().trim(),
+                };
+
+                employmentData.push(newEmployment);
+                renderTable();
+                clearForm();
+                submitButtonValidation();
+                updateHoverClass();
+            }
+        });
+
+        function updateHoverClass() {
+
+            if ($startDate.val() && $endDate.val() && $employerName.val()) {
+                $addBtn.addClass('btn-add-valid');
+            } else {
+                $addBtn.removeClass('btn-add-valid');
+            }
+        }
+
+        $endDate.on('input change', updateHoverClass);
+        $startDate.on('input change', updateHoverClass);
+        $employerName.on('input change', updateHoverClass);
+
+        $updateBtn.click(function() {
+
+            if (validateForm() && editingIndex !== -1) {
+                employmentData[editingIndex] = {
+                    endDate: $endDate.val(),
+                    startDate: $startDate.val(),
+                    ssrNumber: $ssrNumber.val().trim(),
+                    employerName: $employerName.val().trim()
+                };
+
+                renderTable();
+                exitEditMode();
+            }
+            submitButtonValidation();
+        });
+
+        $cancelBtn.click(function() {
+            exitEditMode();
+        });
+
+        $(document).on('click', '.btn-edit', function() {
+
+            const index = $(this).data('index');
+            const employment = employmentData[index];
+
+            $employerName.val(employment['employerName']);
+            $ssrNumber.val(employment.ssrNumber);
+            $startDate.val(employment.startDate);
+            $endDate.val(employment.endDate);
+
+            editingIndex = index;
+            enterEditMode();
+            submitButtonValidation();
+        });
+
+        $(document).on('click', '.btn-delete', function() {
+            const index = $(this).data('index');
+
+            if (confirm('Are you sure you want to delete this employment record?')) {
+                employmentData.splice(index, 1);
+                renderTable();
+
+                if (editingIndex === index) {
+                    exitEditMode();
+                } else if (editingIndex > index) {
+                    editingIndex--;
+                }
+            }
+            submitButtonValidation();
+        });
+
+        function validateForm() {
+
+            const endDate = $endDate.val();
+            const startDate = $startDate.val();
+            const ssrNumber = $ssrNumber.val().trim();
+            const employerName = $employerName.val().trim();
+
+            if (!employerName) {
+                
+                $warningMessage.text('Please enter an employer name.');
+                $employerName.focus();
+                $messageModal.modal('show');
+                return false;
+            }
+
+            if (startDate && !endDate) {
+                $warningMessage.text('Please select an employment end date.');
+                $messageModal.modal('show');
+                $endDate.focus();
+                return false;
+            }
+
+            if (startDate !== "" && endDate !== "" && new Date(startDate) > new Date(endDate)) {
+                $warningMessage.text('Employment start date cannot be after the end date.');
+                $messageModal.modal('show');
+                $startDate.focus();
+                return false;
+            }
+
+            return true;
+        }
+
+        function clearForm() {
+            $endDate.val('');
+            $ssrNumber.val('');
+            $startDate.val('');
+            $employerName.val('');
+        }
+
+        $('#declaredEmployment').change(function() {
+            submitButtonValidation();
+        });
+
+        $employerName.on('paste blur', function() {
+            submitButtonValidation();
+        });
+
+        $ssrNumber.on('paste blur', function() {
+
+            enteredSsrNumber = $(this).val();
+
+            if (enteredSsrNumber.length > 0) {
+
+                $.ajax({
+                    type: "POST",
+                    url: "/NonMemberClaimRegistration/ValidateSsrNumber",
+                    data: {
+                        ssrNumber: enteredSsrNumber
+                    },
+                    success: function (response) {
+
+                        if (response['success']) {
+                            submitButtonValidation();
+                            $errorMessage.hide();
+                            isSsrValid = true;
+                        } else {
+                            isSsrValid = false;
+                            let errorMessage = response['responseMessage'];
+                            $errorMessage.show().text(errorMessage).addClass('text-danger');
+                        }
+                    },
+                    failure: function (response) {
+                        console.log(response);
+                    },
+                    error: function (response) {
+                        console.log(response);
+                    }
+                });
+            }
+        });
+
+        function submitButtonValidation() {
+
+            if ($employerName.val().length >= 1 || $ssrNumber.val().length >= 1 || $endDate.val().length >= 1 || $startDate.val().length >= 1 ) {
+                $btnSubmitEmployments.prop('disabled', true);
+            } else {
+                $btnSubmitEmployments.prop('disabled', false);
+            }
+
+            let isCheckbox = $("#declaredEmployment").is(':checked');
+
+            if (employmentData.length > 0 && !isCheckbox) {
+                $btnSubmitEmployments.prop('disabled', true);
+            } else if (employmentData.length > 0 && isCheckbox) {
+                $btnSubmitEmployments.prop('disabled', false);
+            }
+        }
+
+        $datePickers.on('change input paste', function(e) {
+            submitButtonValidation();
+        });
+
+        function enterEditMode() {
+            $addBtn.hide();
+            $updateBtn.show();
+            $cancelBtn.show();
+            $employmentForm.addClass('editing-mode');
+
+            if ($employmentForm.val().length > 0) {
+
+            }
+        }
+
+        function exitEditMode() {
+            $addBtn.show();
+            $updateBtn.hide();
+            $cancelBtn.hide();
+            $employmentForm.removeClass('editing-mode');
+            editingIndex = -1;
+            clearForm();
+        }
+
+        function formatDate(dateString) {
+
+            if (dateString) {
+                
+                let date = parseDmyFormat(dateString);
+                return date.toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                });
+            }
+            return '';
+        }
+
+        function parseDmyFormat(dateString) {
+            let [day, month, year] = dateString.split('/');
+            return new Date(`${year}-${month}-${day}`);
+        }
+
+        function renderTable() {
+            
+            const tbody = $('#employmentTableBody');
+            tbody.empty();
+
+            if (employmentData.length === 0) {
+                tbody.append(`
+                        <tr class="empty-state">
+                            <td colspan="5" style="color: #ff0000 !important; text-align: center !important;">
+                                No employment records found. Add your first employment record above.
+                            </td>
+                        </tr>
+                    `);
+            } else {
+                employmentData.forEach(function(employment, index) {
+                    const row = `
+                            <tr>
+                                <td>${employment['employerName']}</td>
+                                <td>${employment.ssrNumber}</td>
+                                <td>${formatDate(employment.startDate)}</td>
+                                <td>${formatDate(employment.endDate)}</td>
+                                <td class="actions">
+                                    <button type="button" style="padding: 0 10px; !important;" 
+                                        class="btn btn-sm btn-outline-success btn-edit" data-index="${index}">
+                                        Edit <i class="fa fa-pencil-square-o" aria-hidden="true"></i>
+                                    </button>
+                                    <button type="button" style="padding: 0 10px; !important;" 
+                                        class="btn btn-sm btn-outline-danger btn-delete" data-index="${index}">
+                                        Delete <i class="fa fa-trash" aria-hidden="true"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                    tbody.append(row);
+
+                    $employmentDetailsDtos.val(JSON.stringify(employmentData))
+                });
+            }
+        }
+    });
+</script>

@@ -1,0 +1,248 @@
+﻿@model Portal.Controllers.MemberClaims.ViewModels.DisplayPrincipalMemberDetailsViewModel
+@*model Portal.Models.PersonDto*@
+@using Portal.Services.PrincipalMember.Dtos
+@using Microsoft.AspNetCore.Http
+@using Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    ViewData["Title"] = "Reason for claiming";
+    Layout = "~/Views/Shared/_LayoutEmployee.cshtml";
+    IEnumerable<SelectListItem> eventTypes = Model.EventTypes;
+    PrincipalMemberDetailsDto principalMemberDetails = Model.FindPrincipalMemberResponseDto.PrincipalMemberDetails;
+   // HttpContext.Session.SetString("IdNumber", idNumber);
+    
+}
+<br />
+<br />
+<br />
+<br />
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+<div class="container">
+    <div class="row justify-content-md-center">
+        <form class="col-md-10 my-auto login-form" id="getPrincipalMemberModal"
+              asp-controller="ReasonForClaiming" asp-action="ViewPrincipalMemberDetails">
+            <div class="card card-info" style="padding: 15px;">
+                <div class="card-header">
+                    <h3 class="card-title">Select Reason For Claiming</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="col-md-12">
+                        <div style="margin-bottom: 30px; margin-top: 20px; text-align: center" class="text-center">
+                            <div class=" text-secondary" id="causeOfClaimDiv">
+                                @Html.DropDownList("CauseOfClaim", eventTypes, "Select Cause of Claim", new { @class = "form-control form-control-sm bg-white", @id = "eventType" })
+                                @* <span asp-validation-for="@principalMemberDetails." class="text-danger text-xs"></span> *@
+                                <!--input type="hidden" name="SelectedCauseOfClaim" id="selectedCauseOfClaim" /-->
+                               
+                            </div>
+
+                            <div id ="reasondiv">
+                                <input value="@principalMemberDetails.Age" class="form-control form-control-sm bg-white" id="principalMemberAge" placeholder="Age" hidden />
+                                <span asp-validation-for="@principalMemberDetails.Age" class="text-danger text-xs"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-12">
+                        <button type="submit" class="btn-block btn btn-info" disabled="true" id="principalIdSubmit1" name="principalIdSubmit">
+                            Submit
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+
+
+
+<script>
+
+    $('select').on('change', function () {
+        $(':input[type="submit"]').prop('disabled', false);
+    });
+    $('#principalIdSubmit').click(function () {
+
+        idNumberValue = $('#idNumber').val().length == 0 ? null : $('#idNumber').val();
+
+        if (idNumberValue !== null) {
+            $('#dataSection').hide();
+            $('#spinnerSection').show();
+        }
+    });
+
+    $('#getPrincipalMemberModal').submit(function (event) {
+
+        let idNumberTextValue = idNumberValue == null;
+
+        $('#msgIdNumber').toggle(idNumberTextValue);
+
+        if (idNumberTextValue) {
+            if (!$("#msgIdNumber").length) {
+                $('#idNumberDiv')
+                    .append('<div id="msgIdNumber" class="text-danger text-sm">ID Number is required</div>');
+            }
+        } else {
+            $('#msgIdNumber').remove();
+        }
+
+        if (idNumberTextValue) {
+            event.preventDefault();
+        }
+    });
+
+
+    //For selecting reason of claim
+
+   // document.getElementById('getPrincipalMemberModal').addEventListener('submit', function () {
+       // var selectedValue = document.getElementById('eventType').value;
+     //   document.getElementById('selectedCauseOfClaim').value = selectedValue;
+   // });
+
+
+    // validations for reasons of claiming with age 
+
+    let eventTypeValue = null;
+    let dateOfEventValue = null;
+    const submitButton = document.getElementById('principalIdSubmit1');
+
+    $('#msgDateOfEvent').hide();
+    $('#msgCauseOfClaim').hide();
+
+
+    $(function () {
+        principalMemberAge = $('#principalMemberAge').val();
+    });
+
+    $('#eventType').change(function () {
+        
+
+        let selectedEventType = $('#eventType option:selected').text();
+        
+        selectedEventType = selectedEventType === 'Select Cause of Claim' ? 'Event' : selectedEventType;
+        //alert( principalMemberAge);
+       // $('#llb').text('Date of ' + selectedEventType);
+
+        eventTypeValue = selectedEventType;
+
+        checkSelfDeathCombination();
+        checkAgeRetirementCombination();
+       checkNoneSelfRetirementCombination();
+    });
+
+    //function checkSelfDeathCombination() {
+        
+    //    if (eventTypeValue === 'Death' /*&& relationshipValue === 'SELF'*/) {
+
+    //       // $("#beneficiaries input[type=checkbox]").each(function () {
+    //       //     $(this).prop('checked', false);
+    //       // });
+
+    //       // relationshipValue = null;
+    //        //beneficiaryBpValue = null;
+
+    //        if (!$("#msgSelfDeathCombination").length) {
+    //            $('#causeOfClaimDiv')
+    //                .prepend('<div id="msgSelfDeathCombination" class="text-danger text-sm">This is an invalid claim. You cannot claim the death claim for yourself.</div>');
+              
+    //        }
+
+    //        submitButton.disabled = true;
+    //    } 
+    //    else if (eventTypeValue !== null /*&& relationshipValue !== null*/) {
+    //        $('#msgSelfDeathCombination').remove();
+    //    }
+    //}
+
+    function checkAgeRetirementCombination() {
+
+        if (eventTypeValue === 'Retirement' && principalMemberAge < 55) {
+
+           $("#beneficiaries input[type=checkbox]").each(function () {
+              $(this).prop('checked', false);
+           });
+
+           relationshipValue = null;
+            beneficiaryBpValue = null;
+          checkNoneSelfRetirementCombination();
+
+            if (!$("#msgAgeRetirementCombination").length)
+            {
+                $('#reasondiv')
+                    .append('<div id="msgAgeRetirementCombination" class="text-danger text-sm">This is an invalid claim. Your age is below 55.</div>');
+            }
+            submitButton.disabled = true;
+        } 
+        else 
+        {
+            $('#msgAgeRetirementCombination').remove();
+        }
+    }
+
+    function checkNoneSelfRetirementCombination() {
+
+        if (eventTypeValue === 'Retirement' /*&& relationshipValue !== null && relationshipValue !== 'SELF'*/) {
+
+            /*$("#beneficiaries input[type=checkbox]").each(function () {
+                $(this).prop('checked', false);
+            });*/
+
+            relationshipValue = null;
+          //  beneficiaryBpValue = null;
+
+            if (!$("#msgSelfDeathCombination").length) {
+                $('#beneficiaryDiv')
+                    .prepend('<div id="msgSelfDeathCombination" class="text-danger text-sm">This is an invalid claim. You cannot claim the retirement claim for someone else</div>');
+            }
+        } else if (eventTypeValue !== null && relationshipValue !== null) {
+            $('#msgSelfDeathCombination').remove();
+        }
+    }
+
+
+
+        
+
+
+
+    //$("#btnPSearch").click(function () {
+    //    var ssr = $("#searchValue").val();
+    //    var certNo = $("#searchValue").val();
+    //    var verificationCode = $("#searchValue").val();
+
+    //    $.ajax({
+    //        type: "POST",
+    //        url: "/Employees/GetPersonAddrAndID",
+    //        headers: { 'RequestVerificationToken': gettoken() },
+    //        data: { Criteria: criteria, Value: values },
+    //        beforeSend: function () {
+    //            $("#loadingSearch").css('visibility', 'visible');
+    //        },
+    //        success: function (response) {
+    //            // alert('trevor');
+    //            $("#loadingSearch").css('visibility', 'hidden');
+    //            $("#PersonDet").html(response);
+    //        },
+    //        error: function () {
+    //            // alert('failure');
+    //        }
+    //    });
+    //});
+
+    $("#btnFindPerson").click(function () {
+        var values = $("#searchValue").val();
+        var e = document.getElementById("selIDType");
+        var criteria = e.options[e.selectedIndex].value;
+        //alert(criteria)
+        $.ajax({
+            type: "POST",
+            url: "/EmployeeStatement/GetPersonAddrAndID",
+            headers: { 'RequestVerificationToken': gettoken() },
+            data: { Criteria: criteria, Value: values },
+            success: function (response) {
+                $("#PersonDetails").html(response);
+            }
+        });
+    });
+
+</script>

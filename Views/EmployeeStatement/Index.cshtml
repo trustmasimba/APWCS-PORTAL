@@ -1,0 +1,79 @@
+﻿@model Portal.Services.Documents.PrepareViewDocumentsService.Models.EmployeeStatementRequest
+
+@{
+    ViewData["Title"] = "Employees Statement";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="nav-icon fa fa-fw fa-file-alt"></i> Employee Statement</h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item active">Employee Statement</li>
+                </ol>
+            </div>
+        </div>
+    </div><!-- /.container-fluid -->
+</section>
+
+
+<div class="card card-info">
+    <div class="card-header">
+        <h3 class="card-title">Person Search</h3>
+    </div>
+    <div class="card-body">
+
+        <div class="row">
+            <div class="col-sm-1">
+                <label>Criteria:</label>
+            </div>
+            <div class="col-sm-2">
+                <select class="form-control form-control-sm select2" id="selIDType" name="selIDType">
+                    <option value="ALL">-All-</option>
+                    <option value="SSN">Social Security Number</option>
+                    <option value="BPN">Business Partner Number</option>
+                    <option value="NID">Zimbabwe Identity Number</option>
+                    <option value="FID">Foreign Identity Number</option>
+                </select>
+            </div> &nbsp;
+            <div class="col-sm-2">
+                <div class="input-group input-group-sm">
+                    <input type="text" class="form-control" placeholder="" id="searchValue" name="searchValue" required min="5">
+                    <span class="input-group-append">
+                        <button type="button" class="btn btn-info btn-flat" id="btnFindPerson" name="btnPSearch"><i class="fa fa-search"></i></button>
+                    </span>
+                </div>
+            </div>
+
+        </div>
+        <br />
+        <div id="PersonDetails">
+
+
+
+        </div>
+
+    </div>
+    <!-- /.card-body -->
+</div>
+<!-- /.card -->
+
+<script>
+    $(document).ready(function () {
+        $('#selIDType').change(function (e) {
+            var x = document.getElementById("selIDType");
+            var idtype = x.options[x.selectedIndex].value;
+            //alert(idtype);
+            if (idtype === "ALL") {
+                $('#searchValue').append('hidden');
+            }
+        });
+    });
+</script>

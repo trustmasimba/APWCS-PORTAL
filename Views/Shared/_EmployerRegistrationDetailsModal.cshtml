@@ -1,0 +1,113 @@
+﻿@model Portal.Staff.EmployerRegistration.Dto.FbcemployerResponsedetailsdto
+@*@{
+    var y = Model.personInfos;
+    String s = "";
+}*@
+<form id="form">
+    @if (Model.fbcEmployerDetailsDtos != null)
+    {
+        <table id="personEmploymentstable" class="table table-striped table-bordered" cellspacing="0" width="100%">
+            <thead>
+                <tr>
+                    <th class="th-sm">
+                        Trade Name
+                    </th>
+                    <th class="th-sm">
+                        SSR Number
+                    </th>
+                    <th class="th-sm">
+                        BP Number
+                    </th>
+
+                    <th class="th-sm">
+                        Region
+                    </th>
+                    <th class="th-sm">
+                        Registration Date
+                    </th>
+
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.fbcEmployerDetailsDtos)
+                {
+                    <tr>
+                        <td>@item.tradeName</td>
+                        <td>@item.ssr</td>
+                        <td>@item.bpNumber</td>
+                        <td>@item.regionName</td>
+                        <td>@item.registrationDate.ToString("dd/MM/YYYY")</td>
+
+                    </tr>
+                }
+            </tbody>
+
+        </table>
+    }
+    else
+    {
+        <div class="col-sm-4 col-sm-6 col-sm-8 mx-auto text-center">
+            <img class="col-sm-4 col-sm-6 col-sm-8" src="~/img/no_data.svg" />
+            <h3 class="center"><strong>Ooops!... no results found.</strong></h3>
+            <h5 class="center text-black-50"><strong>Please try another search.</strong></h5>
+        </div>
+        <br />
+    }
+
+</form>
+
+<script type="text/javascript">
+
+
+    $(document).ready(function () {
+
+        var personEmploymentstable = $('#personEmploymentstable').DataTable({
+            "scrollX": true,
+            "ordering": false
+        });
+
+        $('#personEmploymentstable tbody').on('click', 'tr', function () {
+            console.log(ssr)
+            if ($(this).hasClass('selected')) {
+                $('#personEmploymentstable').html("");
+                $(this).removeClass('selected');
+            }
+            else {
+                personEmploymentstable.$('tr.selected').removeClass('selected');
+                $(this).addClass('selected');
+                var ssr = $(this).closest("tr").find('td:eq(1)').text();
+                console.log(ssr)
+                $.ajax({
+                    type: "POST",
+                    url: "/EmployerRegistration/GetEmployerDetails",
+                    contentType: "application/json;",
+                    //headers: { 'RequestVerificationToken': gettoken() },
+                    data: JSON.stringify({
+                        "ssrNumber": ssr,
+                        "businessPartnerNumber": 0
+                        //"ssnNumber": "",
+                        //"memberSsnNumber": "",
+                        //"dependantSsnNumber": ""
+                    }),
+                    traditional: true,
+                    beforeSend: function () {
+                        $("#loadingMask").css('visibility', 'visible');
+                    },
+                    success: function (response) {
+                        // alert('trevor');
+                        $("#loadingMask").css('visibility', 'hidden');
+                        $("#findEmployerRegistration").modal('hide');
+                        $("#divPlaceholder").innerHTML = "";
+                        $("#divPlaceholder").html(response);
+                    },
+                    error: function () {
+                        // alert('failure');
+                    }
+                });
+            }
+        });
+
+
+    });
+
+</script>

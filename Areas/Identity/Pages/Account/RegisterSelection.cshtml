@@ -1,0 +1,42 @@
+﻿@page
+@model Portal.Areas.Identity.Pages.Account.RegisterSelectionModel
+@{
+    ViewData["Title"] = "Create an Acccount";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+}
+
+<br />
+<br />
+<br />
+<br />
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+<div class="container">
+    <div class="row">
+        <div class="col-md-11 ">
+            <div class="col-md-11 my-auto col-md-offset-0 login-form" id="employer-login">
+                <div class="card card-info" style="padding: 15px;">
+                    <div class="card-header">
+                        <h3 class="card-title">&nbsp;Create an Account</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="col-md-10 col-md-offset-3">
+                            <div style="margin-bottom: 30px; margin-top: 20px; text-align: center" class="text-center">
+                                <h4 class="page-header" style="text-align: left">Is the <u>Company</u> already registered with NSSA?</h4>
+                                <br />
+                                <a asp-page="./Register" class="btn btn-primary btn-md" style="width: 350px;">
+                                    Yes
+                                </a>
+                                <hr style="margin-top: 10px; margin-bottom: 10px;">
+                                <a asp-controller="RegisterEmployer" asp-action="MainDetails" class="btn btn-warning btn-md" style="width: 350px;">
+                                    No
+                                </a>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

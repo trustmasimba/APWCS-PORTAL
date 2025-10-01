@@ -1,0 +1,297 @@
+﻿@using Microsoft.AspNetCore.Http
+@using Microsoft.AspNetCore.Mvc.TagHelpers
+@inject IHttpContextAccessor HttpContextAccessor
+@model Portal.Contributions.Models.ContributionsHeader
+
+@{
+    string declarationCurrency = HttpContextAccessor.HttpContext?.Session.GetString("declarationCurrency");
+}
+
+@if (ViewData["ErrorReg"].ToString().Length > 0 ) {
+
+    <div class="alert alert-danger alert-dismissible text-white fade show" role="alert">
+        <i class="fas fa-exclamation-triangle text-white"></i> <small>@ViewData["ErrorReg"]</small>
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+}
+else
+{
+    <div class="card card-info" id="targetId">
+        <div class="card-header">
+            <h3 class="card-title">Insurable Earnings Declaration</h3>
+        </div>
+        <div class="card-body">
+            <div class="col-sm-8">
+
+              @if (Model != null)
+                {
+                    <input type="text" asp-for="ContributionPercentage" id="contribPerc" name="NpsLimit" class="form-control text-right" hidden />
+                    <input type="text" asp-for="MaximumInsurableEarnings" id="contribMax" name="ApwcsLimit" class="form-control text-right" hidden />
+                   
+                    <div class="row">
+                        <div class="col-sm-5">
+                            <div class="form-group">
+                                <label>Currency: <font class="text-danger">*</font></label>
+                                <input type="text" asp-for="Currency" class="form-control form-control-sm text-right" value="@declarationCurrency" id="selCurrency" name="selCurrency" readonly/>
+                                @* <select asp-for="Currency" asp-items="declarationCurrency" class="form-control form-control-sm selectpicker" disabled="disabled" data-width="fit" id="selCurrency" name="selCurrency"> *@
+                                @*     <option value="">Please select</option> *@
+                                @* </select> *@
+                                <span id="spCurrency" class="text-danger text-xs"></span>
+                            </div>
+                        </div>
+                        <div class="col-sm-5">
+                            <div class="form-group">
+                                <label>Rate: <font class="text-danger">*</font></label>
+                                <input type="text" asp-for="ContributionsConversionRate" class="form-control form-control-sm text-right" id="rate" name="rate" readonly/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-5">
+                            <div class="form-group">
+                                <label>Number of Employees (POBS): <font class="text-danger">*</font></label>
+                                <input type="number" asp-for="NumberOfEmployeesPobs" id="NpsEmp" name="NpsEmp" class="form-control text-right" required placeholder="Number of Employees (APWCS)" />
+                                <span id="spNPSEmployees" name="spNPSEmployees" class="text-danger text-xs"></span>
+                            </div>
+                        </div>
+                        <div class="col-sm-5">
+                            <div class="form-group">
+                                <label>Number of Employees (APWCS): <font class="text-danger">*</font></label>
+                                <input type="number" asp-for="NumberOfEmployeesApwcs" id="ApwcsEmp" name="ApwcsEmp" class="form-control text-right" required placeholder="Number of Employees (APWCS)" />
+                                <span id="spAPWCSEmployees" name="spAPWCSEmployees" class="text-danger text-xs"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-5">
+                            <div class="form-group">
+                                <label>Total Insurable Earnings (POBS): <font class="text-danger">*</font></label>
+                                <input type="text" asp-for="TotalInsurableEarningsPobs" id="NpsAmnt" name="NpsAmnt" class="form-control text-right" required onkeyup="checkDec(this);" placeholder="Total Insurable Earnings (POBS)" />
+                                <span id="spNPSAmount" name="spNPSAmount" class="text-danger text-xs"></span>
+                            </div>
+                        </div>
+                        <div class="col-sm-5">
+                            <div class="form-group">
+                                <label>Total Insurable Earnings (APWCS): <font class="text-danger">*</font></label>
+                                <input type="text" asp-for="TotalInsurableEarningsApwcs" id="ApwcsAmnt" name="ApwcsAmnt" class="form-control text-right" required onkeyup="checkDec(this);" placeholder="Total Insurable Earnings (APWCS)" />
+                                <span id="spAPWCSAmount" name="spAPWCSAmount" class="text-danger text-xs"></span>
+                            </div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="row">
+                        <div class="col-sm-5">
+                            <div class="form-group">
+                                <label>Number of Employees (POBS): <font class="text-danger">*</font></label>
+                                <input type="number" class="form-control form-control-sm text-right " id="NpsEmp" name="NpsEmp" required />
+                                <span id="spNPSEmployees" name="spNPSEmployees" class="text-danger text-xs"></span>
+                            </div>
+                        </div>
+                        <div class="col-sm-5">
+                            <div class="form-group">
+                                <label>Number of Employees (APWCS): <font class="text-danger">*</font></label>
+                                <input type="number" class="form-control form-control-sm text-right" id="ApwcsEmp" name="ApwcsEmp" required />
+                                <span id="spAPWCSEmployees" name="spAPWCSEmployees" class="text-danger text-xs"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-5">
+                            <div class="form-group">
+                                <label>Total Insurable Earnings    : (POBS): <font class="text-danger">*</font></label>
+                                <input type="text" class="form-control form-control-sm text-right" id="NpsAmnt" name="NpsAmnt" required onkeyup="checkDec(this);" />
+                                <span id="spNPSAmount" name="spNPSAmount" class="text-danger text-xs"></span>
+                            </div>
+                        </div>
+                        <div class="col-sm-5">
+                            <div class="form-group">
+                                <label>Total Insurable Earnings (APWCS): <font class="text-danger">*</font></label>
+                                <input type="text" class="form-control form-control-sm text-right" id="ApwcsAmnt" name="ApwcsAmnt" required onkeyup="checkDec(this);" />
+                                <span id="spAPWCSAmount" name="spAPWCSAmount" class="text-danger text-xs"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-5">
+                            <div class="form-group">
+                                <label>Currency: <font class="text-danger">*</font></label>
+                                <select asp-items="@ViewBag.currency" class="form-control form-control-sm selectpicker" data-width="fit" id="selCurrency" name="selCurrency">
+                                    <option value="">Please select</option>
+                                </select>
+                                <span id="spCurrency" class="text-danger text-xs"></span>
+                            </div>
+                        </div>
+                        <div class="col-sm-5">
+                            <div class="form-group">
+                                <label>Rate: <font class="text-danger">*</font></label>
+                                <input type="text" class="form-control form-control-sm text-right" id="rate" name="rate" readonly />
+                            </div>
+                        </div>
+                    </div>
+                }
+            <div class="row">
+                <div class="col-sm-5">
+                    <div class="form-group">
+                        <label>Contributions File(.xls, .xlsx, .csv): <font class="text-danger">*</font></label>
+                        <div class="file-upload-wrapper">
+                            <input type="file" id="file" name="file" class="file-upload" data-max-file-size="2M" accept=".csv, application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet " />
+                        </div>
+                        <span id="spfile" name="spfile" class="text-danger text-xs"></span>
+                    </div>
+                </div>
+                <div class="col-sm-5">
+                    <div class="form-group">
+                        <label class="text-sm" for="hasHdr">First row contains <u>column names</u></label>
+                        <select class="form-control form-control-sm selectpicker" data-width="fit" id="hasHdr" name="hasHdr">
+                            <option value="true">Yes</option>
+                            <option value="false">No</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </div>
+        @*</form>*@
+    </div>
+}
+          
+
+<script>
+    $(document).ready(function() {
+        validateCurrencyType();
+    });
+
+    $("#selCurrency").on("change", function () {
+        validateCurrencyType();
+
+        $txtRate = $("#rate");
+        var period1 = $("#dcperiod").val();
+        console.log(period1);
+        var e = document.getElementById("selCurrency");
+        var entryNo = e.options[e.selectedIndex].text;
+        $.ajax({
+            url: "/Contributions/GetRate",
+            type: "GET",
+            data: { currencyCode: entryNo, period: period1 },
+            traditional: true,
+            success: function (result) {
+                $txtRate.val(result.toFixed(6));
+            },
+            error: function () {
+            }
+        });
+    });
+
+    $("#NpsAmnt").on("blur paste", function() {
+        // Clear previous error messages
+        $("#maximumInsurableEarningsErrorMessage").remove();
+
+        let period = $('#dcperiod').val();
+        let numberOfEmployees = $("#NpsEmp").val();
+        let declaredInsurableEarnings = $("#NpsAmnt").val();
+        let contribMax = parseFloat($("#contribMax").val());
+
+        // Validate if amount is less than 10% of contribMax
+        if (contribMax && declaredInsurableEarnings) {
+            let declaredAmount = parseFloat(declaredInsurableEarnings.replace(/,/g, ''));
+            let minimumAmount = contribMax * 0.1;
+
+            if (declaredAmount < minimumAmount) {
+                $("#spNPSAmount").append(
+                    '<p id="maximumInsurableEarningsErrorMessage" class="text-danger">' +
+                    'Invalid POBS insurable earnings ' +
+                    '</p>'
+                );
+                return; // Stop further processing
+            }
+        }
+
+        // Existing AJAX validation
+        $.ajax({
+            url: "/Contributions/ValidateMaximumInsurableEarnings",
+            type: "POST",
+            dataType: "JSON",
+            data: {
+                period: period,
+                currency: $("#selCurrency").val(),
+                declaredNumberOfEmployees: numberOfEmployees,
+                declaredInsurableEarnings: declaredInsurableEarnings
+            },
+            success: function (response) {
+                if (response["hasErrors"] === "Y") {
+                    $("#spNPSAmount").append(
+                        '<p id="maximumInsurableEarningsErrorMessage" class="text-danger">' +
+                        response["errorList"] +
+                        '</p>'
+                    );
+                } else {
+                    $("#maximumInsurableEarningsErrorMessage").remove();
+                }
+            },
+            error: function () { }
+        });
+    });
+
+    // Add form submission validation
+    $("form").on("submit", function(e) {
+        let contribMax = parseFloat($("#contribMax").val());
+        let declaredAmount = parseFloat($("#NpsAmnt").val().replace(/,/g, ''));
+
+        if (contribMax && declaredAmount) {
+            let minimumAmount = contribMax * 0.1;
+
+            if (declaredAmount < minimumAmount) {
+                e.preventDefault();
+                $("#spNPSAmount").html(
+                    '<p id="maximumInsurableEarningsErrorMessage" class="text-danger">' +
+                    'Invalid POBS insurable earnings' +
+                    '</p>'
+                );
+                $("#NpsAmnt").focus();
+                return false;
+            }
+        }
+    });
+
+    function validateCurrencyType() {
+        let selectedPeriod = $("#dcperiod").val();
+        let selectedCurrencyType = $('#selCurrency option:selected').text();
+
+        let month = selectedPeriod.split(" ")[0];
+        let year = Number(selectedPeriod.split(" ")[1]);
+
+        if ((year === 2024 && (month !== "Jan" && month !== "Feb" && month !== "Mar")) || year > 2024) {
+            if (selectedCurrencyType === 'ZWG') {
+                $('#btnPreview').prop('disabled', true);
+                $("#spCurrency").append(
+                    '<div id="currencyErrorMsg" class="text-danger">You can not choose ZWL Currency for periods after 05/04/2024.</div>'
+                );
+            } else {
+                $("#currencyErrorMsg").remove();
+                $('#btnPreview').prop('disabled', false);
+            }
+        } else if (year < 2024 || (year === 2024 && (month === "Jan" || month === "Feb" || month === "Mar"))) {
+            if (selectedCurrencyType === 'ZiG') {
+                $('#btnPreview').prop('disabled', true);
+                $("#spCurrency").append(
+                    '<div id="currencyErrorMsg" class="text-danger">You can not choose ZiG Currency for periods before 06/04/2024.</div>'
+                );
+            } else {
+                $("#currencyErrorMsg").remove();
+                $('#btnPreview').prop('disabled', false);
+            }
+        }
+    }
+
+    // Helper function to handle comma-separated numbers (if needed)
+    function checkDec(el) {
+        var ex = /^[0-9]+\.?[0-9]*$/;
+        if (ex.test(el.value) === false) {
+            el.value = el.value.substring(0, el.value.length - 1);
+        }
+    }
+</script>

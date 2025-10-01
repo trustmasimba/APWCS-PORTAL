@@ -1,0 +1,162 @@
+﻿@{
+    ViewData["Title"] = "Log in";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+}
+
+
+<br />
+<br />
+
+<div class="content-wrapper d-flex justify-content-center">
+    <div class="login-box center col-sm-4">
+
+        @*<div class="login-logo justify-content-center col-sm-10">
+        <a href="#"><b>NSSA</b> Staff</a>
+        </div>*@
+        @*/.login-logo*@
+        <div class="card col-sm-10" style="padding: 15px;">
+            <div class="card-header bg-info">
+                Staff Login
+            </div>
+            <div class="card-body login-card-body">
+                <form id="account" method="post" class="form-horizontal">
+                    <div name="spError" id="spError" class="text-danger text-sm"></div>
+                    <div class="form-group">
+                        <div class="col-md-10" id="message" style="display: none;"></div>
+                    </div>
+
+                    <div class="form-group row">
+                        <label class="col-md-3 control-label text-sm">User Name</label>
+                        <div class="col-md-6 col-md-10">
+                            <input type="text" class="form-control form-control-sm" name="loginId" id="loginId" placeholder="Username" autocomplete="off" required maxlength="50">
+                            <span name="spLoginId" id="spLoginId" class="text-danger text-xs"></span>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-md-3 control-label text-sm">Password</label>
+                        <div class="col-md-6 col-md-10">
+                            <input type="password" class="form-control form-control-sm" name="loginPassword" id="loginPassword" placeholder="Password" autocomplete="off" required maxlength="50">
+                            <span name="spPassword" id="spPassword" class="text-danger text-xs"></span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-6 col-md-offset-4">
+                            <div class="checkbox ">
+                                <label>
+                                    <input type="checkbox" name="remember"> Remember Me
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-8 col-md-offset-4">
+                            <button type="button" name="loginEmployee" id="loginEmployee" class="btn btn-info btn-sm" style="margin-right: 15px;">Sign In</button>
+                            @*<a id="register" asp-controller="EmployeeSignUp" asp-action="Index" class="btn btn-default btn-sm" style="background: #ECB043; text-shadow: 0.5px 0.5px #061556;"><span class="fa fa-edit"></span> Sign Up</a>*@
+
+                            <br>
+                            @*<a asp-controller="EmployeeSignUp" asp-action="ResetPassword" class="otherfont text-sm">Forgot Your Password?</a>*@
+                        </div>
+                    </div>
+                </form>
+            </div>
+            @*/.login-card-body*@
+        </div>
+    </div>
+</div>
+@*/.login-box*@
+
+<script type="text/javascript">
+    $("#loginEmployee").click(function () {
+        event.preventDefault();
+        var username = $("#loginId").val();
+        var password = $("#loginPassword").val();
+
+        var hasError = false;
+
+        $("#spError").empty();
+        $("#spLoginId").empty();
+        $("#spPassword").empty();
+
+        if (username.length < 1) {
+            $("#spLoginId").empty();
+            $("#spLoginId").append('Please username is required.');
+            $('#loginId').focus();
+            hasError = true;
+        }
+
+        if (username.length < 5/* && username.length > 50*/) {
+            $("#spLoginId").empty();
+            $("#spLoginId").append('Username must be between 5 and 25 characters.');
+            $('#loginId').focus();
+            hasError = true;
+        }
+
+        if (username.length > 50) {
+            $("#spLoginId").empty();
+            $("#spLoginId").append('Username must be between 5 and 25 characters.');
+            $('#loginId').focus();
+            hasError = true;
+        }
+
+        if (password.length < 1) {
+            $("#spPassword").empty();
+            $("#spPassword").append('Password must be between 5 and 25 characters..');
+            $('#loginPassword').focus();
+            hasError = true;
+        }
+
+        if (password.length < 10) {
+            $("#spPassword").empty();
+            $("#spPassword").append('Password must be between 10 and 25 characters..');
+            $('#loginPassword').focus();
+            hasError = true;
+        }
+
+        if (password.length > 50) {
+            $("#spPassword").empty();
+            $("#spPassword").append('Password must be between 5 and 25 characters..');
+            $('#loginPassword').focus();
+            hasError = true;
+        }
+
+        if (hasError == true) {
+            return false;
+        }
+
+        $.ajax({
+            type: "POST",
+            url: "/StaffAuthentication/Login",
+            data: { Username: username, Password: password },
+
+            beforeSend: function () {
+                $("#loginEmployee").empty();
+                $("#loginEmployee").append('Login <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>');
+            },
+            success: function (response) {
+                if (response.success) {
+                    // Optionally alert info message first
+                    /*if (response.infoMessage) {
+                        alert(response.infoMessage);
+                    }*/
+
+                    // Now redirect to the URL provided by the backend
+                    window.location.href = response.redirectUrl;
+                } 
+                else {
+                    $("#loginEmployee").empty();
+                    $("#loginEmployee").append('Login');
+                    $("#spError").empty();
+                    $("#spError").append("<span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<li>" + response.errorMessage + "</li></span>");
+                }
+            },
+            error: function () {
+                $("#loginEmployee").empty();
+                $("#loginEmployee").append('Login');
+                $("#spError").empty();
+                $("#spError").append("<span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<li>Invalid login details.</li></span>");
+            }
+        });
+
+    });
+
+</script>

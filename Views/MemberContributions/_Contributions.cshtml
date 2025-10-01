@@ -1,0 +1,64 @@
+﻿@using System.Globalization;
+@model Portal.Services.Documents.PrepareViewDocumentsService.Models.ContributionResponseDto
+@*@{
+        ViewData["Title"] = "Member Contributions";
+        Layout = "~/Views/Shared/_LayoutEmployee.cshtml";
+    }*@
+
+
+<!-- Content Header (Page header) -->
+
+@if (Model.Contributions != null && Model.Contributions.Count() != 0)
+{
+    <table id="contribtables" class="display table-hover table-sm table-striped" style="width:100%; font-size:12px">
+        <thead>
+            <tr>
+                <th class="text-center"><b>Period</b></th>
+                <th class="text-center"><b>SSR Number</b></th>
+                <th class="text-center"><b>BP Number</b></th>
+                <th class="text-center"><b>Trade Name</b></th>
+                <th class="text-center"><b>Employee Contribution</b></th>
+                <th class="text-center"><b>Employer Contribution</b></th>
+                <th class="text-center"><b>Contribution</b></th>
+            </tr>
+        </thead>
+        <tbody>
+
+            @foreach (var item in Model.Contributions)
+            {
+
+                <tr class="text-sm-center">
+                    <td class="text-center">@string.Concat(CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedMonthName(Convert.ToInt32(item.period.Substring(item.period.Length - 2))), "-", item.period.Remove(4))</td>
+                    <td class="text-center">@item.ssrNumber</td>
+                    <td class="text-center">@item.employerBPNumber</td>
+                    <td class="text-center">@item.tradeName</td>
+                    <td class="text-center">@Math.Round(@item.ContributionsAmount / 2, 2)</td>
+                    <td class="text-center">@Math.Round(@item.ContributionsAmount / 2, 2)</td>
+                    <td class="text-center">@item.ContributionsAmount</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <br />
+    <hr />
+    <h5>Total Contributions : @Model.ContributionsTotal</h5>
+    <br />
+}
+else
+{
+    <div class="col-sm-4 col-sm-6 mx-auto text-center">
+        <img class="col-sm-4 col-sm-6 col-sm-8" src="~/img/no_data.svg" />
+        <h3 class="center"><strong>Ooops!... no results found.</strong></h3>
+        <h5 class="center text-black-50"><strong>Please contact your employers to update records.</strong></h5>
+    </div>
+    <br />
+}
+
+
+<script>
+    $('#contribtables').DataTable({
+        "ordering": false
+    });
+
+</script>

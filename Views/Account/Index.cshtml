@@ -1,0 +1,103 @@
+﻿@model Portal.Services.Documents.PrepareViewDocumentsService.Models.AccountInputModel
+@{
+    ViewData["Title"] = "View Statement";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<style>
+    #yearPicker {
+        padding: 10px;
+        font-size: 16px;
+        width: 150px;
+    }
+
+    .ui-datepicker-calendar, .ui-datepicker-month {
+        display: none !important; /* Hide calendar and month dropdown */
+    }
+
+    .ui-datepicker-title select {
+        width: 100px !important; /* Adjust width for the year dropdown */
+    }
+</style>
+
+<!-- Content Header (Page header) -->
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="fas fa-paper-plane"></i> Account Statement</h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item active">Account Statement</li>
+                </ol>
+            </div>
+        </div>
+    </div><!-- /.container-fluid -->
+</section>
+
+<form asp-controller="Account" asp-action="GenerateStatementUsdBilling" method="post">
+    <div class="card">
+        <div class="card-header bg-info text-white">
+            Filter Criteria
+        </div>
+        <div class="card-body text-sm">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="row">
+                <div class="col-2">
+                    <label>Select Year:</label>
+                </div>
+                <div class="col-sm-2">
+
+                    <input type="hidden" name="Year" id="startDate"/>
+                    @* <div class="col-sm-2"> *@
+                    <label>
+                        <input class="form-control form-control-sm bg-white" placeholder="Start Period" id="yearPicker" readonly required />
+                        <span @*asp-validation-for="SelectedPeriod"*@ class="text-danger text-xs">@ViewData["error"]</span>
+                    </label>
+                    @* </div> *@
+
+                    @* <label><input asp-for="StartDate" type="text" class="form-control bg-white datepicker" placeholder="Start Date" id="startDate" name="StartDate" /></label>
+                    <br />
+                    <span asp-validation-for="StartDate" class="text-danger"></span>*@
+
+                    @* <label> *@
+                    @*     <input class="form-control yearPicker" placeholder="select year" name="Year" required/> *@
+                    @*     <span $1$asp-validation-for="SelectedPeriod"#1# *@
+                    @*           class="text-danger text-xs">@ViewData["error"]</span> *@
+                    @* </label> *@
+
+                </div>
+                @*<div class="col-4">
+                    <label><input asp-for="EndDate" type="text" class="form-control bg-white datepicker" placeholder="End Date" id="endDate" name="EndDate" /></label>
+                    <br />
+                    <span asp-validation-for="EndDate" class="text-danger"></span>
+                </div>*@
+                <div class="col-2">
+
+                    <label>Currency: <font class="text-danger"></font></label></div>
+
+                <div class="col-sm-2">
+                    <select asp-items="ViewBag.currencySelectList" class="form-control form-control-sm select2"
+                            id="employerStatementCurrency" name="employerStatementCurrency"
+                            required="Please select currency">
+                        <option value="">Please Select</option>
+                    </select>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+    <div class="card-footer text-left bg-white">
+        <button type="submit" class="btn btn-sm btn-info text-white pull-left" id="filtercontribution123">
+            <i class="fa fa-eye" aria-hidden="true"></i>
+            Preview
+        </button>
+    </div>
+</form>
+<script type="text/javascript">
+    
+    
+
+</script>

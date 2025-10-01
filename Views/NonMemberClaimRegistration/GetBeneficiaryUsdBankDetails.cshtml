@@ -1,0 +1,895 @@
+﻿@* @using Microsoft.AspNetCore.Http
+@using Portal.Claims.Enums
+@model Portal.Claims.Dtos.BeneficiaryBankDropDownElements;
+@inject IHttpContextAccessor HttpContextAccessor
+
+@{
+    ViewData["Title"] = "Beneficiary's Bank Details";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+
+    ISession session = HttpContextAccessor.HttpContext?.Session;
+
+    string nameOfEvent = session?.GetString(ClaimSessionVariables.ClaimReason);
+    bool isDeathClaimReason = nameOfEvent.Equals(nameof(ClaimReasonType.Death));
+
+    string textColorClass = isDeathClaimReason ? "" : "text-dark";
+}
+
+<style>
+
+    .example {
+        margin: 30px 0;
+        padding: 20px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+    }
+
+    .example h3 {
+        margin-top: 0;
+        color: #333;
+    }
+
+    .flex-container {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .flex-container input[type="checkbox"] {
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+
+    .flex-container label {
+        flex: 1;
+    }
+
+    .grid-container {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 8px;
+        align-items: start;
+    }
+
+    .grid-container input[type="checkbox"] {
+        margin-top: 2px;
+    }
+
+    .a_link {
+        color: #17a2b8 !important;
+    }
+
+    .float-container {
+        overflow: hidden;
+    }
+
+    .float-container input[type="checkbox"] {
+        float: left;
+        margin-top: 2px;
+        margin-right: 8px;
+    }
+
+    .float-container label {
+        display: block;
+    }
+
+    .table-container {
+        display: table;
+        width: 100%;
+    }
+
+    .table-container input[type="checkbox"] {
+        display: table-cell;
+        vertical-align: top;
+        width: 1%;
+        padding-right: 8px;
+        padding-top: 2px;
+    }
+
+    .table-container label {
+        display: table-cell;
+        vertical-align: top;
+    }
+
+    .position-container {
+        position: relative;
+        padding-left: 25px;
+    }
+
+    .position-container input[type="checkbox"] {
+        position: absolute;
+        left: 0;
+        top: 2px;
+    }
+
+    .position-container label {
+        display: block;
+    }
+
+    .verification-inputs {
+         display: flex;
+         justify-content: center;
+         /*gap: 10px;*/
+         margin-bottom: 20px;
+     }
+
+    .verification-inputs input {
+        width: 45px;
+        height: 45px;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        text-align: center;
+        font-size: 18px;
+        font-weight: bold;
+        outline: none;
+        transition: border-color 0.3s;
+    }
+
+    .verification-inputs input:focus {
+        border-color: #17a2b8;
+    }
+
+    .verification-inputs input.filled {
+        border-color: #17a2b8;
+        background-color: #f0f8f0;
+    }
+    input[type="checkbox"] {
+        accent-color: #17a2b8;
+    }
+    .six-digit-code {
+        text-align: center; font-size: 15px !important; color: #666 !important;
+    }
+    .alert-success {
+        color: #fff;
+        background-color: #d4edda !important;
+        border-color: #c3e6cb !important;
+    }
+    .alert {
+        position: relative;
+        padding: 0rem;
+        margin-bottom: 1rem;
+        border: 1px solid transparent;
+        border-radius: .25rem;
+    }
+    .modal-message {
+        color: #666 !important; font-size: 15px !important;
+    }
+    .verify-its-you {
+        font-weight: bold !important; font-size: 20px; text-align: center;
+    }
+    .phone-icon {
+        font-weight: bold !important; font-size: 20px; text-align: center;
+    }
+    .phone-icon-width {
+        width: 80px;
+    }
+    .modal-body-override {
+        padding: 0 1.75rem 1rem 1.75rem !important; text-align: center;
+    }
+    .modal-header-override {
+        border-bottom: 0 !important; padding: 1rem 1rem 0.5rem 1rem !important;
+    }
+</style>
+
+<div id="claimantVerificationModal" class="modal fade" tabindex="-1" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog modal-md" style="width: 20% !important;">
+        <div class="modal-content" style="border: none !important;">
+            <form method="post" asp-controller="ManageEmployments" id="submitMassTerminationModal"
+                  asp-action="MassTerminationValidations" enctype="multipart/form-data">
+                <div class="modal-header modal-header-override">
+                    <button type="button" class="close" id="closeBtn" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body modal-body-override">
+                    <div class="form-group row">
+                        <div class="col-sm-12 phone-icon">
+                            <img src="/img/transaction.png" alt="" class="phone-icon-width"/>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-sm-12 verify-its-you">
+                            Verify its you.
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-sm-12 modal-message">
+                            We sent a verification code to your phone. Please check your phone and enter the code below.
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-sm-12 six-digit-code">
+                            6-digits code *
+                        </div>
+                    </div>
+                    <div class="form-group row verification-inputs">
+                        <div class="col-sm-2">
+                            <input maxlength="1" class="form-control code-input" type="text" data-index="0">
+                        </div>
+                        <div class="col-sm-2">
+                            <input maxlength="1" class="form-control code-input" type="text" data-index="1">
+                        </div>
+                        <div class="col-sm-2">
+                            <input maxlength="1" class="form-control code-input" type="text" data-index="2">
+                        </div>
+                        <div class="col-sm-2">
+                            <input maxlength="1" class="form-control code-input" type="text" data-index="3">
+                        </div>
+                        <div class="col-sm-2">
+                            <input maxlength="1" class="form-control code-input" type="text" data-index="4">
+                        </div>
+                        <div class="col-sm-2">
+                            <input maxlength="1" class="form-control code-input" type="text" data-index="5">
+                        </div>
+                    </div>
+                    <div class="form-group row" style="margin-bottom: 0.75rem !important;">
+                        <div class="col-sm-12" id="submitBtnDiv">
+                            <button type="button" id="submitBtn" class="btn btn-block btn-info" disabled>
+                                Verify Code
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-group row" style="margin-bottom: 0 !important;">
+                        <div class="col-sm-12" style="text-align: center; font-size: 15px;" id="resendCodeLinkDiv">
+                            <a href="" class="a_link" id="resendCodeLink">Resend Code</a>
+                        </div>
+                        <div class="col-sm-12" id="successMsgDiv">
+                            <div class="alert alert-success col-sm-12">
+                                <span id="successMsg" class="text-success small">
+
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-sm-12" id="errorMsgDiv">
+                            <div class="alert alert-danger col-sm-12">
+                                <span id="errorMsg" class="small">
+
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="content-wrapper p-sm-5">
+
+    <h3>
+        <i class="fa fa-edit"></i> @ViewData["Title"]
+    </h3>
+    <div class="row">
+        <div class="col-md-3">
+            <ul class="nav nav-pills flex-column">
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" id="profile" href="#">
+                        1. Principal Member Main Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" id="profile" href="#">
+                        2. Principal Member Employment Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" id="profile" href="#">
+                        3. Supporting Documents <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" id="profile" href="#">
+                        4. Beneficiary's Personal Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" id="profile" href="#">
+                        5. Beneficiary's Contact Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item" id="lastBornChildDetails">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" id="two-factor">
+                        6. Last Born Child's Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active"
+                       style="background-color: @(isDeathClaimReason ? "#03787C" : "#03787C");" id="zwg-personal-data">
+                        @(isDeathClaimReason ? 7 : 6). Beneficiary ZWG Bank Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active text-dark"
+                       style="background-color: @(isDeathClaimReason ? "#FFC107" : "#FFC107");" id="personal-data">
+                        @(isDeathClaimReason ? 8 : 7). Beneficiary USD Bank Details
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <div class="col-md-9">
+            <form asp-controller="NonMemberClaimRegistration" asp-action="SaveClaimRegistration" method="post"
+                  id="nonMemberClaimRegistrationForm">
+                <div class="row">
+                    <div class="col-md-9">
+                        <div class="card card-light">
+                            <div class="card-header">
+                                <h3 class="card-title">Beneficiary USD Bank Details</h3>
+                            </div>
+                            <div class="form-horizontal">
+                                <div class="card-body">
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-sm-4 col-form-label">
+                                            Bank Name: <font class="text-danger">*</font>
+                                        </label>
+                                        <div class="col-sm-8" id="surnameDiv">
+                                            @Html.DropDownList("BankCode", Model.BanksDropDownElements,
+                                                "Select Bank Name",
+                                                new
+                                                {
+                                                    @class = "form-control form-control-sm bg-white",
+                                                    id = "BankCode",
+                                                    name = "BankCode"
+                                                })
+                                        </div>
+                                        <div class="col-sm-4"></div>
+                                        <div class="invalid-email text-sm text-danger col-sm-8"></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-sm-4 col-form-label">
+                                            Branch: <font class="text-danger">*</font>
+                                        </label>
+                                        <div class="col-sm-8" id="forenamesDiv">
+                                            <select name="BranchCode" id="Branch"
+                                                    class="form-control form-control-sm bg-white">
+                                                <option value="">Select Bank First</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-sm-4"></div>
+                                        <div class="invalid-email text-sm text-danger col-sm-8"></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-sm-4 col-form-label">
+                                            Account Name: <font class="text-danger">*</font>
+                                        </label>
+                                        <div class="col-sm-8" id="dateOfBirthDiv">
+                                            <input name="AccountName" class="form-control form-control-sm bg-white"
+                                                   id="AccountName"/>
+                                            <span id="AccountNameErrorMessage" class="text-danger text-sm">
+                                                You are only allowed to enter letters.
+                                            </span>
+                                        </div>
+                                        <div class="col-sm-4"></div>
+                                        <div class="invalid-email text-sm text-danger col-sm-8"></div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-sm-4 col-form-label">
+                                            Account Number: <font class="text-danger">*</font>
+                                        </label>
+                                        <div class="col-sm-8">
+                                            <input name="AccountNumber" class="form-control form-control-sm bg-white"
+                                                   id="AccountNumber"/>
+                                            <span id="AccountNumberErrorMessage" class="text-danger text-sm">
+                                                Please enter numbers only
+                                            </span>
+                                        </div>
+                                        <div class="col-sm-4"></div>
+                                        <div class="invalid-email text-sm text-danger col-sm-8"></div>
+                                    </div>
+
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-sm-4 col-form-label">
+                                            Currency: <font class="text-danger">*</font>
+                                        </label>
+                                        <div class="col-sm-8">
+                                            <input value="USD" readonly="readonly"
+                                                   class="form-control form-control-sm bg-white" id="Currency"
+                                                   name="Currency"/>
+                                        </div>
+                                        <div class="col-sm-4"></div>
+                                        <div class="invalid-email text-sm text-danger col-sm-8"></div>
+                                    </div>
+
+                                    <hr style="background-color: #17a2b8 !important;"/>
+                                    <div class="row">
+                                        <label class="col-sm-4 col-form-label">
+                                        </label>
+                                        <div class="form-group col-sm-8 small" style="margin-bottom: 0 !important;">
+                                            <div class="container float-container">
+                                                <input type="checkbox" id="declaredEmployment" name="DeclaredEmployment">
+                                                <label for="float1" style="font-weight: normal !important;">
+                                                    I hereby certify that the Information I have provided is correct and
+                                                    accurate and I am aware that giving false Information shall render me
+                                                    liable to prosecution.
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="">
+                    <a asp-controller="NonMemberClaimRegistration" asp-action="Close" class="btn btn-warning btn-md">
+                        Cancel
+                    </a>
+                    <a asp-controller="NonMemberClaimRegistration"
+                       asp-action="GetBeneficiaryContactDetails" class="btn btn-info btn-md">
+                        <i class="fas fa-step-backward"></i> Previous
+                    </a>
+                    <button type="submit" value="submit" disabled class="btn btn-info btn-md" id="nonMemberClaimSubmit">
+                        Submit <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+
+    let $lastBornChildDetails = $('#lastBornChildDetails');
+    @isDeathClaimReason.ToString().ToLower() ? $lastBornChildDetails.show() : $lastBornChildDetails.hide();
+
+    let otp = 0;
+    let verificationCode = 0;
+    let isErrorClosed = false;
+    let $branch = $("#Branch");
+    let $currency = $("#Currency");
+    let userHasBankDetails = false;
+    let $bankCode = $("#BankCode");
+    let $accountName = $("#AccountName");
+    let $accountNumber = $("#AccountNumber");
+    let $successMsgDiv = $("#successMsgDiv");
+    let $resendCodeLink = $("#resendCodeLink");
+    let $resendCodeLinkDiv = $("#resendCodeLinkDiv");
+    let $declaredEmployment = $('#declaredEmployment');
+
+    $(document).ready(function () {
+
+        $resendCodeLink.addClass('disabled');
+
+        $successMsgDiv.hide();
+        $resendCodeLinkDiv.show();
+
+        let $errorMsg = $('#errorMsg');
+        let wasCloseBtnClicked = false;
+        let $submitBtn = $('#submitBtn');
+        let $codeInput = $('.code-input');
+        let $successMsg = $('#successMsg');
+        let $errorMsgDiv = $('#errorMsgDiv');
+        let $nonMemberClaimSubmit = $('#nonMemberClaimSubmit');
+        let $claimantVerificationModal = $('#claimantVerificationModal');
+
+        $errorMsgDiv.hide();
+
+        $declaredEmployment.prop('disabled', true);
+
+        $declaredEmployment.change(function () {
+            if ($(this).is(':checked')) {
+                saveClaimVerificationCode();
+            } else {
+                $claimantVerificationModal.modal('hide');
+            }
+        });
+
+        function saveClaimVerificationCode() {
+
+            $.ajax({
+                type: "POST",
+                url: "/NonMemberClaimRegistration/SaveClaimVerificationCode",
+                data: {  },
+                success: function (claimVerificationOtpResponse) {
+
+                    let response = claimVerificationOtpResponse["success"];
+
+                    if (response) {
+                        $claimantVerificationModal.modal('show');
+                    }
+                },
+                failure: function (response) {
+                    alert(response.responseText);
+                },
+                error: function (response) {
+                    alert(response.responseText);
+                }
+            });
+        }
+
+        $resendCodeLink.click(function () {
+            saveClaimVerificationCode();
+        })
+
+        $claimantVerificationModal.on('hidden.bs.modal', function () {
+
+            if (wasCloseBtnClicked) {
+                $('#declaredEmployment').prop('disabled', true);
+            } else {
+                $('#declaredEmployment').prop('checked', false);
+            }
+            clearForm();
+        });
+
+        $claimantVerificationModal.on('shown.bs.modal', function () {
+            $codeInput.first().focus();
+        });
+
+        function closeModal() {
+
+            $('#modalOverlay').fadeOut(300);
+            $('#modalOverlay').fadeOut(300);
+            clearForm();
+            $codeInput.val('').removeClass('filled');
+
+            console.log('isErrorClosed ' + isErrorClosed);
+
+            if (!isErrorClosed) {
+                $submitBtn.prop('disabled', true);
+                $('#showModal').prop('checked', false);
+            }
+        }
+
+        $('#closeBtn, #modalOverlay').click(function(e) {
+
+            wasCloseBtnClicked = true;
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        $('.modal').click(function(e) {
+            e.stopPropagation();
+            e.preventDefault();
+        });
+
+        $codeInput.on('input', function() {
+
+            const $this = $(this);
+            const index = parseInt($this.data('index'));
+            const value = $this.val();
+
+            if (!/^\d*$/.test(value)) {
+                $this.val('');
+                return;
+            }
+
+            if (value) {
+                $this.addClass('filled');
+                if (index < 5) {
+                    $('.code-input[data-index="' + (index + 1) + '"]').focus();
+                }
+            } else {
+                $this.removeClass('filled');
+            }
+
+            checkAllInputsFilled();
+        });
+
+        $codeInput.on('keydown', function(e) {
+            const $this = $(this);
+            const index = parseInt($this.data('index'));
+
+            if (e.key === 'Backspace') {
+                if ($this.val() === '' && index > 0) {
+                    $('.code-input[data-index="' + (index - 1) + '"]').focus();
+                } else {
+                    $this.val('').removeClass('filled');
+                    checkAllInputsFilled();
+                }
+            }
+        });
+
+        $codeInput.first().on('paste', function(e) {
+            e.preventDefault();
+            const paste = (e.originalEvent.clipboardData || window.clipboardData).getData('text');
+            const digits = paste.replace(/\D/g, '').substring(0, 6);
+
+            $codeInput.each(function(index) {
+                if (digits[index]) {
+                    $(this).val(digits[index]).addClass('filled');
+                }
+            });
+            checkAllInputsFilled();
+        });
+
+        function checkAllInputsFilled() {
+            const filledInputs = $('.code-input.filled').length;
+            $submitBtn.prop('disabled', filledInputs < 6);
+
+            if (filledInputs === 6) {
+
+                $.ajax({
+                    type: "GET",
+                    url: "/NonMemberClaimRegistration/VerifyClaimVerificationCode",
+                    data: {
+                        enteredOneTimePassword : getVerificationCode()
+                    },
+                    success: function (response) {
+
+                        let isVerified = response['data']['isVerified'];
+                        let responseMessage = response['responseMessage'];
+
+                        if (isVerified) {
+
+                            $successMsg.text(responseMessage);
+                            $successMsgDiv.show();
+                            $resendCodeLinkDiv.hide();
+                            $submitBtn.text("Submitting Claim...").addClass('disabled');
+
+                            setTimeout(() => {
+                                $successMsgDiv.hide();
+                                $resendCodeLinkDiv.show();
+                                $codeInput.prop('disabled', true);
+                                $resendCodeLink.removeAttr('href').addClass('disabled');
+
+                                $nonMemberClaimSubmit.prop('disabled', false);
+                                $('#closeBtn').click();
+                                $nonMemberClaimSubmit.click();
+                            }, 3000);
+                        } else {
+
+                            $errorMsg.text(responseMessage);
+                            $errorMsgDiv.show();
+                            $resendCodeLinkDiv.hide();
+                            $submitBtn.addClass('disabled');
+                            $codeInput.val('').removeClass('filled error');
+                            $codeInput.first().focus();
+                            $resendCodeLink.removeAttr('href').addClass('disabled');
+
+                            setTimeout(() => {
+
+                                $errorMsgDiv.hide();
+                                $resendCodeLinkDiv.show();
+
+                                isErrorClosed = true;
+                                $resendCodeLink
+                                    .attr('href', '') // Set the actual link
+                                    .removeClass('disabled')             // Remove 'disabled' class if present
+                                    .css('pointer-events', 'auto')       // Ensure it can be clicked
+                                    .css('opacity', '1');
+                                // $claimantVerificationModal.modal('hide');
+                                // $declaredEmployment.prop('disabled', true);
+                                // $resendCodeLinkDiv.show();
+                                // $submitBtn.addClass('disabled');
+                                // $codeInput.prop('disabled', true);
+                                // $resendCodeLink.removeAttr('href').addClass('disabled');
+                                //
+                                // $('#nonMemberClaimSubmit').prop('disabled', false);
+                                // $('#closeBtn').click();
+                                // $('#nonMemberClaimSubmit').click();
+                            }, 3000);
+                        }
+                    },
+                    failure: function (response) {
+                        alert(response.responseText);
+                    },
+                    error: function (response) {
+                        alert(response.responseText);
+                    }
+                });
+            }
+        }
+
+        function getVerificationCode() {
+
+            let code = '';
+            $codeInput.each(function() {
+                code += $(this).val();
+            });
+            return code;
+        }
+
+        $submitBtn.click(function(e) {
+
+            const code = $codeInput.map(function() {
+                return $(this).val();
+            }).get().join('');
+            e.preventDefault();
+        });
+
+        $('#resendLink').click(function(e) {
+            e.preventDefault();
+            // alert('Verification code resent!');
+            // Reset inputs
+            $codeInput.val('').removeClass('filled');
+            $submitBtn.prop('disabled', true);
+            $codeInput.first().focus();
+        });
+
+        $(document).keydown(function(e) {
+            if (e.key === 'Escape' && $('#modalOverlay').is(':visible')) {
+                closeModal();
+            }
+        });
+
+        function clearForm() {
+
+            $codeInput.val('').removeClass('filled error');
+            $submitBtn.prop('disabled', true);
+            $('.message').hide();
+        }
+
+        $("#BankCode option:contains('Select Bank Name')").attr('selected', 'selected');
+
+        $('#BankCode').on('change', function () {
+
+            $.ajax({
+                type: "GET",
+                url: "/NonMemberClaimRegistration/GetBankBranches/",
+                data: { bankCode: $(this).val() },
+                success: function (bankBranches) {
+
+                    if ($('#Branch option').length > 1) {
+                        $('#Branch').empty();
+                    }
+
+                    $.each(bankBranches, function (val, bankBranch) {
+                        $('#Branch').append($('<option></option>').val(bankBranch.value).html(bankBranch.text))
+                    });
+                },
+                failure: function (response) {
+                    alert(response.responseText);
+                },
+                error: function (response) {
+                    alert(response.responseText);
+                }
+            });
+        });
+    });
+
+    $('#contributorsChildSubmit').click(function () {
+        $('#Branch').empty().append(new Option('Select Bank First', ''));
+    });
+
+    $("#AccountNameErrorMessage").hide();
+    $("#AccountNumberErrorMessage").hide();
+
+    let accountNameHasValue = false;
+    let accountNumberHasValue = false;
+    let isBankNameSelected = false;
+    let isBranchSelected = false;
+    let isCurrencySelected = false;
+
+    $('input').on('keyup paste keydown', function () {
+
+        accountNameHasValue = typeof $accountName.val() !== 'undefined' && $accountName.val().length > 0;
+        accountNumberHasValue = typeof $accountNumber.val() !== 'undefined' && $accountNumber.val().length > 0;
+
+        checkFormValidation();
+    });
+
+    $("#BankCode,#Branch,#Currency").change(function () {
+        isBankNameSelected = typeof $bankCode.val() !== 'Select Bank Name' && $bankCode.val().length > 0;
+        isBranchSelected = typeof $branch.val() !== 'Select Bank First' && $branch.val().length > 0;
+        isCurrencySelected = typeof $currency.val() !== 'Select Currency' && $currency.val().length > 0;
+
+        checkFormValidation();
+        enableSubmitButton();
+    });
+
+    $accountName.on("input", function () {
+        let stringControl = $(this).attr('id').toLowerCase();
+        let regexp = /[^a-zA-Z\s]+/;
+        if ($(this).val().match(regexp)) {
+            $(this).val($(this).val().replace(regexp, ''));
+            if ("AccountNameErrorMessage".toLowerCase().indexOf(stringControl) !== -1) {
+                $("#AccountNameErrorMessage").show();
+            }
+        } else {
+
+            if ("AccountNameErrorMessage".toLowerCase().indexOf(stringControl) === 0) {
+                $("#AccountNameErrorMessage").hide();
+            }
+        }
+        enableSubmitButton();
+    });
+
+    $accountNumber.on("input", function () {
+
+        let stringControl = $(this).attr('id').toLowerCase();
+        let stringControlLength = $(this).val().length;
+        let regexp = /[^0-9]/g;
+
+        if ($(this).val().match(regexp)) {
+            $(this).val($(this).val().replace(regexp, ''));
+
+            if ("AccountNumberErrorMessage".toLowerCase().indexOf(stringControl) !== -1) {
+                $("#AccountNumberErrorMessage").show();
+            }
+        } else {
+
+            if (stringControlLength > 10) {
+                if ("AccountNumberErrorMessage".toLowerCase().indexOf(stringControl) === -1) {
+                    $("#AccountNumberErrorMessage").show();
+                }
+            } else {
+                if ("AccountNumberErrorMessage".toLowerCase().indexOf(stringControl) === 0) {
+                    $("#AccountNumberErrorMessage").hide();
+                }
+            }
+
+            if ("AccountNumberErrorMessage".toLowerCase().indexOf(stringControl) === 0) {
+                $("#AccountNumberErrorMessage").hide();
+            }
+        }
+        enableSubmitButton();
+    });
+
+    function checkFormValidation() {
+
+        if (accountNameHasValue && accountNumberHasValue && isBankNameSelected && isBranchSelected && isCurrencySelected) {
+
+            if (isErrorClosed) {
+                console.log('checkFormValidation()');
+            }
+            $declaredEmployment.prop('disabled', false);
+        } else {
+            $(':input[type="submit"]').prop('disabled', true);
+        }
+    }
+
+    function enableSubmitButton() {
+
+        if (isBankNameSelected && isBranchSelected && accountNameHasValue && accountNumberHasValue && isCurrencySelected) {
+            // $('#contributorsChildSubmit').prop('disabled', false);
+        } else {
+            $('#contributorsChildSubmit').prop('disabled', true);
+            $declaredEmployment.prop('disabled', true);
+        }
+    }
+
+    /*$('#contributorsChildSubmit').click(function () {
+
+        let $inputs = $('#addContributorsChildModal :input');
+
+        let values = {};
+        $inputs.each(function () {
+            values[this.name] = $(this).val();
+        });
+
+        if (isEditing) {
+            let index = beneficiaryBankingDetails
+                .findIndex(bankDetails => bankDetails.AccountNumber === isEditingAccountNumber);
+
+            beneficiaryBankingDetails.splice(index, 1);
+            isEditing = false;
+        }
+
+        let contributorsChild = {
+            "AccountNumber": values.AccountNumber,
+            "BankName": bankName,
+            "Branch": branchName,
+            "AccountName": values.AccountName,
+            "Currency": values.Currency,
+            "BranchCode": branchCode,
+            "BankCode": bankCode,
+        };
+
+        beneficiaryBankingDetails.push(contributorsChild);
+
+        if (beneficiaryBankingDetails.length === 2) {
+            $('#nonMemberClaimSubmit').prop('disabled', false);
+        } else {
+            $('#nonMemberClaimSubmit').prop('disabled', true);
+        }
+
+        reloadContributorsChildrenTable();
+
+        $.ajax({
+            type: "POST",
+            url: "/NonMemberClaimRegistration/CreateBeneficiaryBankDetails/",
+            data: { beneficiaryBankDetailsRequestDtos: beneficiaryBankingDetails },
+            success: function (bankBranches) {
+
+                // console.log(bankBranches);
+            },
+            failure: function (response) {
+                alert(response.responseText);
+            },
+            error: function (response) {
+                alert(response.responseText);
+            }
+        });
+    });*/
+</script>
+*@

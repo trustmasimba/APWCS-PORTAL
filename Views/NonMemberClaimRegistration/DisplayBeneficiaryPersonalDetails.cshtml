@@ -1,0 +1,166 @@
+﻿@using Microsoft.AspNetCore.Http
+@using Portal.Claims.Dtos
+@using Portal.Claims.Enums
+@inject IHttpContextAccessor HttpContextAccessor
+@model Portal.Claims.Dtos.PrincipalMemberDetailsViewModel;
+
+@{
+    ViewData["Title"] = "Beneficiary's Personal Details";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+    ISession session = HttpContextAccessor.HttpContext?.Session;
+
+    string eventName = session?.GetString(ClaimSessionVariables.ClaimReason);
+    string dateOfEvent = session?.GetString(ClaimSessionVariables.DateOfEvent);
+    string eventNamePlaceHolder = "Date of " + eventName;
+    PrincipalMemberDetailsViewModel principalMemberDetailsViewModel = Model;
+}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+<script src="http://code.jquery.com/ui/1.10.2/jquery-ui.js"></script>
+<div class="content-wrapper p-sm-5" xmlns="http://www.w3.org/1999/html">
+    <h3>
+        <i class="fa fa-edit"></i> @ViewData["Title"]
+    </h3>
+    <div class="row">
+        <div class="col-md-3">
+            <ul class="nav nav-pills flex-column">
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" id="profile" href="#">
+                        1. Principal Member Main Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" id="profile" href="#">
+                        2. Principal Member Employment Details <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item treeview-menu">
+                    <a class="nav-link mb-1 active" style="background-color: #03787C;" id="profile" href="#">
+                        3. Supporting Documents <i class="pull-right fas fa-check"></i>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active text-dark" style="background-color: #ffc107;" id="change-password">
+                        4. Beneficiary's Personal Details
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active" style="background-color: #b5b6b7;" id="two-factor">
+                        5. Beneficiary's Contact Details
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active" style="background-color: #b5b6b7;" id="zwg-personal-data">
+                        6. Beneficiary ZWG Bank Details
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active" style="background-color: #b5b6b7;" id="personal-data">
+                        7. Beneficiary USD Bank Details
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <div class="col-md-9">
+
+            <form asp-controller="NonMemberClaimRegistration" asp-action="GetBeneficiaryContactDetails" method="post">
+                <div class="row">
+                    <div class="col-md-9">
+                        <div class="card card-light">
+                            <div class="card-header">
+                                <h3 class="card-title">Beneficiary's Personal Details</h3>
+                            </div>
+                            <div class="form-horizontal">
+                                <div class="card-body">
+                                    <div class="form-group row">
+                                        <label asp-for="@principalMemberDetailsViewModel.SsnNumber" class="col-sm-2 col-sm-4 col-form-label">Social Security Number </label>
+                                        <div class="col-sm-8">
+                                            <input value="@principalMemberDetailsViewModel.SsnNumber" type="text" class="form-control form-control-sm" id="ssnNumber" disabled="true">
+                                            <span asp-validation-for="@principalMemberDetailsViewModel.SsnNumber" class="text-danger text-xs"></span>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label asp-for="@principalMemberDetailsViewModel.BpNumber" class="col-sm-2 col-sm-4 col-form-label">Business Partner Number </label>
+                                        <div class="col-sm-8">
+                                            <input asp-for="@principalMemberDetailsViewModel.BpNumber" type="text" class="form-control form-control-sm" id="BpNumber" disabled="true" maxlength="50">
+                                            <span asp-validation-for="@principalMemberDetailsViewModel.BpNumber" class="text-danger text-xs"></span>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label asp-for="@principalMemberDetailsViewModel.FirstName" class="col-sm-2 col-sm-4 col-form-label">Full Name </label>
+                                        <div class="col-sm-8">
+                                            <input value="@(principalMemberDetailsViewModel.FirstName + " " + principalMemberDetailsViewModel.Surname)" type="text" class="form-control form-control-sm" id="FirstName" disabled="true">
+                                            <span asp-validation-for="@principalMemberDetailsViewModel.FirstName" class="text-danger text-xs"></span>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label asp-for="@principalMemberDetailsViewModel.IdNumber" class="col-sm-2 col-sm-4 col-form-label">ID Number </label>
+                                        <div class="col-sm-8">
+                                            <input asp-for="@principalMemberDetailsViewModel.IdNumber" type="text" class="form-control form-control-sm" id="IdNumber" disabled="true" maxlength="50">
+                                            <span asp-validation-for="@principalMemberDetailsViewModel.IdNumber" class="text-danger text-xs"></span>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row">
+                                        <label asp-for="@principalMemberDetailsViewModel.BirthDate" class="col-sm-2 col-sm-4 col-form-label">Date of Birth </label>
+                                        <div class="col-sm-8">
+                                            <input asp-for="@principalMemberDetailsViewModel.BirthDate" type="text" class="form-control form-control-sm" id="txtDateOfBirth" disabled="true"/>
+                                            <span asp-validation-for="@principalMemberDetailsViewModel.BirthDate" class="text-danger text-xs"></span>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row">
+                                        <label asp-for="@principalMemberDetailsViewModel.Age" class="col-sm-2 col-sm-4 col-form-label">Age </label>
+                                        <div class="col-sm-8">
+                                            <input asp-for="@principalMemberDetailsViewModel.Age" type="text" class="form-control form-control-sm" id="textAge" disabled="true"/>
+                                            <span asp-validation-for="@principalMemberDetailsViewModel.Age" class="text-danger text-xs"></span>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-sm-4 col-form-label">Cause of Claim </label>
+                                        <div class="col-sm-8">
+                                            <input value="@eventName" class="form-control form-control-sm" id="causeOfClaim" disabled="true"/>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-sm-4 col-form-label">Date of @eventName <font class="text-danger">*</font></label>
+                                        <div class="col-sm-8">
+                                            <input type="text" value="@dateOfEvent" name="DateOfEvent" class="form-control form-control-sm" disabled="true"/>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-sm-4 col-form-label">Last Employer <font class="text-danger">*</font></label>
+                                        <div class="col-sm-8">
+                                            <input type="text" value="@principalMemberDetailsViewModel.LastEmployerName" name="DateOfEvent" class="form-control form-control-sm" disabled="true"/>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-sm-4 col-form-label">Last Insurable Earning <font class="text-danger">*</font></label>
+                                        <div class="col-sm-8">
+                                            <input type="text" value="@principalMemberDetailsViewModel.LastInsurableEarning" name="DateOfEvent" class="form-control form-control-sm" disabled="true"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="">
+                    <a asp-controller="NonMemberClaimRegistration" asp-action="Close" class="btn btn-warning btn-md">
+                        Cancel
+                    </a>
+                    <a asp-controller="NonMemberClaimRegistration"
+                       asp-action="UploadNonMemberClaimRegistrationDocuments"
+                       class="btn btn-info btn-md">
+                        <i class="fas fa-step-backward"></i> Previous
+                    </a>
+                    <button type="submit" class="btn btn-info btn-md" id="btnMainDetailsNext">
+                        Next <i class="fas fa-step-forward"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+</script>

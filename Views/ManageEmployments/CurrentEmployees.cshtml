@@ -1,0 +1,65 @@
+﻿@{
+    ViewData["Title"] = "Current Employees Listing";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- Content Header (Page header) -->
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="nav-icon fas fa-user-check"></i> Current Employees Listing</h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item active">Current Employees Listing</li>
+                </ol>
+            </div>
+        </div>
+    </div><!-- /.container-fluid -->
+</section>
+
+@*<div class="row mb-2">
+    <a asp-controller="Employees" asp-action="AddEmployee" type="submit" class="btn btn-sm btn-info text-white pull-right" id="btnp4back">
+        <i class="fas fa-user-plus" aria-hidden="true"></i> Register New Employee
+    </a>
+</div>*@
+
+
+<div class="table-responsive-sm">
+    <table id="currentEmployeeTable" class="display table-hover table-sm table-striped" style="width:100%; font-size:12.5px">
+        <thead>
+            <tr>
+                <th scope="col"><b>SSN</b></th>
+                <th scope="col"><b>Surname</b></th>
+                <th scope="col"><b>First Name</b></th>
+                <th scope="col"><b>Id Number</b></th>
+                <th scope="col"><b>Works #</b></th>
+                <th scope="col"><b>Sex</b></th>
+                <th scope="col"><b>DOB</b></th>
+                <th scope="col"><b>Start Date</b></th>
+                <th scope="col">Action</th>
+            </tr>
+        </thead>
+
+    </table>
+</div>
+
+<div class="modal fade" id="aModal" tabindex="-1" role="dialog" aria-labelledby="aModalLabel"
+     aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="aModalLabel">Message</h4>
+            </div>
+            <div class="modal-body">
+                @ViewBag.Result
+            </div>
+            <div class="modal-footer">
+                <a asp-controller="ManageEmployments" asp-action="CurrentEmployees" class="btn btn-info">OK</a>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>

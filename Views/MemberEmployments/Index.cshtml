@@ -1,0 +1,85 @@
+﻿@model Portal.Services.Documents.PrepareViewDocumentsService.Models.EmploymentResponseDto
+
+
+@{
+    ViewData["Title"] = "Member Contributions";
+    Layout = "~/Views/Shared/_LayoutEmployee.cshtml";
+}
+
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="fas fa-people-carry" aria-hidden="true"></i> Member Employments</h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item"><a asp-controller="MemberEmployments" asp-action="Index">Member Employments</a></li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="row mb-2">
+    <a asp-controller="MemberEmployments" asp-action="EmploymentStatement" type="submit" class="btn btn-sm btn-info text-white pull-right" id="btnEHS">
+        <i class="fas fa-file-alt" aria-hidden="true"></i> Generate Employment History Statement
+    </a>
+</div>
+
+@if (Model.Employments != null && Model.Employments.Count() != 0)
+{
+    <div class="table-responsive-sm">
+        <table id="Employmenttables" class="display table-hover table-sm table-striped" style="width:100%; font-size:12px">
+            <thead>
+                <tr>
+                    <th class="text-center" hidden><b>Id</b></th>
+                    <th class="text-center"><b>SSR Number</b></th>
+                    <th class="text-center"><b>Trade Name</b></th>
+                    <th class="text-center"><b>Occupation</b></th>
+                    <th class="text-center"><b>Start Date</b></th>
+                    <th class="text-center"><b>Salary</b></th>
+                    <th class="text-center"><b>Employment Status</b></th>
+                    <th class="text-center"><b>Employment Nature</b></th>
+                    <th class="text-center"><b>End Date</b></th>
+                    <th class="text-center"><b>Works Number</b></th>
+                    <th class="text-center"><b>Station</b></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Employments)
+                {
+
+                    <tr class="text-sm-center">
+                        <td class="text-center" hidden>@item.EmploymentSeq</td>
+                        <td class="text-center">@item.SSRNumber</td>
+                        <td class="text-left">@item.TradeName</td>
+                        <td class="text-center">@item.Occupation</td>
+                        <td class="text-center">@item.StartDate.ToString("dd/MM/yyyy")</td>
+                        <td class="text-center">@item.SalaryOnCommencement.ToString("F2")</td>
+                        <td class="text-center">@item.EmploymentStatusDescription</td>
+                        <td class="text-center">@item.NatureOfEmploymentDescription</td>
+                        <td class="text-center">@item.EmploymentEndDate</td>
+                        <td class="text-center">@item.WorksNumber</td>
+                        <td class="text-center">@item.WorkStation</td>
+                        @*<td class="text-center" hidden>@item.Ministry</td>*@
+
+
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="col-sm-4 col-sm-6 col-sm-8 mx-auto text-center">
+        <img class="col-sm-4 col-sm-6 col-sm-8" src="~/img/no_data.svg" />
+        <h3 class="center"><strong>Ooops!... no results found.</strong></h3>
+        <h5 class="center text-black-50"><strong>Please try another search.</strong></h5>
+    </div>
+    <br />
+}
+
+

@@ -1,0 +1,78 @@
+﻿@{
+    <script>
+    
+        $(document).ready(function () {            
+            
+            $("#submit").click(function () {
+                        
+                $.ajax({
+                    type: "GET",
+                    url: "/SaveBeneficiaryBankDetails/GetSaveBankDetailsView",
+                    success: function (banks) {	                      
+                        
+                        $.each(banks.banks, function(val, bank) {
+                            $('#saveBankName').append( $('<option></option>').val(bank.value).html(bank.text) )
+                        }); 
+                    },
+                    failure: function (response) {
+                        alert(response.responseText);
+                    },
+                    error: function (response) {
+                        alert(response.responseText);
+                   }
+                });
+            }); 
+        })
+        
+        // console.log($('#saveBankName').val())
+    </script>
+}
+
+<div id="addBankDetails" class="modal fade">
+    <div class="modal-dialog modal-lg" style="max-width: 40% !important;">
+        <div class="modal-content" style="border: none !important;">
+            <form method="post" asp-controller="DisplayPrincipalMemberDetails" asp-action="ViewPrincipalMemberDetails">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="myModalLabel">
+                        <i class="fa fa-save"></i> Save Bank Details
+                    </h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body" style="padding: 1.75rem 1rem 1rem !important;">					
+                    <div class="row input-sm">
+                        <div class="col-md-4 col-md-offset-4">
+                            <div class="form-group">
+                                <label class="col-form-label">Bank Name: <font class="text-danger">*</font></label>
+                                <select class="form-control form-control-sm select2" id="saveBankName" name="saveBankName">
+                                </select>
+                                <span id="spBankName" name="spBankName" class="text-danger text-xs"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="col-form-label">Branch Name: <font class="text-danger">*</font></label>
+                                <select asp-items="ViewBag.NatureOfEmploymentSelectList" class="form-control form-control-sm select2" id="branchName1" name="branchName1">
+                                    <option value="">Please Select</option>
+                                </select>
+                                <span id="spBranchName" name="spBranchName" class="text-danger text-xs"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-4 .col-md-offset-3">
+                            <div class="form-group">
+                                <label class="col-form-label">Account Number:</label>
+                                <input type="text" class="form-control form-control-sm" placeholder="Account Number" id="accountNumber1" name="accountNumber1">
+                                <span id="spAccountNumber" name="spAccountNumber" class="text-danger text-xs"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <input type="button" class="btn btn-default btn-sm" data-dismiss="modal" value="Cancel">
+                    <input id="principalIdSubmit" type="submit" style="background-color: #17a2b8 !important; border-color: #17a2b8 !important;" class="btn btn-sm btn-success" value="Submit">
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

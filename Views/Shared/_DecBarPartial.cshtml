@@ -1,0 +1,102 @@
+﻿@model Portal.Services.Documents.PrepareViewDocumentsService.Models.P4Header
+
+@if (Model != null)
+{
+    <div class="col-sm-7">
+        <input type="text" asp-for="ContributionPercentage" id="contribPerc" name="NpsLimit" class="form-control text-right" hidden />
+        <input type="text" asp-for="MaximumInsurableEarnings" id="contribMax" name="ApwcsLimit" class="form-control text-right" hidden />
+        <table class="table table-bordered">
+            <tr>
+                <td><h5>Contributions Payable For:</h5></td>
+                <td><h6>POBS</h6></td>
+                <td><h6>APWCS</h6></td>
+            </tr>
+
+            @*@if (Model.InspectionStatus.Equals("N") == true)
+            {*@
+                <tr>
+                    <td><h6>Number of Employees: </h6></td>
+                    <td><input type="number" asp-for="NumberOfEmployeesPOBS" id="NpsEmp" name="NpsEmp" class="form-control text-right" required /></td>
+                    <td><input type="number" asp-for="NumberOfEmployeesAPWCS" id="ApwcsEmp" name="ApwcsEmp" class="form-control text-right" required /></td>
+                </tr>
+
+                <tr>
+                    <td><h6>Total Insurable Earnings    : </h6></td>
+                    <td><input type="text" asp-for="TotalInsurableEarningsPOBS" id="NpsAmnt" name="NpsAmnt" class="form-control text-right" required onkeyup="checkDec(this);" /></td>
+                    <td><input type="text" asp-for="TotalInsurableEarningsAPWCS" id="ApwcsAmnt" name="ApwcsAmnt" class="form-control text-right" required onkeyup="checkDec(this);" /></td>
+                </tr>
+            @*}
+            else
+            {
+                <tr>
+                    <td><h6>Number of Employees: </h6></td>
+                    <td><input type="number" asp-for="NumberOfEmployeesPobs" id="NpsEmp" name="NpsEmp" class="form-control text-right" readonly required /></td>
+                    <td><input type="number" asp-for="NumberOfEmployeesApwcs" id="ApwcsEmp" name="ApwcsEmp" class="form-control text-right" readonly required /></td>
+                </tr>
+
+                <tr>
+                    <td><h6>Total Insurable Earnings    : </h6></td>
+                    <td><input type="text" asp-for="TotalInsurableEarningsPobs" id="NpsAmnt" name="NpsAmnt" class="form-control text-right" readonly required onkeyup="checkDec(this);" /></td>
+                    <td><input type="text" asp-for="TotalInsurableEarningsAPWCS" id="ApwcsAmnt" name="ApwcsAmnt" class="form-control text-right" readonly required onkeyup="checkDec(this);" /></td>
+                </tr>
+            }*@
+
+        </table>
+    </div>
+}
+else
+{
+
+
+    @if (ViewData["ErrorReg"].ToString().Length > 0)
+    {
+        <p class="text-danger">@ViewData["ErrorReg"]</p>
+    }
+    else
+    {
+        <div class="col-sm-7">
+            <table class="table table-bordered">
+                <tr>
+                    <td><h5>Contributions Payable For:</h5></td>
+                    <td><h6>POBS</h6></td>
+                    <td><h6>APWCS</h6></td>
+                </tr>
+                <tr>
+                    <td><h6>Number of Employees: </h6></td>
+                    <td><input type="number" class="form-control text-right" id="NpsEmp" name="NpsEmp" required /></td>
+                    <td><input type="number" form-control text-right" id="ApwcsEmp" name="ApwcsEmp" required /></td>
+                </tr>
+
+                <tr>
+                    <td><h6>Total Insurable Earnings    : </h6></td>
+                    <td><input type="text" class="form-control text-right" id="NpsAmnt" name="NpsAmnt" required onkeyup="checkDec(this);" /></td>
+                    <td><input type="text" class="form-control text-right" id="ApwcsAmnt" name="ApwcsAmnt" required onkeyup="checkDec(this);" /></td>
+                </tr>
+            </table>
+        </div>
+    }
+}
+
+@if (ViewData["ErrorReg"].ToString().Length == 0)
+{
+    <div class="row">
+        <div class="col-sm-4">
+
+            <div class="file-upload-wrapper">
+                <input type="file" id="file" name="file" class="file-upload" data-max-file-size="2M" multiple />
+            </div>
+
+        </div>
+        <div class="col-sm-3">
+            @*<div class="custom-control custom-checkbox">
+                <input type="checkbox" class="custom-control-input" id="hasHdr" name="hasHdr">*@
+            <select class="selectpicker" data-width="fit" id="hasHdr" name="hasHdr">
+                <option value="true">Yes</option>
+                <option value="false">No</option>
+            </select>
+            <label class="" for="hasHdr">First row contains <u>column names</u></label>
+            @*</div>*@
+        </div>
+    </div>
+}
+

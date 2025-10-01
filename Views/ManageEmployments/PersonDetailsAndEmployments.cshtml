@@ -1,0 +1,180 @@
+﻿@using Portal.Models;
+@using System.Globalization
+@using Microsoft.VisualBasic
+
+
+@{
+    ViewData["Title"] = "Manage Employment";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- Content Header (Page header) -->
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="fas fa-users" aria-hidden="true"></i> Manage Employment</h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item active">Manage Employment</li>
+                </ol>
+            </div>
+        </div>
+    </div><!-- /.container-fluid -->
+</section>
+
+<div class="row input-sm">
+    <div class="col-md-2">
+        <!-- text input -->
+        <div class="form-group">
+            <label class="col-form-label">Business Partner Number :</label>
+            <input type="text" class="form-control form-control-sm" placeholder="Business Partner Number" value="@ViewBag.businessPartnerNumber" id="eeBPN" readonly>
+        </div>
+    </div>
+    <div class="col-sm-2">
+        <div class="form-group">
+            <label class="col-form-label">Social Security Number:</label>
+            <input type="text" class="form-control form-control-sm" placeholder="Social Security Number" value="@ViewBag.ssnNumber" readonly>
+        </div>
+    </div>
+    <div class="col-sm-2">
+        <div class="form-group">
+            <label class="col-form-label">National Identity Number:</label>
+            <input type="text" class="form-control form-control-sm" placeholder="National Identity Number" value="@ViewBag.idNumber" readonly>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-sm-4">
+        <div class="form-group">
+            <label class="col-form-label">Full Name :</label>
+            <input type="text" class="form-control form-control-sm" placeholder="Names" value="@ViewBag.fullName" readonly>
+        </div>
+    </div>
+    <div class="col-sm-2">
+        <div class="form-group">
+            <label class="col-form-label">Gender :</label>
+            <input type="text" class="form-control form-control-sm" placeholder="National Identity Number" value="@ViewBag.gender" readonly>
+        </div>
+    </div>
+</div>
+
+<div class="btn-group">
+    <button type="button" class="btn btn-sm btn-success text-white modal-toggle" data-toggle="ajax-modal" data-target="#addEmploymentModal"
+            data-url="@Url.Action("AddEmployment", "ManageEmployments" , new { BPNumber=@ViewBag.businessPartnerNumber })">
+        <i class="fa fa-user-plus"></i> Add Employment
+    </button> &nbsp;
+    <a class="btn btn-sm btn-warning text-dark modal-toggle" href="@Url.Action("UpdateEmployee", "ManageEmployments" , new { id=@ViewBag.ssnNumber })">
+        <i class="fa fa-user-edit"></i> Update Employee
+    </a> &nbsp;
+    <a href="@Url.Action("EmploymentStatement", "ManageEmployments" , new { BPNumber=@ViewBag.businessPartnerNumber })" class="btn btn-sm btn-info"><i class="fas fa-file-pdf"></i> Employment Statement</a>
+</div>
+<br />
+<br />
+<div id="placeHolderHere"></div>
+
+<table id="EmplymentList" name="EmplymentList" class="display table-hover table-sm table-striped" style="width:100%; font-size:12px">
+    <thead>
+        <tr>
+            <th class="text-center"><b>Start Date</b></th>
+            <th class="text-center" hidden><b>Employment Sequence</b></th>
+            <th class="text-center"><b>Occupation</b></th>
+            <th class="text-center"><b>Currency</b></th>
+            <th class="text-center"><b>Salary On Commencement</b></th>
+            <th class="text-center"><b>Status Of Employment</b></th>
+            <th class="text-center"><b>Nature Of Employment</b></th>
+            <th class="text-center"><b>End Date</b></th>
+            <th class="text-center"><b>Works Number</b></th>
+            <th class="text-center"><b>Work Station</b></th>
+            <th class="text-center" hidden><b>Ministry</b></th>
+            <th scope="col">Action</th>
+        </tr>
+    </thead>
+    <tbody>
+
+        @if (ViewBag.Employments != null)
+        {
+            @foreach (Portal.ManageEmployments.Models.Employment item in
+                  (List<Portal.ManageEmployments.Models.Employment>)ViewBag.Employments)
+            {
+                <tr class="text-sm-center">
+                    <td class="text-center">@item.StartDate.ToString("dd/MM/yyyy")</td>
+                    <td class="text-center" hidden>@item.EmploymentSeq</td>
+                    <td class="text-center">@item.Occupation</td>
+                    <td class="text-center">@item.Currency</td>
+                    <td class="text-center">@item.SalaryOnCommencement.ToString("F2")</td>
+                    <td class="text-center">@item.EmploymentStatusDescription</td>
+                    <td class="text-center">@item.NatureOfEmploymentDescription</td>
+                    <td class="text-center">@item.EmploymentEndDate</td>
+                    <td class="text-center">@item.WorksNumber</td>
+                    <td class="text-center">@item.WorkStation</td>
+                    <td class="text-center" hidden>@item.Ministry</td>
+
+                    <td>
+                        <div class="row text-center">
+
+
+                            @if (item.EmploymentEndDate.Length > 0)
+                            {
+                                <div class="btn-group" role="group" aria-label="Basic example">
+                                    <button type="button" class="btn btn-sm btn-warning text-dark modal-toggle" data-toggle="ajax-modal" data-target="#updateEmploymentModal"
+                                            data-url="@Url.Action("UpdateEmployment", "ManageEmployments" , new { EmpId=item.EmpId })" disabled>
+                                        <i class="fas fa-user-edit"></i> Edit
+                                    </button>&nbsp;
+
+                                    <button type="button" class="btn btn-sm btn-danger text-white modal-toggle" data-toggle="ajax-modal" data-target="#terminateEmploymentModal"
+                                            data-url="@Url.Action("TerminateEmployment", "ManageEmployments" , new { EmpId=item.EmpId })" disabled>
+                                        <i class="fas fa-user-slash"></i> Terminate
+                                    </button>&nbsp;
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="btn-group" role="group" aria-label="Basic example">
+                                    <button type="button" class="btn btn-sm btn-warning text-dark modal-toggle" data-toggle="ajax-modal" data-target="#updateEmploymentModal"
+                                            data-url="@Url.Action("UpdateEmployment", "ManageEmployments" , new { EmpId=item.EmpId })">
+                                        <i class="fas fa-user-edit"></i> Edit
+                                    </button>&nbsp;
+
+                                    <button type="button" class="btn btn-sm btn-danger text-white modal-toggle" data-toggle="ajax-modal" data-target="#terminateEmploymentModal"
+                                            data-url="@Url.Action("TerminateEmployment", "ManageEmployments" , new { EmpId=item.EmpId })">
+                                        <i class="fas fa-user-slash"></i> Terminate
+                                    </button>&nbsp;
+                                </div>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+
+<script type="text/javascript">
+
+    $(function () {
+        
+        let placeHolderHere = $('#placeHolderHere');
+        
+        $('button[data-toggle="ajax-modal"]').click(function (event) {
+            let url = $(this).data('url');
+            let decodedUrl = decodeURIComponent(url);
+            $.get(decodedUrl).done(function (data) {
+                placeHolderHere.html(data);
+                placeHolderHere.find('.modal').modal('show');
+            })
+        })
+
+        placeHolderHere.on('click', '[data-save="modal"]', function (event) {
+            event.preventDefault();
+            let actionUrl = form.attr('action');
+            let sendData = form.serialize();
+            $.post(actionUrl, sendData).done(function (data) {
+                placeHolderHere.find('.modal').modal('hide');
+            })
+        })
+    })
+</script>
+

@@ -1,0 +1,62 @@
+﻿@{
+    ViewData["Title"] = "Factory Certificates";
+}
+
+<div class="text-center mb-5">
+    
+    <p class="lead">Generate  Factory certificates in Zimbabwe</p>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h3 class="card-title"><i class="fas fa-file-certificate text-primary"></i> Generate Certificate</h3>
+                <p class="card-text">Create a new factory certificate with all required details and security features.</p>
+                <form asp-controller="Certificate" asp-action="GenerateCertificate" method="get" class="mt-4">
+                    <div class="mb-3">
+                        <label for="businessPartnerNumber" class="form-label">Business Partner Number</label>
+                        <input type="text" class="form-control" id="businessPartnerNumber" name="businessPartnerNumber" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-play"></i> Generate
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <h3 class="card-title"><i class="fas fa-info-circle"></i> About Factory Certificates</h3>
+                <p>Factory certificates are issued in accordance with the Factories and Works Act [Chapter 14:08] of Zimbabwe. These certificates are required for all factories operating within Zimbabwe and must be renewed annually.</p>
+                <p>Certificates generated through this system include advanced security features to prevent forgery and allow for easy verification.</p>
+                <a href="https://www.nssa.org.zw/factories-act" class="btn btn-outline-primary" target="_blank">
+                    <i class="fas fa-book"></i> Learn More About the Act
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .card {
+            transition: transform 0.3s;
+        }
+
+            .card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            }
+
+        .card-title i {
+            margin-right: 10px;
+        }
+    </style>
+}

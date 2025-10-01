@@ -1,0 +1,42 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+    ViewData["Title"] = "Create an Account";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+}
+<br/>
+<br/>
+<br/>
+<br/>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+<div class="container">
+    <div class="row">
+        <div class="col-md-11 ">
+            <div class="col-md-11 my-auto col-md-offset-0 login-form" id="employer-login">
+                <div class="card card-info" style="padding: 15px;">
+                    <div class="card-header">
+                        <h3 class="card-title">Register Claim</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="col-md-10 col-md-offset-3">
+                            <div style="margin-bottom: 30px; margin-top: 20px; text-align: center" class="text-center">
+                                <h4 class="page-header" style="text-align: left">Are you registered on <u>Self Service Portal</u> ?</h4>
+                                <br/>
+                                <a asp-controller="EmployeeSignUp" asp-action="Login" class="btn btn-primary btn-md" style="width: 350px;">
+                                    Yes
+                                </a>
+                                <hr style="margin-top: 10px; margin-bottom: 10px;">
+                                <a asp-controller="NonMemberClaimRegistration" asp-action="ClaimReason" class="btn btn-warning btn-md" style="width: 350px;">
+                                    No
+                                </a>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

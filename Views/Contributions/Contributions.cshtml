@@ -1,0 +1,88 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{ }
+
+@using System.Globalization
+@using Portal.Models
+@model List<Portal.Contributions.Models.Contribution>
+
+@{ ViewData["Title"] = "Contributions";
+                Layout = "~/Views/Shared/_Layout.cshtml"; }
+
+
+<!-- Content Header (Page header) -->
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="fa fa-fw fa-donate"></i> Contributions Report</h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item active">Contributions Report</li>
+                </ol>
+            </div>
+        </div>
+    </div><!-- /.container-fluid -->
+</section>
+
+@if (Model != null && Model.Count() != 0)
+{
+    <table id="contribtable" class="display table-hover table-sm table-striped" style="width:100%; font-size:12px">
+        <thead>
+            <tr>
+                <th class="text-center" hidden><b>SSR Number</b></th>
+                <th class="text-center"><b>BP Number</b></th>
+                <th class="text-center"><b>SSN Number</b></th>
+                <th class="text-center"><b>ID Number</b></th>
+                <th class="text-center"><b>Period</b></th>
+                <th class="text-center" hidden><b>D.O.B</b></th>
+                <th class="text-center"><b>Surname</b></th>
+                <th class="text-center"><b>First Name</b></th>
+                <th class="text-center"><b>Start Date</b></th>
+                <th class="text-center"><b>Currency</b></th>
+                <th class="text-center"><b>POBS Insurable Earnings</b></th>
+                <th class="text-center"><b>POBS Contributions</b></th>
+                <th class="text-center"><b>Actual Insurable Earnings</b></th>
+                @*<th class="text-center"><b>Actual Contribution</b></th>*@
+                @*<th class="text-center"><b>POBS Contribution Variance</b></th>
+                    <th class="text-center"><b>Insurable Earning Variance</b></th>*@
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var item in Model)
+            {
+
+                <tr class="text-sm-center">
+                    <td class="text-center" hidden>@item.SSRNumber</td>
+                    <td class="text-center">@item.BPNumber</td>
+                    <td class="text-center">@item.SSNNumber</td>
+                    <td class="text-center">@item.NationalID</td>
+                    <td class="text-center">@item.Period</td>
+                    <td class="text-center" hidden>@item.BirthDate.ToString("dd/MM/yyyy")</td>
+                    <td class="text-center">@item.Surname</td>
+                    <td class="text-center">@item.Firstname</td>
+                    <td class="text-center">@item.StartDate.ToString("dd/MM/yyyy")</td>
+                    <td class="text-center">@item.Currency</td>
+                    <td class="text-center">@item.NPSInsEarning</td>
+                    <td class="text-center">@item.NPSContrib</td>
+                    <td class="text-center">@item.ActualInsEarning</td>
+                    @*<td class="text-center">@item.ActualContri</td>*@
+                    @*<td class="text-center">@item.NPSContribVariance</td>
+                        <td class="text-center">@item.InsEarningVariance</td>*@
+                </tr>
+        }
+        </tbody>
+    </table> 
+}
+else
+{
+    <div class="col-sm-4 col-sm-6 mx-auto text-center">
+        <img class="col-sm-4 col-sm-6 col-sm-8" src="~/img/no_data.svg" />
+        <h3 class="center"><strong>Ooops!... no contributions records found.</strong></h3>
+        @*<h5 class="center text-black-50"><strong>Please contact your employers to update records.</strong></h5>*@
+    </div>
+    <br />     
+}

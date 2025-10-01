@@ -1,0 +1,48 @@
+﻿@{
+    Layout = null;
+}
+
+<form method="get" asp-controller="FindPrincipalMember"
+      asp-action="ViewPrincipalMemberDetails" id="principalMemberIdentification">
+    <div class="card card-info" style="padding: 15px; border: none; margin: 0;">
+        <div class="panel-body">
+            <div class="form-group row mb-3">
+                <label class="col-sm-3 col-form-label control-label text-sm">
+                    Nationality
+                </label>
+                <div class="col-sm-9">
+                    <select name="nationalities" id="nationalities"
+                            class="form-control form-control-sm bg-white"
+                            style="border-radius: 0 !important;">
+                        <option value="">Select Nationality</option>
+                        <option value="Zimbabwean">Zimbabwean</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group row mb-3">
+                <label class="col-sm-3 col-form-label control-label text-sm">
+                    Principal Member ID Number
+                </label>
+                <div class="col-sm-9">
+                    <input class="form-control form-control-sm" name="idNumber" id="idNumber"
+                           type="text" placeholder="Principal Member ID Number"
+                           style="border: 1px solid #ced4da; border-radius: 0 !important;">
+                    <div id="errorMessage" class="text-warning text-sm mt-1">
+                        ID Number Format: 12-456789R45.
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group row mb-0">
+                <div class="col-sm-12">
+                    <button class="btn btn-info w-100" type="submit"
+                            disabled="true" style="border-radius: 0 !important;">
+                        Submit
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

@@ -1,0 +1,569 @@
+﻿@using Portal.Services.PrincipalMember.Dtos
+@model Portal.Controllers.MemberClaims.ViewModels.DisplayPrincipalMemberDetailsViewModel
+
+@{
+    ViewBag.Title = "Claim Registration";
+    Layout = "~/Views/Shared/_LayoutEmployee.cshtml";
+
+    int beneficiaryCounter = 1;
+    PrincipalMemberDetailsDto principalMemberDetails = Model.FindPrincipalMemberResponseDto.PrincipalMemberDetails;
+}
+
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="fas fa-user-edit" aria-hidden="true"></i> Principal Member</h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item"><a asp-controller="MyProfile" asp-action="Index">Member Details</a></li>
+                </ol>
+            </div>
+        </div>
+    </div> @*/.container-fluid*@
+</section>
+
+<form name="formUpdateProfile" asp-controller="AddAccidentDetails" asp-action="AddAccidentDetails" enctype="multipart/form-data" method="post" autocomplete="off" id="principalMemberDetailsForm">
+
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="main-body" id="mainBody">
+        <div class="row gutters-sm">
+            <div class="col-md-12">
+                <div class="card mb-3">
+                    <div class="card-header bg-info">
+                        <span class="text-sm">Personal Details</span>
+                    </div>
+                    <div class="card-body">
+                        <input name="BpNumber" type="hidden" value="@principalMemberDetails.BpNumber">
+                        <input name="MaritalStatusCode" type="hidden" value="@principalMemberDetails.MaritalStatusCode">
+                        <div class="row">
+                            <div class="col-sm-2">
+                                <h6 class="mb-0  text-sm"><strong>Employer Trading Name</strong><font class="text-danger"></font></h6>
+                            </div>
+                            <div class="col-sm-3 text-secondary">
+                                <input name="LastEmployerName" class="form-control form-control-sm bg-white" value="@principalMemberDetails.LastEmployerName" readonly />
+                                <span asp-validation-for="@principalMemberDetails.LastEmployerName" class="text-danger text-xs"></span>
+                            </div>
+                            <div class="col-sm-2"></div>
+                            <div class="col-sm-2">
+                                <h6 class="mb-0  text-sm"><strong>Last Employer BP Number</strong><font class="text-danger"></font></h6>
+                            </div>
+                            <div class="col-sm-3 text-secondary">
+                                <input name="lastEmployer" class="form-control form-control-sm bg-white" value="@principalMemberDetails.LastEmployer" placeholder="lastEmployer" readonly />
+                                <span asp-validation-for="@principalMemberDetails.LastEmployer" class="text-danger text-xs"></span>
+                            </div>
+                        </div>
+                        <br />
+                        <div class="row">
+                            <div class="col-sm-2">
+                                <h6 class="mb-0  text-sm"><strong>BP Number</strong><font class="text-danger"></font></h6>
+                            </div>
+                            <div class="col-sm-3 text-secondary">
+                                <input name="LastEmployerName" class="form-control form-control-sm bg-white" value="@principalMemberDetails.BpNumber" readonly />
+                                <span asp-validation-for="@principalMemberDetails.BpNumber" class="text-danger text-xs"></span>
+                            </div>
+                            <div class="col-sm-2"></div>
+                            <div class="col-sm-2">
+                                <h6 class="mb-0  text-sm"><strong>SSN Number</strong><font class="text-danger"></font></h6>
+                            </div>
+                            <div class="col-sm-3 text-secondary">
+                                <input name="SsnNumber" value="@principalMemberDetails.SsnNumber" class="form-control form-control-sm bg-white" placeholder="SSN Number" readonly />
+                                <span asp-validation-for="@principalMemberDetails.SsnNumber" class="text-danger text-xs"></span>
+                            </div>
+                        </div>
+                        <br />
+                        <div class="row">
+                            <div class="col-sm-2">
+                                <h6 class="mb-0  text-sm"><strong>Full Name</strong><font class="text-danger"></font></h6>
+                            </div>
+                            <div class="col-sm-3 text-secondary">
+                                <input class="form-control form-control-sm bg-white" value="@principalMemberDetails.FirstName @principalMemberDetails.Surname" placeholder="Full Name" readonly />
+                                <span asp-validation-for="@principalMemberDetails.BpNumber" class="text-danger text-xs"></span>
+                            </div>
+                            <div class="col-sm-2"></div>
+                            <div class="col-sm-2">
+                                <h6 class="mb-0  text-sm"><strong>National ID Number</strong><font class="text-danger"></font></h6>
+                            </div>
+                            <div class="col-sm-3 text-secondary">
+                                <input value="@principalMemberDetails.IdNumber" class="form-control form-control-sm bg-white" placeholder="ID Number" readonly />
+                                <span asp-validation-for="@principalMemberDetails.IdNumber" class="text-danger text-xs"></span>
+                            </div>
+                        </div>
+                        <br />
+                        <div class="row">
+                            <div class="col-sm-2">
+                                <h6 class="mb-0  text-sm"><strong>Date of Birth</strong><font class="text-danger"></font></h6>
+                            </div>
+                            <div class="col-sm-3 text-secondary">
+                                <input name="DateOfBirth" id="dateOfBirth" class="form-control form-control-sm bg-white" value="@principalMemberDetails.BirthDate.ToString("dd-MM-yyyy")" placeholder="Date of Birth" readonly />
+                                <span asp-validation-for="@principalMemberDetails.BirthDate" class="text-danger text-xs"></span>
+                            </div>
+                            <div class="col-sm-2"></div>
+                            <div class="col-sm-2">
+                                <h6 class="mb-0  text-sm"><strong>Age</strong><font class="text-danger"></font></h6>
+                            </div>
+                            <div class="col-sm-3 text-secondary">
+                                <input value="@principalMemberDetails.Age" class="form-control form-control-sm bg-white" id="principalMemberAge" placeholder="Age" readonly />
+                                <span asp-validation-for="@principalMemberDetails.Age" class="text-danger text-xs"></span>
+                            </div>
+                        </div>
+                        <br />
+                        <div class="row" id="documentErrors">
+                            <div class="col-sm-2">
+                                <h6 class="mb-0 text-sm">
+                                    <strong>Date of accident</strong><font class="text-danger"></font>
+                                </h6>
+                            </div>
+                            <div class="col-sm-3 text-secondary" id="dateOfAccidentDiv">
+                                <input name="DateOfAccident" class="form-control form-control-sm bg-white datepicker" id="dateOfAccident" placeholder="Date Of Accident"/>
+                            </div>
+                            <div class="col-sm-2"></div>
+                            <div class="col-sm-2">
+                                <h6 class="mb-0  text-sm">
+                                    <strong>Time of Accident</strong><font class="text-danger"></font>
+                                </h6>
+                            </div>
+                            <div class="col-sm-3 text-secondary" id="timeOfAccidentDiv">
+                                <input name="TimeOfAccident" type="time" id="timeOfAccident" class="form-control form-control-sm bg-white" placeholder="Time Of Accident"/>
+                            </div>
+                        </div>
+                        <br/>
+                        <div class="row">
+                            <div class="col-sm-2">
+                                <h6 class="mb-0  text-sm">
+                                    <strong>Salary Currency</strong><font class="text-danger"></font>
+                                </h6>
+                            </div>
+                            <div class="col-sm-3 text-secondary" id="currencyDiv">
+                                @Html.DropDownList("Currency", @Model.CurrencyCodes, "Select Currency", new { @class = "form-control form-control-sm bg-white", @id = "currency" })
+                            </div>
+                            <div class="col-sm-2"></div>
+                            <div class="col-sm-2">
+                                <h6 class="mb-0  text-sm">
+                                    <strong>Basic monthly earnings</strong><font class="text-danger"></font>
+                                </h6>
+                            </div>
+                            <div class="col-sm-3 text-secondary" id="basicSalaryDiv">
+                                <input id="basicSalary" value="0.00" min="0" type="number" name="BaseSalary" class="form-control form-control-sm bg-white"/>
+                            </div>
+                        </div>
+                        <br />
+                        <div class="row">
+                            <div class="col-sm-2">
+                                <h6 class="mb-0  text-sm">
+                                    <strong>Occupation</strong><font class="text-danger">*</font>
+                                </h6>
+                            </div>
+                            <div class="col-sm-3 text-secondary" id="occupationDiv">
+                                @Html.DropDownList("Occupation", @Model.OccupationCodes, "Select Occupation", new { @class = "form-control form-control-sm bg-white", @id = "occupation" })
+                            </div>
+                            <div class="col-sm-2"></div>
+                            <div class="col-sm-2">
+                                <h6 class="mb-0  text-sm">
+                                    <strong>Have you been injured before?</strong><font class="text-danger"></font>
+                                </h6>
+                            </div>
+                            <div class="col-sm-3 text-secondary">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="inlineRadioOptions" id="inlineRadio1" value="option1">
+                                    <label class="form-check-label" for="inlineRadio1"><strong>Yes</strong></label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="inlineRadioOptions" id="inlineRadio2" value="option2">
+                                    <label class="form-check-label" for="inlineRadio2"><strong>No</strong></label>
+                                </div>
+                            </div>
+                        </div>
+                        <br/>
+                        <div class="row">
+                            <div class="col-sm-2">
+                                <h6 class="mb-0  text-sm">
+                                    <strong>Region</strong><font class="text-danger">*</font>
+                                </h6>
+                            </div>
+                            <div class="col-sm-3 text-secondary" id="regionDiv">
+                                @Html.DropDownList("Region", @Model.Regions, "Select Region", new { @class = "form-control form-control-sm bg-white", @id = "region" })
+                            </div>
+                            <div class="col-sm-2"></div>
+                            @* <div class="col-sm-2"> *@
+                            @*     <h6 class="mb-0  text-sm"> *@
+                            @*         <strong>Have you been injured before?</strong><font class="text-danger"></font> *@
+                            @*     </h6> *@
+                            @* </div> *@
+                            @* <div class="col-sm-3 text-secondary"> *@
+                            @*     <div class="form-check form-check-inline"> *@
+                            @*         <input class="form-check-input" type="radio" name="inlineRadioOptions" id="inlineRadio1" value="option1"> *@
+                            @*         <label class="form-check-label" for="inlineRadio1"><strong>Yes</strong></label> *@
+                            @*     </div> *@
+                            @*     <div class="form-check form-check-inline"> *@
+                            @*         <input class="form-check-input" type="radio" name="inlineRadioOptions" id="inlineRadio2" value="option2"> *@
+                            @*         <label class="form-check-label" for="inlineRadio2"><strong>No</strong></label> *@
+                            @*     </div> *@
+                            @* </div> *@
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <input type="hidden" name="Relationship" id="Relationship">
+            <input type="hidden" name="BeneficiaryBP" id="BeneficiaryBP">
+        </div>
+    </div>
+    <button class="btn btn-md btn-info btn-sm" type="submit" id="addAccidentDetails">
+        Add Accident Details &nbsp; &nbsp;<i class="fa fa-chevron-right" aria-hidden="true"></i>
+    </button>
+    <br />
+    <br />
+</form>
+
+@{
+    <script>
+
+        let regionValue = null;
+        let currencyValue = null;
+        let eventTypeValue = null;
+        let occupationValue = null;
+        let dateOfEventValue = null;
+        let basicSalaryValue = null;
+        let relationshipValue = null;
+        let beneficiaryBpValue = null;
+        let principalMemberAge = null;        
+        let dateOfAccidentValue = null;
+        let timeOfAccidentValue = null;
+        let basicSalaryGreaterThanZeroValue = null;
+        let dateOfAccidentIsNotInFutureValue = null;
+        let dateOfAccidentIsGreaterThanDateOfBirth = null;
+
+        $('#msgBeneficiary').hide();
+        $('#msgDateOfEvent').hide();
+        $('#msgCauseOfClaim').hide();
+
+        $(function () {
+            principalMemberAge = $('#principalMemberAge').val();
+        });
+
+        $('#eventType').change(function () {
+
+            let selectedEventType = $('#eventType option:selected').text();
+            selectedEventType = selectedEventType === 'Select Cause of Claim' ? 'Event' : selectedEventType;
+            $('#llb').text('Date of ' + selectedEventType);
+
+            eventTypeValue = selectedEventType;
+
+            checkSelfDeathCombination();
+            checkAgeRetirementCombination();
+            checkNoneSelfRetirementCombination();
+        });
+        
+        dateOfAccidentValue = $('#dateOfAccident').val().length === 0 ? null : $('#dateOfAccident').val();
+        timeOfAccidentValue = $('#timeOfAccident').val().length === 0 ? null : $('#timeOfAccident').val();  
+        regionValue = $('#region option:selected').text() === 'Select Region' ? null : $('#region option:selected').text();
+        currencyValue = $('#currency option:selected').text() === 'Select Currency' ? null : $('#currency option:selected').text();
+        basicSalaryValue = $('#basicSalary').val().length === 0 || $('#basicSalary').val() === '0' ? null : $('#basicSalary').val();
+        occupationValue = $('#occupation option:selected').text() === 'Select Occupation' ? null : $('#occupation option:selected').text();
+        
+        $("#beneficiaries input[type=checkbox]").on('change', function () {
+
+            $("#beneficiaries input[type=checkbox]").not(this).prop('checked', false);
+
+            $("#Relationship").val($(this).attr("name"));
+            $("#BeneficiaryBP").val($(this).attr("value"));
+
+            relationshipValue = $(this).attr("name");
+            beneficiaryBpValue = $(this).attr("value");
+
+            if (relationshipValue !== null && beneficiaryBpValue !== null) {
+                if ($("#msgBeneficiary").length) {
+                    $('#msgBeneficiary').remove();
+                }
+            }
+
+            checkSelfDeathCombination();
+            checkAgeRetirementCombination();
+            checkNoneSelfRetirementCombination();
+
+        });
+    
+        $('#basicSalary').focusout(function () {
+            
+            let basicSalary = parseInt($(this).val());
+            
+            basicSalaryGreaterThanZeroValue = basicSalary < 0;
+            
+            basicSalaryValidation(basicSalary === 0); 
+            
+            basicSalaryIsGreaterThanZeroValidation();
+        });
+        
+        $("#occupation").on("change", function() {
+            occupationValue = $('#occupation option:selected').text() === "Select Occupation" ? null :  $('#occupation option:selected').text();  
+            occupationValidation(occupationValue === null);
+        }) ; 
+            
+        $("#currency").on("change", function() {
+            currencyValue = $('#currency option:selected').text() === 'Select Currency' ? null : $('#currency option:selected').text();  
+            currencyValidation(currencyValue === null);
+        }) 
+            
+        $("#region").on("change", function() {
+            regionValue = $('#region option:selected').text() === 'Select Region' ? null : $('#region option:selected').text();  
+            regionValidation(regionValue === null);
+        })       
+
+        function getBeneficiaryValue(beneficiary) {
+
+            let values = [];
+
+            $.each($("input[name='vehicle2']:checked").closest("td").siblings("td"),
+
+                function () {
+                    values.push($(this).text());
+                }
+            );
+        }
+
+        function checkSelfDeathCombination() {
+
+            if (eventTypeValue === 'Death' && relationshipValue === 'SELF') {
+
+                $("#beneficiaries input[type=checkbox]").each(function () {
+                    $(this).prop('checked', false);
+                });
+
+                relationshipValue = null;
+                beneficiaryBpValue = null;
+
+                if (!$("#msgSelfDeathCombination").length) {
+                    $('#beneficiaryDiv')
+                        .prepend('<div id="msgSelfDeathCombination" class="text-danger text-sm">This is an invalid claim. You cannot claim the death claim for yourself.</div>');
+                }
+            } else if (eventTypeValue !== null && relationshipValue !== null) {
+                $('#msgSelfDeathCombination').remove();
+            }
+        }
+
+        function checkAgeRetirementCombination() {
+
+            if (eventTypeValue === 'Retirement' && principalMemberAge < 55) {
+
+                $("#beneficiaries input[type=checkbox]").each(function () {
+                    $(this).prop('checked', false);
+                });
+
+                relationshipValue = null;
+                beneficiaryBpValue = null;
+
+                if (!$("#msgAgeRetirementCombination").length) {
+                    $('#causeOfClaimDiv')
+                        .append('<div id="msgAgeRetirementCombination" class="text-danger text-sm">This is an invalid claim. Your age is below 55.</div>');
+                }
+            } else {
+                $('#msgAgeRetirementCombination').remove();
+            }
+        }
+        
+        $('#dateOfAccident').on('input propertychange paste', function() {
+            dateOfAccidentValue = $(this).val();
+        });       
+        
+        $("#dateOfAccident").datepicker({
+            dateFormat: 'dd-mm-yy',
+            onSelect: function(dateText) {   
+                
+                let resolvedDate = resolveDate(dateText);
+                
+                const selectedDateOfAccident = new Date(resolvedDate);
+                
+                dateOfAccidentIsNotInFutureValue = isInTheFuture(selectedDateOfAccident);
+                
+                dateOfAccidentIsNotInFuture();
+                
+                dateOfAccidentValidation(dateText === null);
+                
+                const dateOfBirthString = $("#dateOfBirth").val();
+                let dateOfBirth = resolveDate(dateOfBirthString);
+                let resolvedDateOfBirth = new Date(dateOfBirth);
+                
+                dateOfAccidentIsGreaterThanDateOfBirth = resolvedDateOfBirth > selectedDateOfAccident;
+                
+                dateOfAccidentIsGreaterThanDateOfBirthValidation();
+            }
+        });       
+    
+        function isInTheFuture(date) {
+            const today = new Date();        
+            today.setHours(23, 59, 59, 998);
+            return date > today;
+        }
+        
+        function resolveDate(dateToResolve) {
+            
+            let dateParts = dateToResolve.split("-");
+                
+            let day = dateParts[0];
+            let year = dateParts[2];
+            let month = dateParts[1];
+                
+            return month + "-" + day + "-" + year;
+        }
+
+        function checkNoneSelfRetirementCombination() {
+
+            if (eventTypeValue === 'Retirement' && relationshipValue !== null && relationshipValue !== 'SELF') {
+
+                $("#beneficiaries input[type=checkbox]").each(function () {
+                    $(this).prop('checked', false);
+                });
+
+                relationshipValue = null;
+                beneficiaryBpValue = null;
+
+                if (!$("#msgSelfDeathCombination").length) {
+                    $('#beneficiaryDiv')
+                        .prepend('<div id="msgSelfDeathCombination" class="text-danger text-sm">This is an invalid claim. You cannot claim the retirement claim for someone else</div>');
+                }
+            } else if (eventTypeValue !== null && relationshipValue !== null) {
+                $('#msgSelfDeathCombination').remove();
+            }
+        }
+
+        $("#DateOfEvent").datepicker({
+            dateFormat: 'dd-mm-yy',
+            onSelect: function () {
+                dateOfEventValue = this.value;
+            }
+        });
+
+        $("input .case").click(getBeneficiaryValue);
+
+        if ($("#contributionPeriod").val() === "0") {
+
+            $('#addAccidentDetails').prop('disabled', true);
+
+            $("#employmentDetailsSection")
+                .prepend('<div style="margin-bottom: 15px;" id="message" class="text-danger text-sm">This principal member has no contributions</div>');
+        }
+
+        $("#principalMemberDetailsForm").submit(function (event) {
+            
+            const regionValues = regionValue === null;     
+            const currencyValues = currencyValue === null;
+            const occupationValues = occupationValue === null;
+            const basicSalaryValues = $('#basicSalary').val() === '0.00';
+            const timeOfAccidentValues = $('#timeOfAccident').val().length === 0;
+            const dateOfAccidentValues = $('#dateOfAccident').val().length === 0;
+            
+            $('#msgCurrencyValue').toggle(currencyValues);            
+            
+            regionValidation(regionValues);
+            timeOfAccidentValidation(timeOfAccidentValues);
+            dateOfAccidentValidation(dateOfAccidentValues);
+            currencyValidation(currencyValues);
+            occupationValidation(occupationValues);
+            basicSalaryValidation(basicSalaryValues);
+            
+            if (timeOfAccidentValues || regionValues || dateOfAccidentValues || dateOfAccidentIsGreaterThanDateOfBirth || occupationValues || currencyValues || basicSalaryValues || dateOfAccidentIsNotInFutureValue || basicSalaryGreaterThanZeroValue) {
+                event.preventDefault();
+            }
+        });    
+    
+        function regionValidation(regionValues) {
+        
+            if (regionValues) {
+                if (!$("#msgRegionValue").length) {
+                    $('#regionDiv').append('<span id="msgRegionValue" class="text-danger text-sm col-12">Region is required.</span>');
+                }
+            } else {
+                $('#msgRegionValue').remove();
+            }
+        }     
+    
+        function currencyValidation(currencyValues) {
+        
+            if (currencyValues) {
+                if (!$("#msgCurrencyValue").length) {
+                    $('#currencyDiv').append('<span id="msgCurrencyValue" class="text-danger text-sm col-12">Currency is required.</span>');
+                }
+            } else {
+                $('#msgCurrencyValue').remove();
+            }
+        }      
+       
+        function timeOfAccidentValidation(timeOfAccidentValues) {
+            
+                if (timeOfAccidentValues) {
+                    if (!$("#msgTimeOfAccidentDiv").length) {
+                        $('#timeOfAccidentDiv').append('<span id="msgTimeOfAccidentDiv" class="text-danger text-sm col-12">Time of accident is required.</span>');
+                    }
+                } else {
+                    $('#msgTimeOfAccidentDiv').remove();
+                }
+        }
+        
+        function dateOfAccidentIsNotInFuture() {            
+            if (dateOfAccidentIsNotInFutureValue) {
+                if (!$("#msgDateIsInFutureDiv").length) {
+                    $('#dateOfAccidentDiv').append('<span id="msgDateIsInFutureDiv" class="text-danger text-sm col-12">Date of accident cannot be in the future.</span>');
+                }
+            } else {
+                $('#msgDateIsInFutureDiv').remove();
+            }
+        }
+        
+        function dateOfAccidentIsGreaterThanDateOfBirthValidation() {            
+            if (dateOfAccidentIsGreaterThanDateOfBirth) {
+                if (!$("#msgDateOfAccidentIsGreater").length) {
+                    $('#dateOfAccidentDiv').append('<span id="msgDateOfAccidentIsGreater" class="text-danger text-sm col-12">Date of accident cannot be less than date of birth.</span>');
+                }
+            } else {
+                $('#msgDateOfAccidentIsGreater').remove();
+            }
+        }
+    
+        function dateOfAccidentValidation(dateOfAccidentValues) {
+            
+                 if (dateOfAccidentValues) {
+                    if (!$("#msgDateOfAccidentDiv").length) {
+                        $('#dateOfAccidentDiv').append('<span id="msgDateOfAccidentDiv" class="text-danger text-sm col-12">Date of accident is required.</span>');
+                    }
+                } else {
+                    $('#msgDateOfAccidentDiv').remove();
+                }
+        }        
+    
+        function occupationValidation(occupationValues) {
+        
+            if (occupationValues) {
+                if (!$("#msgOccupationValue").length) {
+                    $('#occupationDiv').append('<span id="msgOccupationValue" class="text-danger text-sm col-12">Occupation is required.</span>');
+                }
+            } else {
+                $('#msgOccupationValue').remove();
+            }
+        }
+    
+        function basicSalaryValidation(basicSalaryValues) {
+        
+            if (basicSalaryValues) {
+                if (!$("#msgBasicSalaryDiv").length) {
+                    $('#basicSalaryDiv').append('<span id="msgBasicSalaryDiv" class="text-danger text-sm col-12">Basic salary value is required.</span>');
+                }
+            } else {
+                $('#msgBasicSalaryDiv').remove();
+            }
+        }
+    
+        function basicSalaryIsGreaterThanZeroValidation() {
+        
+            if (basicSalaryGreaterThanZeroValue) {
+                if (!$("#msgBasicSalaryLessThanZeroDiv").length) {
+                    $('#basicSalaryDiv').append('<span id="msgBasicSalaryLessThanZeroDiv" class="text-danger text-sm col-12">Basic salary value cannot be less than zero.</span>');
+                }
+            } else {
+                $('#msgBasicSalaryLessThanZeroDiv').remove();
+            }
+        }
+    </script>
+}

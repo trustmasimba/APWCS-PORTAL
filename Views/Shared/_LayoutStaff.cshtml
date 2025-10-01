@@ -1,0 +1,2311 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using Portal.Areas.Identity.Data;
+
+@using Microsoft.AspNetCore.Http
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+
+@using System.IdentityModel.Tokens.Jwt;
+@using Newtonsoft.Json
+
+@using static Portal.Helpers.NavigationIndicatorHelper;
+
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <title>@ViewData["Title"] - Self-Service Portal</title>
+    <link rel="shortcut icon" href="~/img/favicon.png" type="image/x-icon">
+    <link href="~/DataTables-1.10.21/css/jquery.dataTables.min.css" rel="stylesheet" />
+    <link href="~/css/dataTables.tableTools.css" rel="stylesheet" />
+    <link href="~/css/spinner.css" rel="stylesheet" />
+    <link href="https://cdn.datatables.net/buttons/1.6.2/css/buttons.dataTables.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" />
+    <script defer src="~/lib/fontawesome/solid.js" integrity="sha384-tzzSw1/Vo+0N5UhStP3bvwWPq+uvzCMfrN1fEFe+xBmv1C/AtVX5K0uZtmcHitFZ" crossorigin="anonymous"></script>
+    <script defer src="~/lib/fontawesome/fontawesome.js" integrity="sha384-6OIrr52G08NpOFSZdxxz1xdNSndlD4vdcf/q2myIUVO0VsqaGHJsB0RaBE01VTOY" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+    <link rel="stylesheet" href="~/css/loading.css">
+    <script type="text/javascript" src="~/js/loading-spinner.js"></script>
+    <script src="~/lib/jquery/dist/jquery.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.js"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="~/theme/plugins/fontawesome-free/css/all.min.css">
+    <link rel="stylesheet" href="https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css">
+    <!-- Theme style -->
+    <link rel="stylesheet" href="~/theme/dist/css/adminlte.min.css">
+    <!-- Google Font: Source Sans Pro -->
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700" rel="stylesheet">
+    <script src="http://code.jquery.com/ui/1.9.2/jquery-ui.js"></script>
+    <link href="~/notification/ikr.notification.css" rel="stylesheet" />
+
+    <script src="~/claims/js/jquery.steps.js"></script>
+    <script src="~/claims/js/main.js"></script>
+    <script src="~/claims/js/employment-history.js"></script>
+     <script src="~/claims/js/contributors-children.js"></script>
+    <script src="~/claims/js/member-claim-bank-details.js"></script>
+
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        .responsive {
+            width: 100%;
+            max-width: 96px;
+            height: auto;
+        }
+    </style>
+    <script type="text/javascript">
+        function formatDate(date) {
+            var year = date.getFullYear().toString();
+            var month = (date.getMonth() + 101).toString().substring(1);
+            var day = (date.getDate() + 100).toString().substring(1);
+            return year + "" + month + "" + day;
+            
+        }
+        function searchByIDN(input) {
+            $("#spIDError").empty();
+            var idn = input.value
+            if (idn == "") {
+                $("#spIDError").empty();
+                $("#spIDError").append('<p>Please input National Identity number.</p>');
+                return false;
+            }
+
+
+            $.ajax({
+                type: "POST",
+                url: "/PersonRegistration/GetPersonDetails",
+                contentType: "application/json;",
+                data: JSON.stringify({
+                    "idNumber": idn,
+                    "businessPartnerNumber": "",
+                    "ssnNumber": "",
+                    "memberSsnNumber": "",
+                    "dependantSsnNumber": ""
+                }),
+                traditional: true,
+                beforeSend: function () {
+                    $("#loadingMask").css('visibility', 'visible');
+                    // Clear error message before new search
+                    $("#spIDError").text("");
+                },
+                success: function (response) {
+                    $("#loadingMask").css('visibility', 'hidden');
+                    $("#divPlaceholder").html(response);
+                },
+                error: function (xhr) {
+                    $("#loadingMask").css('visibility', 'hidden');
+                    let errorMsg = "An error occurred while searching.";
+
+                    if (xhr.responseJSON && xhr.responseJSON.message) {
+                        errorMsg = xhr.responseJSON.message;
+                    }
+
+                    $("#spIDError").text(errorMsg);
+                    $("#divPlaceholder").html("");
+                }
+            });
+
+        }
+
+        function searchBySSN() {
+            $("#spSSNError").empty();
+            var ssn = $("#ssn").val();
+            console.log(ssn);
+            if (ssn == "") {
+                $("#spSSNError").empty();
+                $("#spSSNError").append('<p>Please input SSN number.</p>');
+                return false;
+            }
+            //if (ssn != "" && !ssn.match(SSNFormat))
+            //{
+            //        $("#spSSNError").empty();
+            //        $("#spSSNError").append('<p>Please input a valid SSR number.</p>');
+            //        $("#ssn").focus();
+            //        return false;
+            // }
+
+            $.ajax({
+                type: "POST",
+                url: "/PersonRegistration/GetPersonByNamesDetails",
+                contentType: "application/json;",
+                //headers: { 'RequestVerificationToken': gettoken() },
+                data: JSON.stringify({
+                    "firstname": "",
+                    "surname": "",
+                    "worksNumber": "",
+                    "accountNumber": "",
+                    "idNumber": "",
+                    "ssnNumber": ssn,
+                    "businessPartnerNumber": 0,
+                    "claimNumber": "",
+                    "cellPhoneNumber": "",
+                    "address": "",
+                    "pensionNumber": "",
+                    "dateOfBirth": ""
+                }),
+                traditional: true,
+                beforeSend: function () {
+                    $("#loadingMask").css('visibility', 'visible');
+                },
+                success: function (response) {
+                    // alert('trevor');
+                    $("#loadingMask").css('visibility', 'hidden');
+                    $("#divPesonModalDetails").innerHTML = "";
+                    $("#divPesonModalDetails").html(response);
+                },
+                error: function () {
+                    // alert('failure');
+                }
+            });
+
+        }
+        function searchByEmployerNames() {
+            //$("#spIDError").empty();
+
+            var tradename = $("#tradename").val();
+            var TNameFormat = /^[a-zA-Z]+$/;
+            if (tradename != "" && !tradename.match(TNameFormat)) {
+                $("#spTNameError").empty();
+                $("#spTNameError").append('<p>Please input a valid Trade Name.</p>');
+                $("#tradename").focus();
+                return false;
+            }
+
+
+            var legalname = $("#legalname").val();
+            var LNameFormat = /^[a-zA-Z]+$/;
+            if (legalname != "" && !legalname.match(LNameFormat)) {
+                $("#spLNameError").empty();
+                $("#spLNameError").append('<p>Please input a valid Legal Name.</p>');
+                $("#legalname").focus();
+                return false;
+            }
+
+
+            var ssrnumber = $("#ssrnumber").val();
+            var SSRFormat = /^([0-9]{7})([A-Z-a-z]{1})$/;
+            if (ssrnumber != "" && !ssrnumber.match(SSRFormat)) {
+                $("#spSSRError").empty();
+                $("#spSSRError").append('<p>Please input a valid SSR  Number</p>');
+                $("#ssrnumber").focus();
+                return false;
+            }
+
+            var addressno = $("#addressno").val();
+
+            var emailaddress = $("#emailaddress").val();
+            var EmailFormat = /^[a-zA-Z0-9.!#$%&’*+/=?^_`{|}~-]+[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/;
+            if (emailaddress != "" && !emailaddress.match(EmailFormat)) {
+                $("#spEmailError").empty();
+                $("#spEmailError").append('<p>Please input a valid Email Address</p>');
+                $("#emailaddress").focus();
+                return false;
+            }
+
+            var accountno = $("#accountno").val();
+            var ACCNOFormat = /^[0-9]*$/;
+            if (accountno != "" && !accountno.match(ACCNOFormat)) {
+                $("#spACNOError").empty();
+                $("#spACNOError").append('<p>Please input a valid Account  Number</p>');
+                $("#accountno").focus();
+                return false;
+            }
+
+
+            var cellnumber = $("#cellnumber").val();
+
+            //  if (bpn != "" && !bpn.match(BPNFormat)) {
+            //    $("#spBPError").empty();
+            //    $("#spBPError").append('<p>* Please input a valid BP number.</p>');
+            //    $("#bpn").focus();
+            //    return false;
+            //}
+            //var bpnumber = $("#bpnumber").val();
+            var businessactivity = $("#businessactivity").val();
+            //if ((firstname.length < 1 && surname.length > 1)  || (firstname.length > 1 && surname.length < 1) )
+            //{
+            //        $("#spIDError").empty();
+            //        $("#spIDError").append('<p>Please input First Name and Surname.</p>');
+            //        return false;
+            //}
+
+            $.ajax({
+                type: "POST",
+                url: "/EmployerRegistration/GetEmployerRegistrationByNamesDetails",
+                contentType: "application/json",
+                //headers: { 'RequestVerificationToken': gettoken() },
+
+                data: JSON.stringify({
+                    "address": addressno,
+                    "legalName": legalname,
+                    "tradeName": tradename,
+                    "ssrNumber": ssrnumber,
+                    "recordFound": "",
+                    "emailAddress": emailaddress,
+                    "accountNumber": accountno,
+                    "cellPhoneNumber": cellnumber,
+                    "businessPartnerNumber": 0,
+                    "mainBusinessActivity": businessactivity
+
+                }),
+                traditional: true,
+                beforeSend: function () {
+                    $("#loadingMask").css('visibility', 'visible');
+                },
+                success: function (response) {
+                    // alert('trevor');
+                    $("#loadingMask").css('visibility', 'hidden');
+                    $("#divEmployerRegModalDetails").innerHTML = "";
+                    $("#divEmployerRegModalDetails").html(response);
+                },
+                error: function () {
+                    // alert('failure');
+                }
+            });
+        }
+
+        function searchByNames() {
+            var firstname = $("#firstname").val();
+            var FNameFormat = /^[a-zA-Z]+$/;
+            if (firstname != "" && !firstname.match(FNameFormat)) {
+                $("#spFNameError").empty();
+                $("#spFNameError").append('<p>Please input a valid First Name.</p>');
+                $("#firstname").focus();
+                return false;
+            }
+
+
+
+            var surname = $("#surname").val();
+            var SNameFormat = /^[a-zA-Z]+$/;
+            if (surname != "" && !surname.match(SNameFormat)) {
+                $("#spSNameError").empty();
+                $("#spSNameError").append('<p>Please input a valid Surname.</p>');
+                $("#surname").focus();
+                return false;
+            }
+
+            if ((firstname.length < 1 && surname.length > 1) || (firstname.length > 1 && surname.length < 1)) {
+                $("#spIDError").empty();
+                $("#spIDError").append('<p>Please input First Name and Surname.</p>');
+                return false;
+            }
+
+
+
+            var ecno = $("#ecno").val();
+            var ECFormat = /^[A-Za-z0-9_-]*$/;
+            if (ecno != "" && !ecno.match(ECFormat)) {
+                $("#spECError").empty();
+                $("#spECError").append('<p>Please input a valid EC/Works Number</p>');
+                $("#ecno").focus();
+                return false;
+            }
+
+
+            var accno = $("#accno").val();
+            var ACCNOFormat = /^[0-9]*$/;
+            if (accno != "" && !accno.match(ACCNOFormat)) {
+                $("#spACCNOError").empty();
+                $("#spACCNOError").append('<p>Please input a valid Account  Number</p>');
+                $("#accno").focus();
+                return false;
+            }
+
+
+            $("#spIDError").empty();
+
+            var idno = $("#idno").val();
+            var IDNOFormat = /^[0-9]{2}-[0-9]{5,6}[A-Za-z]{1}[0-9]{2}$/;
+            if (idno != "" && !idno.match(IDNOFormat)) {
+                $("#spIDNOError").empty();
+                $("#spIDNOError").append('<p>Please input a valid National ID  Number</p>');
+                $("#idno").focus();
+                return false;
+            }
+
+
+
+            var cellno = $("#cellno").val();
+            var CELLNOFormat = /^[0-9]*$/;
+            if (cellno != "" && !cellno.match(CELLNOFormat)) {
+                $("#spCELLNOError").empty();
+                $("#spCELLNOError").append('<p>Please input a valid CellPhone  Number</p>');
+                $("#cellno").focus();
+                return false;
+            }
+
+
+
+
+
+
+            var ssn = $("#ssn").val();
+            var SSNFormat = /^([0-9]{7})([A-Z-a-z]{1})$/;
+            if (ssn != "" && !ssn.match(SSNFormat)) {
+                $("#spSSNError").empty();
+                $("#spSSNError").append('<p>Please input a valid SSN  Number</p>');
+                $("#ssn").focus();
+                return false;
+            }
+
+
+
+            $("#spADDRError").empty();
+            var address = $("#address").val();
+
+
+            var dob = $("#dob").val();
+            var DOBFormat = /^\d{2}\/\d{2}\/\d{4}$/;
+            if (dob != "" && !dob.match(DOBFormat)) {
+                $("#spDOBError").empty();
+                $("#spDOBError").append('<p>Please input a valid Date</p>');
+                $("#dob").focus();
+                return false;
+            }
+
+
+
+
+            var claimno = $("#claimno").val();
+            var CLAIMNOFormat = /^[a-zA-Z0-9_.-]*$/;
+            if (claimno != "" && !claimno.match(CLAIMNOFormat)) {
+                $("#spCLAIMNOError").empty();
+                $("#spCLAIMNOError").append('<p>Please input a valid Claim Number</p>');
+                $("#claimno").focus();
+                return false;
+            }
+
+
+
+
+
+
+            var pensno = $("#pensno").val();
+            var PENSNOFormat = /^[a-zA-Z0-9_.-]*$/;
+            if (pensno != "" && !pensno.match(PENSNOFormat)) {
+                $("#spPENSNOError").empty();
+                $("#spPENSNOError").append('<p>Please input a valid Pension Number</p>');
+                $("#pensno").focus();
+                return false;
+            }
+
+
+            $.ajax({
+                type: "POST",
+                url: "/PersonRegistration/GetPersonByNamesDetails",
+                contentType: "application/json",
+                //headers: { 'RequestVerificationToken': gettoken() },
+                data: JSON.stringify({
+                    "firstname": firstname,
+                    "surname": surname,
+                    "worksNumber": ecno,
+                    "accountNumber": accno,
+                    "idNumber": idno,
+                    "ssnNumber": ssn,
+                    "businessPartnerNumber": 0,
+                    "claimNumber": claimno,
+                    "cellPhoneNumber": cellno,
+                    "address": address,
+                    "pensionNumber": pensno,
+                    "dateOfBirth": dob
+                }),
+                traditional: true,
+                beforeSend: function () {
+                    $("#loadingMask").css('visibility', 'visible');
+                },
+                success: function (response) {
+                    alert('trevor');
+                    $("#loadingMask").css('visibility', 'hidden');
+                    $("#divPesonModalDetails").innerHTML = "";
+                    $("#divPesonModalDetails").html(response);
+                },
+                error: function () {
+                    alert('failure');
+                }
+            });
+        }
+
+        function searchEmployerBySSR(input) {
+            $("#spEmployerSSRError").empty();
+            $("#spEmployerBPError").empty();
+            var SSRFormat = /^([0-9]{7})([A-Z-a-z]{1})$/;
+            var ssr = input.value
+            if (ssr == "") {
+                $("#spEmployerSSRError").empty();
+                $("#spEmployerSSRError").append('<p>Please input SSR number.</p>');
+                //$("#ssn").focus();
+                return false;
+            }
+            if (ssr != "" && !ssr.match(SSRFormat)) {
+                $("#spEmployerSSRError").empty();
+                $("#spEmployerSSRError").append('<p>Please input a valid SSR number.</p>');
+                $("#ssr").focus();
+                return false;
+            }
+
+            $.ajax({
+                type: "POST",
+                url: "/EmployerRegistration/GetEmployerDetails",
+                contentType: "application/json;",
+                //headers: { 'RequestVerificationToken': gettoken() },
+                data: JSON.stringify({
+                    "ssrNumber": ssr,
+                    "businessPartnerNumber": 0
+                }),
+                traditional: true,
+                beforeSend: function () {
+                    $("#loadingMask").css('visibility', 'visible');
+                },
+                success: function (response) {
+                    console.log(response);
+                    //$('#txtEmployerBPN').val(response.employerDto.businessPartnerNumber);
+                    $("#loadingMask").css('visibility', 'hidden');
+                    $("#divPlaceholder").innerHTML = "";
+                    $("#divPlaceholder").html(response);
+                },
+                error: function () {
+                    // alert('failure');
+                }
+            });
+        }
+
+        function searchEmployerByBPN(input) {
+            $("#spEmployerBPError").empty();
+            $("#spEmployerSSRError").empty();
+            var BPNFormat = /^([0-9]{9})$/;
+            var bpn = input.value
+            if (bpn == "") {
+                $("#spEmployerBPError").empty();
+                $("#spEmployerBPError").append('<p>Please input BPN number.</p>');
+                //$("#ssn").focus();
+                return false;
+            }
+            if (bpn != "" && !bpn.match(BPNFormat)) {
+                $("#spEmployerBPError").empty();
+                $("#spEmployerBPError").append('<p>Please input a valid BPN number.</p>');
+                $("#txtEmployerBPN").focus();
+                return false;
+            }
+
+            $.ajax({
+                type: "POST",
+                url: "/EmployerRegistration/GetEmployerDetails",
+                contentType: "application/json;",
+                //headers: { 'RequestVerificationToken': gettoken() },
+                data: JSON.stringify({
+                    "ssrNumber": "",
+                    "businessPartnerNumber": Number(bpn)
+                }),
+                traditional: true,
+                beforeSend: function () {
+                    $("#loadingMask").css('visibility', 'visible');
+                },
+                success: function (response) {
+                    // alert('trevor');
+                    $("#loadingMask").css('visibility', 'hidden');
+                    $("#divPlaceholder").innerHTML = "";
+                    $("#divPlaceholder").html(response);
+                },
+                error: function () {
+                    // alert('failure');
+                }
+            });
+        }
+
+        function FindActiveEmployerBySSR(input) {
+            var ssr = input.value
+            if (ssr.length < 1) {
+                return false;
+            }
+            $("#spEmployerSSRError").empty();
+            $("#spEmployerBPError").empty();
+            $("#placeHolder").empty();
+            $("#spTradeName").empty();
+            $('.btnSubmit').attr('disabled', 'disabled');
+            $('#txtEmployerBPN').val("");
+
+            var SSRFormat = /^([0-9]{7})([A-Z-a-z]{1})$/;
+            //if (ssr == "") {
+            //    $("#spEmployerSSRError").empty();
+            //    $("#spEmployerSSRError").append('<p>* Please input SSR number.</p>');
+            //    //$("#ssn").focus();
+            //    return false;
+            //}
+            if (ssr != "" && !ssr.match(SSRFormat)) {
+                $("#spEmployerSSRError").empty();
+                $("#spEmployerSSRError").append('<p>* Please input a valid SSR number.</p>');
+                $("#txtSSR").focus();
+                return false;
+            }
+
+            $.ajax({
+                type: "POST",
+                url: "/EmployerRegistration/GetEmployerDetailsJson",
+                contentType: "application/json;",
+                data: JSON.stringify({
+                    "ssrNumber": ssr,
+                    "businessPartnerNumber": 0
+                }),
+                traditional: true,
+                beforeSend: function () {
+                    $("#loadingMask").css('visibility', 'visible');
+                },
+                success: function (response) {
+                    // alert('trevor');
+                    $("#loadingMask").css('visibility', 'hidden');
+                    $("#divPlaceholder").innerHTML = "";
+                    if (response.statusCode == 200) {
+                        //console.log(response.employerDto.businessPartnerNumber);
+                        $('#txtEmployerBPN').val(response.employerDto.businessPartnerNumber);
+                        $("#spTradeName").append('<p><strong>' + response.employerDto.tradeName + '</strong></p>');
+                        $('.btnSubmit').removeAttr('disabled');
+                    } else {
+                        $("#spEmployerSSRError").append('<p>* Could not find employer with specified SSR Number.</p>');
+                    }
+                },
+                error: function () {
+                    $("#spEmployerSSRError").append('<p>Employer details not found.</p>');
+                }
+            });
+        }
+
+        function FindActiveEmployerByBPN(input) {
+            var bpn = input.value
+            if (bpn.length < 1) {
+                return false;
+            }
+
+            $("#spEmployerBPError").empty();
+            $("#spEmployerSSRError").empty();
+            $("#placeHolder").empty();
+            $("#spTradeName").empty();
+            $('.btnSubmit').attr('disabled', 'disabled');
+            $('#txtSSR').val("");
+
+            var BPNFormat = /^([0-9]{9})$/;
+            //if (bpn == "") {
+            //    $("#spEmployerBPError").empty();
+            //    $("#spEmployerBPError").append('<p>* Please input BP number.</p>');
+            //    return false;
+            //}
+            if (bpn != "" && !bpn.match(BPNFormat)) {
+                $("#spEmployerBPError").empty();
+                $("#spEmployerBPError").append('<p>* Please input a valid BP number.</p>');
+                $("#txtEmployerBPN").focus();
+                return false;
+            }
+
+            $.ajax({
+                type: "POST",
+                url: "/EmployerRegistration/GetEmployerDetailsJson",
+                contentType: "application/json;",
+                //headers: { 'RequestVerificationToken': gettoken() },
+                data: JSON.stringify({
+                    "ssrNumber": "",
+                    "businessPartnerNumber": Number(bpn)
+                }),
+                traditional: true,
+                beforeSend: function () {
+                    $("#loadingMask").css('visibility', 'visible');
+                },
+                success: function (response) {
+                    $("#loadingMask").css('visibility', 'hidden');
+                    $("#divPlaceholder").innerHTML = "";
+                    if (response.statusCode == 200) {
+                        console.log(response.employerDto.businessPartnerNumber);
+                        $('#txtSSR').val(response.employerDto.ssrNumber);
+                        $("#spTradeName").append('<p><strong>' + response.employerDto.tradeName + '</strong></p>');
+                        $('.btnSubmit').removeAttr('disabled');
+                    } else {
+                        $("#spEmployerBPError").append('<p>* Could not find employer with specified BP Number.</p>');
+                    }
+                },
+                error: function () {
+                    $("#spBPError").append('<p>* Could not find employer with specified BP Number.</p>');
+                }
+            });
+
+        }
+
+        function GenerateStatementBySSR(input) {
+            $("#spEmployerSSRError").empty();
+            $("#spTradeName").empty();
+            $('#txtEmployerBPN').val("");
+
+            var SSRFormat = /^([0-9]{7})([A-Z-a-z]{1})$/;
+            var ssr = input.value
+            if (ssr == "") {
+                $("#spEmployerSSRError").empty();
+                $("#spEmployerSSRError").append('<p>Please input SSR number.</p>');
+                //$("#ssn").focus();
+                return false;
+            }
+            if (ssr != "" && !ssr.match(SSRFormat)) {
+                $("#spEmployerSSRError").empty();
+                $("#spEmployerSSRError").append('<p>Please input a valid SSR number.</p>');
+                $("#txtSSR").focus();
+                return false;
+            }
+
+            $.ajax({
+                type: "POST",
+                url: "/EmployerRegistration/GetEmployerDetailsJson",
+                contentType: "application/json;",
+                //headers: { 'RequestVerificationToken': gettoken() },
+                data: JSON.stringify({
+                    "ssrNumber": ssr,
+                    "businessPartnerNumber": 0
+                }),
+                traditional: true,
+                beforeSend: function () {
+                    $("#loadingMask").css('visibility', 'visible');
+                },
+                success: function (response) {
+                    // alert('trevor');
+                    $("#loadingMask").css('visibility', 'hidden');
+                    $("#divPlaceholder").innerHTML = "";
+                    if (response.statusCode == 200) {
+                        //console.log(response.employerDto.businessPartnerNumber);
+                        $('#txtEmployerBPN').val(response.employerDto.businessPartnerNumber);
+                        $("#spTradeName").append('<p><strong>' + response.employerDto.tradeName + '</strong></p>');
+                    } else {
+                        $("#spEmployerSSRError").append('<p>* Could not find employer with specified SSR Number.</p>');
+                    }
+                },
+                error: function () {
+                    $("#spEmployerSSRError").append('<p>Employer details not found.</p>');
+                }
+            });
+
+        }
+
+        function GenerateStatementByBPN(input) {
+            $("#spEmployerBPError").empty();
+            $("#spTradeName").empty();
+            $('#txtSSR').val("");
+
+            var BPNFormat = /^([0-9]{9})$/;
+            var bpn = input.value
+            if (bpn == "") {
+                $("#spEmployerBPError").empty();
+                $("#spEmployerBPError").append('<p>* Please input BP number.</p>');
+                //$("#ssn").focus();
+                return false;
+            }
+            if (bpn != "" && !bpn.match(BPNFormat)) {
+                $("#spEmployerBPError").empty();
+                $("#spEmployerBPError").append('<p>* Please input a valid BP number.</p>');
+                $("#txtEmployerBPN").focus();
+                return false;
+            }
+
+            $.ajax({
+                type: "POST",
+                url: "/EmployerRegistration/GetEmployerDetailsJson",
+                contentType: "application/json;",
+                //headers: { 'RequestVerificationToken': gettoken() },
+                data: JSON.stringify({
+                    "ssrNumber": "",
+                    "businessPartnerNumber": Number(bpn)
+                }),
+                traditional: true,
+                beforeSend: function () {
+                    $("#loadingMask").css('visibility', 'visible');
+                },
+                success: function (response) {
+                    // alert('trevor');
+                    $("#loadingMask").css('visibility', 'hidden');
+                    $("#divPlaceholder").innerHTML = "";
+                    if (response.statusCode == 200) {
+                        console.log(response.employerDto);
+                        $('#txtSSR').val(response.employerDto.ssrNumber);
+                        $("#spTradeName").append('<p><strong>' + response.employerDto.tradeName + '</strong></p>');
+                    } else {
+                        $("#spEmployerBPError").append('<p>* Could not find employer with specified BP Number.</p>');
+                    }
+                },
+                error: function () {
+                    $("#spEmployerBPError").append('<p>* Could not find employer with specified BP Number.</p>');
+                }
+            });
+        }
+
+        function GenerateInspectionBySSR(input) {
+            $("#spSSRError").empty();
+            $("#spTradeName").empty();
+            $('#bpn').val("");
+
+            var SSRFormat = /^([0-9]{7})([A-Z-a-z]{1})$/;
+            var ssr = input.value
+            if (ssr == "") {
+                $("#spSSRError").empty();
+                $("#spSSRError").append('<p>Please input SSR number.</p>');
+                //$("#ssn").focus();
+                return false;
+            }
+            if (ssr != "" && !ssr.match(SSRFormat)) {
+                $("#spSSRError").empty();
+                $("#spSSRError").append('<p>Please input a valid SSR number.</p>');
+                $("#ssr").focus();
+                return false;
+            }
+
+            $.ajax({
+                type: "POST",
+                url: "/EmployerRegistration/GetEmployerDetailsJson",
+                contentType: "application/json;",
+                //headers: { 'RequestVerificationToken': gettoken() },
+                data: JSON.stringify({
+                    "ssrNumber": ssr,
+                    "businessPartnerNumber": 0
+                }),
+                traditional: true,
+                beforeSend: function () {
+                    $("#loadingMask").css('visibility', 'visible');
+                },
+                success: function (response) {
+                    // alert('trevor');
+                    $("#loadingMask").css('visibility', 'hidden');
+                    $("#divPlaceholder").innerHTML = "";
+                    if (response.statusCode == 200) {
+                        console.log(response.employerDto.businessPartnerNumber);
+                        $('#bpn').val(response.employerDto.businessPartnerNumber);
+                        //$("#spTradeName").append('<p><strong>' + response.employerDto.tradeName + '</strong></p>');
+                        $('#tradeName').val(response.employerDto.tradeName);
+                        $('#commencementDate').val(response.employerDto.commencementDate);
+                        var date = new Date();
+                        $('#batchNo').val(formatDate(date) + '01');
+                    } else {
+                        $("#spSSRError").append('<p>* Could not find employer with specified SSR Number.</p>');
+                    }
+                },
+                error: function () {
+                    $("#spSSRError").append('<p>Employer details not found.</p>');
+                }
+            });
+
+        }
+
+        function GenerateInspectionByBPN(input) {
+            $("#spBPError").empty();
+            $("#spTradeName").empty();
+            $('#ssr').val("");
+
+            var BPNFormat = /^([0-9]{9})$/;
+            var bpn = input.value
+            if (bpn == "") {
+                $("#spBPError").empty();
+                $("#spBPError").append('<p>* Please input BP number.</p>');
+                //$("#ssn").focus();
+                return false;
+            }
+            if (bpn != "" && !bpn.match(BPNFormat)) {
+                $("#spBPError").empty();
+                $("#spBPError").append('<p>* Please input a valid BP number.</p>');
+                $("#bpn").focus();
+                return false;
+            }
+
+            $.ajax({
+                type: "POST",
+                url: "/EmployerRegistration/GetEmployerDetailsJson",
+                contentType: "application/json;",
+                //headers: { 'RequestVerificationToken': gettoken() },
+                data: JSON.stringify({
+                    "ssrNumber": "",
+                    "businessPartnerNumber": Number(bpn)
+                }),
+                traditional: true,
+                beforeSend: function () {
+                    $("#loadingMask").css('visibility', 'visible');
+                },
+                success: function (response) {
+                    // alert('trevor');
+                    $("#loadingMask").css('visibility', 'hidden');
+                    $("#divPlaceholder").innerHTML = "";
+                    if (response.statusCode == 200) {
+                        console.log(response.employerDto);
+                        $('#ssr').val(response.employerDto.ssrNumber);
+                        $('#tradeName').val(response.employerDto.tradeName);
+                        $('#commencementDate').val(response.employerDto.commencementDate);
+                        var date = new Date();
+                        $('#batchNo').val(formatDate(date) + '01');
+                    } else {
+                        $("#spBPError").append('<p>* Could not find employer with specified BP Number.</p>');
+                    }
+                },
+                error: function () {
+                    $("#spBPError").append('<p>* Could not find employer with specified BP Number.</p>');
+                }
+            });
+        }
+    </script>s
+</head>
+@*<head>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <title>@ViewData["Title"] - Self-Service Portal</title>
+    <link rel="shortcut icon" href="~/img/favicon.png" type="image/x-icon">
+    <link href="~/DataTables-1.10.21/css/jquery.dataTables.min.css" rel="stylesheet" />
+    <link href="~/css/dataTables.tableTools.css" rel="stylesheet" />
+    <link href="~/css/spinner.css" rel="stylesheet" />
+    <link href="https://cdn.datatables.net/buttons/1.6.2/css/buttons.dataTables.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" />
+    <script defer src="~/lib/fontawesome/solid.js" integrity="sha384-tzzSw1/Vo+0N5UhStP3bvwWPq+uvzCMfrN1fEFe+xBmv1C/AtVX5K0uZtmcHitFZ" crossorigin="anonymous"></script>
+    <script defer src="~/lib/fontawesome/fontawesome.js" integrity="sha384-6OIrr52G08NpOFSZdxxz1xdNSndlD4vdcf/q2myIUVO0VsqaGHJsB0RaBE01VTOY" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+    <link rel="stylesheet" href="~/css/loading.css">
+    <script type="text/javascript" src="~/js/loading-spinner.js"></script>
+    <script src="~/lib/jquery/dist/jquery.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.js"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="~/theme/plugins/fontawesome-free/css/all.min.css">
+    <link rel="stylesheet" href="https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css">
+    <!-- Theme style -->
+    <link rel="stylesheet" href="~/theme/dist/css/adminlte.min.css">
+    <!-- Google Font: Source Sans Pro -->
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700" rel="stylesheet">
+    <script src="http://code.jquery.com/ui/1.9.2/jquery-ui.js"></script>
+    <link href="~/notification/ikr.notification.css" rel="stylesheet" />
+
+    <script src="~/claims/js/jquery.steps.js"></script>
+    <script src="~/claims/js/main.js"></script>
+    <script src="~/claims/js/employment-history.js"></script>
+    $1$ <script src="~/claims/js/contributors-children.js"></script>#1#
+    <script src="~/claims/js/member-claim-bank-details.js"></script>
+
+
+
+    
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        .responsive {
+            width: 100%;
+            max-width: 96px;
+            height: auto;
+        }
+
+        .card-primary.card-outline-tabs > .card-header a.active {
+            border-top: 3px solid #17a2b8 !important;
+        }
+
+        .nav-tabs .nav-link.active {
+            background-color: #03787C !important;
+            color: #fff !important;
+            border-color: #dee2e6 #dee2e6 #03787C;
+        }
+
+        .nav-tabs .nav-link {
+            border: 1px solid transparent;
+            border-bottom: 1px solid #03787C !important;
+            border-top-left-radius: 0.25rem;
+            border-top-right-radius: 0.25rem;
+        }
+
+        .responsive {
+            width: 100%;
+            max-width: 96px;
+            height: auto;
+        }
+
+        .tab-custom-content {
+            border-top: 1px solid #03787C !important;
+            margin-top: 0.5rem;
+            padding-top: 1.0rem !important;
+        }
+
+        .nav-tabs {
+            border-bottom: 1px solid #03787C !important;
+        }
+
+        #custom-content-below-bank-tab,
+        #custom-content-below-documents-tab, #custom-content-below-home-tab, #custom-content-below-profile-tab, #custom-content-below-messages-tab, #custom-content-below-settings-tab, #fillAddr1 {
+            color: #03787C;
+        }
+    </style>
+</head><head>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <title>@ViewData["Title"] - Self-Service Portal</title>
+    <link rel="shortcut icon" href="~/img/favicon.png" type="image/x-icon">
+    <link href="~/DataTables-1.10.21/css/jquery.dataTables.min.css" rel="stylesheet" />
+    <link href="~/css/dataTables.tableTools.css" rel="stylesheet" />
+    <link href="~/css/spinner.css" rel="stylesheet" />
+    <link href="https://cdn.datatables.net/buttons/1.6.2/css/buttons.dataTables.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" />
+    <script defer src="~/lib/fontawesome/solid.js" integrity="sha384-tzzSw1/Vo+0N5UhStP3bvwWPq+uvzCMfrN1fEFe+xBmv1C/AtVX5K0uZtmcHitFZ" crossorigin="anonymous"></script>
+    <script defer src="~/lib/fontawesome/fontawesome.js" integrity="sha384-6OIrr52G08NpOFSZdxxz1xdNSndlD4vdcf/q2myIUVO0VsqaGHJsB0RaBE01VTOY" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+    <link rel="stylesheet" href="~/css/loading.css">
+    <script type="text/javascript" src="~/js/loading-spinner.js"></script>
+    <script src="~/lib/jquery/dist/jquery.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.js"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="~/theme/plugins/fontawesome-free/css/all.min.css">
+    <link rel="stylesheet" href="https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css">
+    <!-- Theme style -->
+    <link rel="stylesheet" href="~/theme/dist/css/adminlte.min.css">
+    <!-- Google Font: Source Sans Pro -->
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700" rel="stylesheet">
+    <script src="http://code.jquery.com/ui/1.9.2/jquery-ui.js"></script>
+    <link href="~/notification/ikr.notification.css" rel="stylesheet" />
+
+    <script src="~/claims/js/jquery.steps.js"></script>
+    <script src="~/claims/js/main.js"></script>
+    <script src="~/claims/js/employment-history.js"></script>
+    $1$ <script src="~/claims/js/contributors-children.js"></script>#1#
+    <script src="~/claims/js/member-claim-bank-details.js"></script>
+
+
+
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        .responsive {
+            width: 100%;
+            max-width: 96px;
+            height: auto;
+        }
+
+        .card-primary.card-outline-tabs > .card-header a.active {
+            border-top: 3px solid #17a2b8 !important;
+        }
+
+        .nav-tabs .nav-link.active {
+            background-color: #03787C !important;
+            color: #fff !important;
+            border-color: #dee2e6 #dee2e6 #03787C;
+        }
+
+        .nav-tabs .nav-link {
+            border: 1px solid transparent;
+            border-bottom: 1px solid #03787C !important;
+            border-top-left-radius: 0.25rem;
+            border-top-right-radius: 0.25rem;
+        }
+
+        .responsive {
+            width: 100%;
+            max-width: 96px;
+            height: auto;
+        }
+
+        .tab-custom-content {
+            border-top: 1px solid #03787C !important;
+            margin-top: 0.5rem;
+            padding-top: 1.0rem !important;
+        }
+
+        .nav-tabs {
+            border-bottom: 1px solid #03787C !important;
+        }
+
+        #custom-content-below-bank-tab,
+        #custom-content-below-documents-tab, #custom-content-below-home-tab, #custom-content-below-profile-tab, #custom-content-below-messages-tab, #custom-content-below-settings-tab, #fillAddr1 {
+            color: #03787C;
+        }
+    </style>
+</head>*@
+
+<body class="hold-transition sidebar-mini">
+<partial name="_FindPersonModalPartial" />
+
+<partial name="_FindEmployerModalPartial" />
+
+<div class="wrapper">
+
+    <!-- Navbar -->
+    <nav class="main-header navbar navbar-expand-lg text-white" style="background-color: #03787C">
+        <!-- Left navbar links -->
+        <ul class="navbar-nav">
+            <li class="nav-item">
+                <a class="nav-link text-white" data-widget="pushmenu" href="#" role="button">
+                    <i class="fas fa-bars"></i>
+                </a>
+            </li>
+            <li class="nav-item d-none d-sm-inline-block">
+                <a href="https://www.nssa.org.zw" class="nav-link text-white">National Social Security Authority</a>
+            </li>
+        </ul>
+        <!-- Right navbar links -->
+        <ul class="navbar-nav ml-auto">
+            <!-- Messages Dropdown Menu -->
+            <li class="nav-item dropdown">
+
+                @{
+                var token = HttpContextAccessor.HttpContext.Session.GetString("staff_access_token");
+
+                @*if (token != null)
+                    {
+                    var stream = token;
+                    var handler = new JwtSecurityTokenHandler();
+                    var jsonToken = handler.ReadToken(stream);
+                    var tokenS = handler.ReadToken(stream) as JwtSecurityToken;
+                    var fullname = tokenS.Claims.First(claim => claim.Type == "fullName").Value;
+                    <a class="nav-link text-white" asp-controller="Security" asp-action="Index">
+                    <i class="fas fa-user fa-1x"></i> @fullname
+                    </a>
+                    } *@
+                var privilegeListJson = Context.Session.GetString("user_privileges");
+                List<string> privilegeList = string.IsNullOrEmpty(privilegeListJson)
+                ? new List<string>()
+                : JsonConvert.DeserializeObject<List<string>>(privilegeListJson);
+                }
+
+
+            </li>
+            <li class="nav-item" Active>
+                <form id="logoutForm" class="form-inline" asp-controller="StaffAuthentication" asp-action="SignOut">
+                    <button id="logout" type="submit" class="nav-link btn btn-link text-white"><i class="fa fa-power-off fa-1x"></i> Sign out</button>
+                </form>
+            </li>
+        </ul>
+    </nav>
+    <!-- /.navbar -->
+    <!-- Main Sidebar Container -->
+    <aside class="main-sidebar sidebar-light-success elevation-4">
+        <!-- Brand Logo -->
+        <a asp-controller="Home" asp-action="Index" class="brand-link" align="center">
+
+            @*<img src="~/theme/dist/img/logo.jpg" class="rounded-circle" alt="NSSA logo" height="60" width="60" style="opacity: .8">*@
+            <img src="~/theme/dist/img/9649pix.jpg" alt="NSSA logo" height="49" width="96" class="responsive" style="opacity: .8">
+
+            <p class="brand-text font-weight-lighter" align="center">
+                <small>
+                    <b>Self Service Portal</b>
+                </small>
+            </p>
+        </a>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+
+            <!-- Sidebar Menu -->
+            <nav class="mt-2 nav-legacy">
+                <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+                    <!-- Add icons to the links using the .nav-icon class
+                    ````````````````````with font-awesome or any other icon font library -->
+                    <li class="nav-item">
+                        <a asp-controller="StaffDashboard" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("StaffDashboard", "Index")">
+                            <i class="nav-icon fas fa-tachometer-alt"></i>
+                            <p>
+                                Home
+                            </p>
+                        </a>
+                    </li>
+
+
+                    @if (privilegeList.Contains("Administration"))
+                    {
+                    <li class="nav-item treeview-menu  @Url.ParentOpenClass("PersonRegistration", "Index")">
+                        <a href="#" class="nav-link">
+
+                            <i class="nav-icon fas fa-lock"></i>
+                            <p>
+                                Administration
+                                <i class="right fas @Url.DropAngleClass("PersonRegistration", "Index")"></i>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a asp-controller="PersonRegistration" asp-action="Index" class="nav-link" style=" @Url.MakeActiveClass("PersonRegistration", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-user nav-icon"></i>
+                                    <p>Person</p>
+                                </a>
+                            </li>
+
+
+                        </ul>
+                    </li>
+                    }
+                    @if (privilegeList.Contains("Registration"))
+                    {
+                    <li class="nav-item treeview-menu  @Url.ParentOpenClass("PersonRegistration", "Index")">
+                        <a href="#" class="nav-link">
+
+                            <i class="nav-icon fas fa-registered"></i>
+                            <p>
+                                Registration
+                                <i class="right fas @Url.DropAngleClass("PersonRegistration", "Index")"></i>
+                            </p>
+                        </a>
+
+                        <ul class="nav nav-treeview">
+                            @if (privilegeList.Contains("Registration"))
+                            {
+                            <li class="nav-item">
+                                <a asp-controller="PersonRegistration" asp-action="Index" class="nav-link" style=" @Url.MakeActiveClass("PersonRegistration", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-user nav-icon"></i>
+                                    <p>Person Search</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployerRegistration" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployerRegistration","Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-briefcase nav-icon"></i>
+                                    <p>Employer Search</p>
+                                </a>
+                            </li>
+                            }
+                        </ul>
+
+                    </li>
+                    }
+                    @if (privilegeList.Contains("POBS"))
+                    {
+                    <li class="nav-item treeview-menu  @Url.ParentOpenClass("PersonRegistration", "Index")">
+                        <a href="#" class="nav-link">
+
+                            <i class="nav-icon fas fa-file"></i>
+                            <p>
+                                POBS
+                                <i class="right fas @Url.DropAngleClass("PersonRegistration", "Index")"></i>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                        </ul>
+                    </li>
+                    }
+
+                    @if (privilegeList.Contains("APWCS"))
+                    {
+                    <li class="nav-item treeview-menu  @Url.ParentOpenClass("PersonRegistration", "Index")">
+                        <a href="#" class="nav-link">
+
+                            <i class="nav-icon fas fa-file"></i>
+                            <p>
+                                APWCS
+                                <i class="right fas @Url.DropAngleClass("PersonRegistration", "Index")"></i>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                        </ul>
+                    </li>
+                    }
+                    @if (privilegeList.Contains("Registry"))
+                    {
+                    <li class="nav-item treeview-menu  @Url.ParentOpenClass("PersonRegistration", "Index")">
+                        <a href="#" class="nav-link">
+
+                            <i class="nav-icon fas fa-edit"></i>
+                            <p>
+                                Registry
+                                <i class="right fas @Url.DropAngleClass("PersonRegistration", "Index")"></i>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                        </ul>
+                    </li>
+                    }
+                    @if (privilegeList.Contains("Collections"))
+                    {
+                    <li class="nav-item treeview-menu  @Url.ParentOpenClass("PersonRegistration", "Index")">
+                        <a href="#" class="nav-link">
+
+                            <i class="fas fa-donate nav-icon"></i>
+                            <p>
+                                Collections
+                                <i class="right fas @Url.DropAngleClass("PersonRegistration", "Index")"></i>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                        </ul>
+                    </li>
+                    }
+                    @if (privilegeList.Contains("Compliance"))
+                    {
+                    <li class="nav-item treeview-menu  @Url.ParentOpenClass("PersonRegistration", "Index")">
+                        <a href="#" class="nav-link">
+
+                            <i class="fa fa-clipboard-list nav-icon"></i>
+                            <p>
+                                Compliance
+                                <i class="right fas @Url.DropAngleClass("PersonRegistration", "Index")"></i>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a asp-controller="PersonRegistration" asp-action="Index" class="nav-link" style=" @Url.MakeActiveClass("PersonRegistration", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-user nav-icon"></i>
+                                    <p>Person</p>
+                                </a>
+                            </li>
+
+                            @*<li class="nav-item">
+                                <a href="#findPerson" class="nav-link" data-toggle="modal" style="@Url.MakeActiveClass("PersonRegistration","Index")">
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                <i class="fa fa-user nav-icon"></i>
+                                <p>Person</p>
+                                </a>
+                                </li>*@
+
+
+
+                            <li class="nav-item">
+                                <a asp-controller="EmployerRegistration" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployerRegistration", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-briefcase nav-icon"></i>
+                                    <p>Employer</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployeeListing" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployeeListing", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-users nav-icon"></i>
+                                    <p>Employee Listing</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployerStatement" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployerStatement", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-file-alt nav-icon"></i>
+                                    <p>Generate Statement</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployerContributions" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployerContributions", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fas fa-donate nav-icon"></i>
+                                    <p>Contributions</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployerContributions" asp-action="Declarations" class="nav-link" style="@Url.MakeActiveClass("EmployerContributions", "Declarations")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fas fa-check-circle nav-icon"></i>
+                                    <p>Contribution Declarations</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployerInspections" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployerContributions", "EmployerInspections")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-clipboard-list nav-icon"></i>
+                                    <p>Inspection Sheet</p>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    }
+                    @if (privilegeList.Contains("Billing"))
+                    {
+                    <li class="nav-item treeview-menu  @Url.ParentOpenClass("PersonRegistration", "Index")">
+                        <a href="#" class="nav-link">
+
+                            <i class="nav-icon fas fa-money-bill"></i>
+                            <p>
+                                Billing
+                                <i class="right fas @Url.DropAngleClass("PersonRegistration", "Index")"></i>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a asp-controller="PersonRegistration" asp-action="Index" class="nav-link" style=" @Url.MakeActiveClass("PersonRegistration", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-user nav-icon"></i>
+                                    <p>Person</p>
+                                </a>
+                            </li>
+
+                            @*<li class="nav-item">
+                                <a href="#findPerson" class="nav-link" data-toggle="modal" style="@Url.MakeActiveClass("PersonRegistration","Index")">
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                <i class="fa fa-user nav-icon"></i>
+                                <p>Person</p>
+                                </a>
+                                </li>*@
+
+
+
+                            <li class="nav-item">
+                                <a asp-controller="EmployerRegistration" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployerRegistration", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-briefcase nav-icon"></i>
+                                    <p>Employer</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployeeListing" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployeeListing", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-users nav-icon"></i>
+                                    <p>Employee Listing</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployerStatement" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployerStatement", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-file-alt nav-icon"></i>
+                                    <p>Generate Statement</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployerContributions" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployerContributions", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fas fa-donate nav-icon"></i>
+                                    <p>Contributions</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployerContributions" asp-action="Declarations" class="nav-link" style="@Url.MakeActiveClass("EmployerContributions", "Declarations")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fas fa-check-circle nav-icon"></i>
+                                    <p>Contribution Declarations</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployerInspections" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployerContributions", "EmployerInspections")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-clipboard-list nav-icon"></i>
+                                    <p>Inspection Sheet</p>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    }
+                    @if (privilegeList.Contains("Debtors"))
+                    {
+                    <li class="nav-item treeview-menu  @Url.ParentOpenClass("PersonRegistration", "Index")">
+                        <a href="#" class="nav-link">
+
+                            <i class="nav-icon fas fa-money-bill"></i>
+                            <p>
+                                Debtors
+                                <i class="right fas @Url.DropAngleClass("PersonRegistration", "Index")"></i>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a asp-controller="PersonRegistration" asp-action="Index" class="nav-link" style=" @Url.MakeActiveClass("PersonRegistration", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-user nav-icon"></i>
+                                    <p>Person</p>
+                                </a>
+                            </li>
+
+                            @*<li class="nav-item">
+                                <a href="#findPerson" class="nav-link" data-toggle="modal" style="@Url.MakeActiveClass("PersonRegistration","Index")">
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                <i class="fa fa-user nav-icon"></i>
+                                <p>Person</p>
+                                </a>
+                                </li>*@
+
+
+
+                            <li class="nav-item">
+                                <a asp-controller="EmployerRegistration" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployerRegistration", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-briefcase nav-icon"></i>
+                                    <p>Employer</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployeeListing" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployeeListing", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-users nav-icon"></i>
+                                    <p>Employee Listing</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployerStatement" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployerStatement", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-file-alt nav-icon"></i>
+                                    <p>Generate Statement</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployerContributions" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployerContributions", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fas fa-donate nav-icon"></i>
+                                    <p>Contributions</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployerContributions" asp-action="Declarations" class="nav-link" style="@Url.MakeActiveClass("EmployerContributions", "Declarations")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fas fa-check-circle nav-icon"></i>
+                                    <p>Contribution Declarations</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployerInspections" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployerContributions", "EmployerInspections")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-clipboard-list nav-icon"></i>
+                                    <p>Inspection Sheet</p>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    }
+                    @if (privilegeList.Contains("Facilities"))
+                    {
+                    <li class="nav-item treeview-menu  @Url.ParentOpenClass("PersonRegistration", "Index")">
+                        <a href="#" class="nav-link">
+
+                                    <i class="nav-icon fas fa-hard-hat"></i>
+                                    <p>
+                                OSH Facilities
+                                        <i class="right fas @Url.DropAngleClass("FactoryInspection", "Index")"></i>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                        <a asp-controller="FactoryInspection" asp-action="Index" class="nav-link" style=" @Url.MakeActiveClass("FactoryInspection", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                            <i class="fas fa-clipboard-check nav-icon"></i>
+                                    <p>Factory Inspection</p>
+                                </a>
+                            </li>
+
+                                    <li class="nav-item">
+                                        <a asp-area="FactoryInspection"
+                                           asp-controller="GenerateFactoryCertificate"
+                                           asp-action="GenerateFactoryCertificate"
+                                           class="nav-link @Url.MakeActiveClass("GenerateFactoryCertificate", "GenerateFactoryCertificate")">
+                                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                            <i class="fa fa-file-alt nav-icon"></i>
+                                            <p>Generate Factory Certificate</p>
+                                        </a>
+                                    </li>
+
+                                    <li class="nav-item">
+                                        <a asp-area="FactoryInspection"
+                                           asp-controller="GenerateFactoryCertificate"
+                                           asp-action="VerifyFactoryCertificate"
+                                           class="nav-link @Url.MakeActiveClass("GenerateFactoryCertificate", "VerifyFactoryCertificate")">
+                                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                            <i class="fa fa-file-alt nav-icon"></i>
+                                            <p>Verify Factory Certificate</p>
+                                        </a>
+                                    </li>
+                        </ul>
+                    </li>
+                    }
+                    @if (privilegeList.Contains("Finance FiscalizeInvoices"))
+                    {
+                    <li class="nav-item treeview-menu  @Url.ParentOpenClass("PersonRegistration", "Index")">
+                        <a href="#" class="nav-link">
+
+                            <i class="fas fa-check-circle nav-icon"></i>
+                            <p>
+                                Finance FiscalizeInvoices
+                                <i class="right fas @Url.DropAngleClass("PersonRegistration", "Index")"></i>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a asp-controller="PersonRegistration" asp-action="Index" class="nav-link" style=" @Url.MakeActiveClass("PersonRegistration", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-user nav-icon"></i>
+                                    <p>Person</p>
+                                </a>
+                            </li>
+
+                            @*<li class="nav-item">
+                                <a href="#findPerson" class="nav-link" data-toggle="modal" style="@Url.MakeActiveClass("PersonRegistration","Index")">
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                <i class="fa fa-user nav-icon"></i>
+                                <p>Person</p>
+                                </a>
+                                </li>*@
+
+
+
+                            <li class="nav-item">
+                                <a asp-controller="EmployerRegistration" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployerRegistration", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-briefcase nav-icon"></i>
+                                    <p>Employer</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployeeListing" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployeeListing", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-users nav-icon"></i>
+                                    <p>Employee Listing</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployerStatement" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployerStatement", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-file-alt nav-icon"></i>
+                                    <p>Generate Statement</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployerContributions" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployerContributions", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fas fa-donate nav-icon"></i>
+                                    <p>Contributions</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployerContributions" asp-action="Declarations" class="nav-link" style="@Url.MakeActiveClass("EmployerContributions", "Declarations")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fas fa-check-circle nav-icon"></i>
+                                    <p>Contribution Declarations</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployerInspections" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployerContributions", "EmployerInspections")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-clipboard-list nav-icon"></i>
+                                    <p>Inspection Sheet</p>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    }
+                    @if (privilegeList.Contains("Portal"))
+                    {
+                    <li class="nav-item treeview-menu  @Url.ParentOpenClass("PersonRegistration", "Index")">
+                        <a href="#" class="nav-link">
+
+                            <i class="nav-icon fas fa-file"></i>
+                            <p>
+                                Portal
+                                <i class="right fas @Url.DropAngleClass("PersonRegistration", "Index")"></i>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a asp-controller="PersonRegistration" asp-action="Index" class="nav-link" style=" @Url.MakeActiveClass("PersonRegistration", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-user nav-icon"></i>
+                                    <p>Person</p>
+                                </a>
+                            </li>
+
+                            @*<li class="nav-item">
+                                <a href="#findPerson" class="nav-link" data-toggle="modal" style="@Url.MakeActiveClass("PersonRegistration","Index")">
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                <i class="fa fa-user nav-icon"></i>
+                                <p>Person</p>
+                                </a>
+                                </li>*@
+
+
+
+                            <li class="nav-item">
+                                <a asp-controller="EmployerRegistration" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployerRegistration", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-briefcase nav-icon"></i>
+                                    <p>Employer</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployeeListing" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployeeListing", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-users nav-icon"></i>
+                                    <p>Employee Listing</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployerStatement" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployerStatement", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-file-alt nav-icon"></i>
+                                    <p>Generate Statement</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployerContributions" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployerContributions", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fas fa-donate nav-icon"></i>
+                                    <p>Contributions</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployerContributions" asp-action="Declarations" class="nav-link" style="@Url.MakeActiveClass("EmployerContributions", "Declarations")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fas fa-check-circle nav-icon"></i>
+                                    <p>Contribution Declarations</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployerInspections" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployerContributions", "EmployerInspections")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-clipboard-list nav-icon"></i>
+                                    <p>Inspection Sheet</p>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    }
+                    @if (privilegeList.Contains("MedQ"))
+                    {
+                    <li class="nav-item treeview-menu  @Url.ParentOpenClass("PersonRegistration", "Index")">
+                        <a href="#" class="nav-link">
+
+                            <i class="nav-icon fas fa-file"></i>
+                            <p>
+                                MedQ
+                                <i class="right fas @Url.DropAngleClass("PersonRegistration", "Index")"></i>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a asp-controller="PersonRegistration" asp-action="Index" class="nav-link" style=" @Url.MakeActiveClass("PersonRegistration", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-user nav-icon"></i>
+                                    <p>Person</p>
+                                </a>
+                            </li>
+
+                            @*<li class="nav-item">
+                                <a href="#findPerson" class="nav-link" data-toggle="modal" style="@Url.MakeActiveClass("PersonRegistration","Index")">
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                <i class="fa fa-user nav-icon"></i>
+                                <p>Person</p>
+                                </a>
+                                </li>*@
+
+
+
+                            <li class="nav-item">
+                                <a asp-controller="EmployerRegistration" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployerRegistration", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-briefcase nav-icon"></i>
+                                    <p>Employer</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployeeListing" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployeeListing", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-users nav-icon"></i>
+                                    <p>Employee Listing</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployerStatement" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployerStatement", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-file-alt nav-icon"></i>
+                                    <p>Generate Statement</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployerContributions" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployerContributions", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fas fa-donate nav-icon"></i>
+                                    <p>Contributions</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployerContributions" asp-action="Declarations" class="nav-link" style="@Url.MakeActiveClass("EmployerContributions", "Declarations")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fas fa-check-circle nav-icon"></i>
+                                    <p>Contribution Declarations</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployerInspections" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployerContributions", "EmployerInspections")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-clipboard-list nav-icon"></i>
+                                    <p>Inspection Sheet</p>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    }
+                    @if (privilegeList.Contains("Actuarial"))
+                    {
+                    <li class="nav-item treeview-menu  @Url.ParentOpenClass("PersonRegistration", "Index")">
+                        <a href="#" class="nav-link">
+
+                            <i class="nav-icon fas fa-edit"></i>
+                            <p>
+                                Actuarial
+                                <i class="right fas @Url.DropAngleClass("PersonRegistration", "Index")"></i>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a asp-controller="PersonRegistration" asp-action="Index" class="nav-link" style=" @Url.MakeActiveClass("PersonRegistration", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-user nav-icon"></i>
+                                    <p>Person</p>
+                                </a>
+                            </li>
+
+                            @*<li class="nav-item">
+                                <a href="#findPerson" class="nav-link" data-toggle="modal" style="@Url.MakeActiveClass("PersonRegistration","Index")">
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                <i class="fa fa-user nav-icon"></i>
+                                <p>Person</p>
+                                </a>
+                                </li>*@
+
+
+
+                            <li class="nav-item">
+                                <a asp-controller="EmployerRegistration" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployerRegistration", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-briefcase nav-icon"></i>
+                                    <p>Employer</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployeeListing" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployeeListing", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-users nav-icon"></i>
+                                    <p>Employee Listing</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployerStatement" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployerStatement", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-file-alt nav-icon"></i>
+                                    <p>Generate Statement</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployerContributions" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployerContributions", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fas fa-donate nav-icon"></i>
+                                    <p>Contributions</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployerContributions" asp-action="Declarations" class="nav-link" style="@Url.MakeActiveClass("EmployerContributions", "Declarations")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fas fa-check-circle nav-icon"></i>
+                                    <p>Contribution Declarations</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployerInspections" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployerContributions", "EmployerInspections")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-clipboard-list nav-icon"></i>
+                                    <p>Inspection Sheet</p>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    }
+                    @if (privilegeList.Contains("Reporting"))
+                    {
+                    <li class="nav-item treeview-menu  @Url.ParentOpenClass("PersonRegistration", "Index")">
+                        <a href="#" class="nav-link">
+
+                            <i class="nav-icon fas fa-edit"></i>
+                            <p>
+                                Reporting
+                                <i class="right fas @Url.DropAngleClass("PersonRegistration", "Index")"></i>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a asp-controller="PersonRegistration" asp-action="Index" class="nav-link" style=" @Url.MakeActiveClass("PersonRegistration", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-user nav-icon"></i>
+                                    <p>Person</p>
+                                </a>
+                            </li>
+
+                            @*<li class="nav-item">
+                                <a href="#findPerson" class="nav-link" data-toggle="modal" style="@Url.MakeActiveClass("PersonRegistration","Index")">
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                <i class="fa fa-user nav-icon"></i>
+                                <p>Person</p>
+                                </a>
+                                </li>*@
+
+
+
+                            <li class="nav-item">
+                                <a asp-controller="EmployerRegistration" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployerRegistration", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-briefcase nav-icon"></i>
+                                    <p>Employer</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployeeListing" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployeeListing", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-users nav-icon"></i>
+                                    <p>Employee Listing</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployerStatement" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployerStatement", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-file-alt nav-icon"></i>
+                                    <p>Generate Statement</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployerContributions" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployerContributions", "Index")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fas fa-donate nav-icon"></i>
+                                    <p>Contributions</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployerContributions" asp-action="Declarations" class="nav-link" style="@Url.MakeActiveClass("EmployerContributions", "Declarations")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fas fa-check-circle nav-icon"></i>
+                                    <p>Contribution Declarations</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a asp-controller="EmployerInspections" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployerContributions", "EmployerInspections")">
+                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <i class="fa fa-clipboard-list nav-icon"></i>
+                                    <p>Inspection Sheet</p>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    }
+                    @if (privilegeList.Contains("Enquiries"))
+                    {
+                    <li class="nav-item treeview-menu  @Url.ParentOpenClass("PersonRegistration", "Index")">
+                        <a href="#" class="nav-link">
+
+                            <i class="nav-icon fas fa-edit"></i>
+                            <p>
+                                Enquiries
+                                <i class="right fas @Url.DropAngleClass("PersonRegistration", "Index")"></i>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                        </ul>
+                    </li>
+                    }
+                    @if (privilegeList.Contains("SunSystems"))
+                    {
+                    <li class="nav-item treeview-menu  @Url.ParentOpenClass("PersonRegistration", "Index")">
+                        <a href="#" class="nav-link">
+
+                            <i class="nav-icon fas fa-edit"></i>
+                            <p>
+                                SunSystems
+                                <i class="right fas @Url.DropAngleClass("PersonRegistration", "Index")"></i>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                        </ul>
+                    </li>
+                    }
+                    @if (privilegeList.Contains("System Configuration"))
+                    {
+                    <li class="nav-item treeview-menu  @Url.ParentOpenClass("PersonRegistration", "Index")">
+                        <a href="#" class="nav-link">
+
+                            <i class="nav-icon fas fa-edit"></i>
+                            <p>
+                                System Configuration
+                                <i class="right fas @Url.DropAngleClass("PersonRegistration", "Index")"></i>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                        </ul>
+                    </li>
+                    }
+                    @* <li class="nav-item treeview-menu  @Url.ParentOpenClass("PersonRegistration","Index")"> *@
+                    @*     <a href="#" class="nav-link"> *@
+                    @* *@
+                    @*         <i class="nav-icon fas fa-edit"></i> *@
+                    @*         <p> *@
+                    @*             Registration *@
+                    @*             <i class="right fas @Url.DropAngleClass("PersonRegistration","Index")"></i> *@
+                    @*         </p> *@
+                    @*     </a> *@
+                    @*     <ul class="nav nav-treeview"> *@
+                    @*         <li class="nav-item"> *@
+                    @*             <a asp-controller="PersonRegistration" asp-action="Index" class="nav-link" style=" @Url.MakeActiveClass("PersonRegistration","Index")"> *@
+                    @*                 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; *@
+                    @*                 <i class="fa fa-user nav-icon"></i> *@
+                    @*                 <p>Person</p> *@
+                    @*             </a> *@
+                    @*         </li> *@
+                    @* *@
+                    @*         @*<li class="nav-item"> *@
+                    @*             <a href="#findPerson" class="nav-link" data-toggle="modal" style="@Url.MakeActiveClass("PersonRegistration","Index")"> *@
+                    @*             &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; *@
+                    @*             <i class="fa fa-user nav-icon"></i> *@
+                    @*             <p>Person</p> *@
+                    @*             </a> *@
+                    @*             </li>*@ 
+                    @* *@
+                    @* *@
+                    @* *@
+                    @*         <li class="nav-item"> *@
+                    @*             <a asp-controller="EmployerRegistration" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployerRegistration","Index")"> *@
+                    @*                 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; *@
+                    @*                 <i class="fa fa-briefcase nav-icon"></i> *@
+                    @*                 <p>Employer</p> *@
+                    @*             </a> *@
+                    @*         </li> *@
+                    @*         <li class="nav-item"> *@
+                    @*             <a asp-controller="EmployeeListing" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployeeListing","Index")"> *@
+                    @*                 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; *@
+                    @*                 <i class="fa fa-users nav-icon"></i> *@
+                    @*                 <p>Employee Listing</p> *@
+                    @*             </a> *@
+                    @*         </li> *@
+                    @*         <li class="nav-item"> *@
+                    @*             <a asp-controller="EmployerStatement" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployerStatement","Index")"> *@
+                    @*                 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; *@
+                    @*                 <i class="fa fa-file-alt nav-icon"></i> *@
+                    @*                 <p>Generate Statement</p> *@
+                    @*             </a> *@
+                    @*         </li> *@
+                    @*         <li class="nav-item"> *@
+                    @*             <a asp-controller="EmployerContributions" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployerContributions","Index")"> *@
+                    @*                 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; *@
+                    @*                 <i class="fas fa-donate nav-icon"></i> *@
+                    @*                 <p>Contributions</p> *@
+                    @*             </a> *@
+                    @*         </li> *@
+                    @*         <li class="nav-item"> *@
+                    @*             <a asp-controller="EmployerContributions" asp-action="Declarations" class="nav-link" style="@Url.MakeActiveClass("EmployerContributions","Declarations")"> *@
+                    @*                 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; *@
+                    @*                 <i class="fas fa-check-circle nav-icon"></i> *@
+                    @*                 <p>Contribution Declarations</p> *@
+                    @*             </a> *@
+                    @*         </li> *@
+                    @*         <li class="nav-item"> *@
+                    @*             <a asp-controller="EmployerInspections" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("EmployerContributions","EmployerInspections")"> *@
+                    @*                 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; *@
+                    @*                 <i class="fa fa-clipboard-list nav-icon"></i> *@
+                    @*                 <p>Inspection Sheet</p> *@
+                    @*             </a> *@
+                    @*         </li> *@
+                    @*     </ul> *@
+                    @* </li> *@
+                    @* <li class="nav-item treeview-menu  @Url.ParentOpenClass("Wifirequest1","Index")"> *@
+                    @*     <a href="#" class="nav-link"> *@
+                    @*         <i class="nav-icon fa fa-wifi"></i> *@
+                    @* *@
+                    @*         <p> *@
+                    @*             Wifi Management *@
+                    @*             <i class="right fas @Url.DropAngleClass("Wifirequest","Index")"></i> *@
+                    @*         </p> *@
+                    @*     </a> *@
+                    @*     <ul class="nav nav-treeview"> *@
+                    @*         <li class="nav-item"> *@
+                    @*             <a asp-controller="Wifirequest" asp-action="Index" class="nav-link" style="@Url.MakeActiveClass("Wifirequest","Index")"> *@
+                    @*                 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; *@
+                    @*                 <i class="fa fa-paper-plane nav-icon"></i> *@
+                    @*                 <p>Wifi Request</p> *@
+                    @*             </a> *@
+                    @*         </li> *@
+                    @*         <li class="nav-item"> *@
+                    @*             <a asp-controller="Wifirequest" asp-action="WifiAccessRequestsByRequestor" class="nav-link" style="@Url.MakeActiveClass("Wifirequest","WifiAccessRequestsByRequestor")"> *@
+                    @*                 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; *@
+                    @*                 <i class="fas fa-list nav-icon"></i> *@
+                    @*                 <p>View Wifi Request</p> *@
+                    @*             </a> *@
+                    @*         </li> *@
+                    @*     </ul> *@
+                    @* </li> *@
+                </ul>
+            </nav>
+            <!-- /.sidebar-menu -->
+        </div>
+        <!-- /.sidebar -->
+    </aside>
+
+    <!-- Content Wrapper. Contains page content -->
+    <div class="content-wrapper bg-light">
+        <!-- Container fluid -->
+        <div class="container-fluid bg-light">
+            <div class="container-fluid bg-light">
+                @RenderBody()
+            </div><!-- /.container-fluid -->
+        </div>
+        <!-- /.content -->
+    </div>
+    <!-- /.content-wrapper -->
+    <!-- Main Footer -->
+    <footer class="main-footer">
+        <!-- To the right -->
+        <div class="float-right d-none d-sm-inline text-success">
+            <a class="text-info" href="/theme/dist/Member User Manual.pdf" target="_blank">
+                <i class="fa fa-question-circle fa-2x" aria-hidden="true"></i>
+            </a>
+        </div>
+        <!-- Default to the left -->
+        <strong>Copyright &copy; 2020 <a class="text-info" href="https://www.nssa.org.zw" target="_blank">National Social Security Authority (NSSA)</a>.</strong> All rights reserved.
+    </footer>
+</div>
+
+
+<script src="https://code.jquery.com/jquery-1.12.4.js"></script>
+<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+
+<!-- Bootstrap 4 -->
+<script src="~/theme/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+<!-- AdminLTE App -->
+
+<script src="~/js/modal.js"></script>
+
+
+<script src="~/js/jquery.validate.min.js"></script>
+<script src="~/js/jquery.unobtrusive-ajax.js"></script>
+
+<!-- Popper.JS -->
+<script src="~/js/popper.min.js" integrity="sha384-cs/chFZiN24E4KMATLdqdvsezGxaGsi4hLGOzlXwp5UZB1LY//20VyM2taTB4QvJ" crossorigin="anonymous"></script>
+<!-- Popper.JS -->
+<!-- Bootstrap JS -->
+<script src="~/js/bootstrap.min.js" integrity="sha384-uefMccjFJAIv6A+rW+L4AHf99KvxDjWSu1z9VI8SKNVmz4sk7buKt/6v9KI65qnm" crossorigin="anonymous"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Bootstrap JS -->
+
+<script src="~/js/datatable/jquery.dataTables.min.js"></script>
+<script src="~/js/datatable/dataTables.buttons.min.js"></script>
+<script src="~/js/datatable/buttons.flash.min.js"></script>
+<script src="~/js/datatable/pdfmake.min.js"></script>
+<script src="~/js/datatable/vfs_fonts.js"></script>
+<script src="~/js/datatable/buttons.html5.min.js"></script>
+<script src="~/js/datatable/jszip.min.js"></script>
+<script src="~/js/datatable/buttons.print.min.js"></script>
+
+
+<script src="~/js/site.js" asp-append-version="true"></script>
+<script src="~/theme/plugins/chart.js/Chart.min.js"></script>
+<script src="~/theme/dist/js/adminlte.min.js"></script>
+<script src="~/theme/dist/js/demo.js"></script>
+
+@RenderSection("Scripts", required: false)
+
+<script type="text/javascript">
+    $(".datepicker").datepicker({
+        todayBtn: "linked",
+        language: "it",
+        autoclose: true,
+        todayHighlight: true,
+        changeMonth: true,
+        changeYear: true,
+        dateFormat: 'dd/mm/yy'
+    });
+
+    $(".StartRangePicker").datepicker({
+        dateFormat: 'mm-yy',
+        minDate: new Date('1994-01-01'),
+        maxDate: '+0m',
+        changeMonth: true,
+        changeYear: true,
+        showButtonPanel: true,
+
+        onClose: function (dateText, inst) {
+            var month = $("#ui-datepicker-div .ui-datepicker-month :selected").val();
+            var year = $("#ui-datepicker-div .ui-datepicker-year :selected").val();
+            $(this).val($.datepicker.formatDate('M yy', new Date(year, month, 1)));
+        }
+    });
+
+    $(".StartRangePicker").focus(function () {
+        $(".ui-datepicker-calendar").hide();
+        $("#ui-datepicker-div").position({
+            my: "center top",
+            at: "center bottom",
+            of: $(this)
+        });
+    });
+
+
+    $(".EndRangePicker").datepicker({
+        dateFormat: 'mm-yy',
+        minDate: new Date('1994-01-01'),
+        maxDate: '+0m',
+        changeMonth: true,
+        changeYear: true,
+        showButtonPanel: true,
+
+        onClose: function (dateText, inst) {
+            var month = $("#ui-datepicker-div .ui-datepicker-month :selected").val();
+            var year = $("#ui-datepicker-div .ui-datepicker-year :selected").val();
+            $(this).val($.datepicker.formatDate('M yy', new Date(year, month, 1)));
+        }
+    });
+
+    $(".EndRangePicker").focus(function () {
+        $(".ui-datepicker-calendar").hide();
+        $("#ui-datepicker-div").position({
+            my: "center top",
+            at: "center bottom",
+            of: $(this)
+        });
+    });
+
+
+    $("#btnGetEmployee").click(function () {
+        var ssrNumber = $("#txtSSR").val();
+        var businessPartnerNumber = $("#txtEmployerBPN").val();
+        $.ajax({
+            type: "POST",
+            url: "/EmployeeListing/CurrentEmployeeListing",
+            contentType: "application/json;",
+            traditional: true,
+            //headers: { 'RequestVerificationToken': gettoken() },
+            data: JSON.stringify({ SsrNumber: ssrNumber, BusinessPartnerNumber: Number(businessPartnerNumber) }),
+            beforeSend: function () {
+                $("#loadingSearch").css('visibility', 'visible');
+            },
+            success: function (response) {
+                $("#loadingSearch").css('visibility', 'hidden');
+                $("#placeHolder").html(response);
+            },
+            error: function () {
+            }
+        });
+    });
+
+    $("#btnGetDeclarations").click(function () {
+        var ssrNumber = $("#txtSSR").val();
+        var businessPartnerNumber = $("#txtEmployerBPN").val();
+
+        if (businessPartnerNumber.length < 1) {
+            $("#spEmployerBPError").empty();
+            $("#spEmployerBPError").append('<p>* Please input BP number.</p>');
+        }
+
+        if (ssrNumber.length < 1) {
+            $("#spEmployerSSRError").empty();
+            $("#spEmployerSSRError").append('<p>* Please input SSR number.</p>');
+        }
+
+        if (businessPartnerNumber.length < 1 || ssrNumber.length < 1) {
+            return false;
+        }
+
+        $.ajax({
+            type: "POST",
+            url: "/EmployerContributions/GetDeclarations",
+            contentType: "application/json;",
+            traditional: true,
+            //headers: { 'RequestVerificationToken': gettoken() },
+            data: JSON.stringify({ SsrNumber: ssrNumber, BusinessPartnerNumber: Number(businessPartnerNumber) }),
+            beforeSend: function () {
+                $("#loadingSearch").css('visibility', 'visible');
+            },
+            success: function (response) {
+                $("#loadingSearch").css('visibility', 'hidden');
+                $("#placeHolder").html(response);
+            },
+            error: function () {
+            }
+        });
+    });
+
+    $("#btnPreviewInspectionSheet").click(function () {
+        $("form").attr("action", "/EmployerInspections/GetInspectionSheet");
+    });
+
+    //$("#btnSendInspectionSheetForApproval").click(function () {
+    //    console.log("btn1");
+    //    $("form").attr("action", "/EmployerInspections/Approve");
+    //});
+
+    $("#btnApproveYes").click(function () {
+        console.log("btn1");
+        $("form").attr("action", "/EmployerInspections/Approve");
+    });
+
+    $("#btnApproveNo").click(function () {
+        console.log("btn1");
+        $("form").attr("action", "/EmployerInspections/NotApprove");
+    });
+
+    var wifiTables = $('#wifitables').DataTable();
+    var contribtable = $('#contribtable').DataTable({
+        "scrollX": true,
+        dom: 'lBfrtip',
+        buttons: [
+            {
+                extend: 'print',
+                text: '<i class="fa fa-print fa-lg"></i>',
+                titleAttr: 'Print'
+            },
+            {
+                extend: 'copyHtml5',
+                text: '<i class="fa fa-clone fa-lg"></i>',
+                titleAttr: 'Copy to Clipboard'
+            },
+            {
+                extend: 'excelHtml5',
+                text: '<i class="fa fa-file-excel fa-lg"></i>',
+                titleAttr: 'Export to Excel'
+            },
+            {
+                extend: 'csvHtml5',
+                text: '<i class="fa fa-list-alt fa-lg"></i>',
+                titleAttr: 'Export to CSV'
+            },
+            {
+                extend: 'pdfHtml5',
+                title: "Contributions Report",
+                text: '<i class="fa fa-file-pdf fa-lg"></i>',
+                titleAttr: 'generate PDF',
+                orientation: 'landscape',
+                pageSize: 'LEGAL',
+                footer: true,
+                download: 'open',
+                //messageTop: 'A life long promise!',
+                exportOptions: {
+                    columns: [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
+                    stripNewlines: false
+                },
+                drawCallback: function () {
+                    var api = this.api();
+                    $(api.table().footer()).html(
+                        api.column(4, { page: 'current' }).data().sum()
+                    );
+                },
+                customize: function (doc) {
+                    doc.content.splice(1, 0, {
+                        margin: [0, 0, 0, 5],
+                        alignment: 'left',
+                        image: 'data:image/jpg;base64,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'
+                    });
+                    var now = new Date();
+                    var jsDate = now.getDate() + '/' + (now.getMonth() + 1) + '/' + now.getFullYear() + '  and Time:' + now.getHours() + ':' + now.getMinutes() + ':' + now.getSeconds();
+                    doc.footer = (function (page, pages) {
+                        return {
+                            columns: [
+                                'Generated on: ' + jsDate.toString(),
+                                {
+                                    // This is the right column
+                                    alignment: 'center',
+                                    text: ['page ', { text: page.toString() }, ' of ', { text: pages.toString() }]
+                                }
+                            ],
+                            margin: [10, 0]
+                        }
+                    });
+                }
+            },
+        ]
+    });
+
+</script>
+@{
+if (ViewBag.Result != null)
+{
+<script src="~/lib/jquery/dist/jquery.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.js"></script>
+<script type="text/javascript">
+    $(function () {
+        $("#wifiModal").modal('show');
+    });
+</script>
+}
+}
+</body>
+</html>

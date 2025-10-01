@@ -1,0 +1,59 @@
+﻿@model Portal.Services.Claims.Dtos.SaveClaimResponseDto
+
+@{
+    ViewData["Title"] = "Claim Registered Successfully";
+    Layout = "~/Views/Shared/_LayoutEmployee.cshtml";
+    string referenceNumber = Model.InsertClaimHeaderResponse.CalculationReference.ToString();
+}
+
+<!DOCTYPE html>
+
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+               @* <h4><i class="fas fa-user-edit" aria-hidden="true"></i>Duplicate Claim Found!</h4>*@
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item">
+                        <a asp-controller="Dashboard" asp-action="Index">Home</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-controller="MyProfile" asp-action="Index">Member Details</a>
+                    </li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</section>
+
+<form name="formUpdateProfile" asp-controller="Home" asp-action="Index" enctype="multipart/form-data" method="post" autocomplete="off">
+
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="main-body">
+        <div class="row gutters-sm">
+            <div class="col-md-12">
+                <div class="card mb-3">
+                    <div class="card-header bg-info">
+                       @* <span class="text-sm">Error Message</span>*@
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <span class="danger">Your claim was successfully registered with reference number @referenceNumber. We will get back to you as soon as your claim is processed.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @Html.ActionLink("Back to Dashboard",
+        "Index",
+        "Dashboard",
+        null,
+        new { @class = "btn btn-md btn-info btn-sp btn-sm" })
+    <br/>
+    <br/>
+</form>

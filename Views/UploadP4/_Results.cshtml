@@ -1,0 +1,348 @@
+﻿@using Portal.Models
+@model List<Portal.Contributions.Models.P4Output>
+
+
+@if (Model != null && Model.Count() != 0)
+{
+    <div class="text-center">
+        <label class="text-info"><i class="fa fa-info-circle fa-1x" aria-hidden="true"></i> File processing complete!!</label> <br />
+    </div>
+    @*<div class="card">
+            <div class="card-header bg-dark text-white">
+                Post Upload Result Summary
+            </div>
+            <div class="card-body text-sm">
+
+                <div class="row">
+                    <div class="col-4">
+                        <label>Batch Number: <strong>@ViewData["UPBATCHNO"]</strong></label>
+                    </div>
+                    <div class="col-4">
+                        <label>Total Records Submitted: <strong>@ViewData["TOTALUPREC"]</strong></label>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-4">
+                        <label>Success Count: <strong>@ViewData["TOTALUPSUCCESS"]</strong></label>
+                    </div>
+                    <div class="col-4">
+                        <label>Failure Count: <strong class="text-black">@ViewData["TOTALUPERRORS"]</strong></label>
+                    </div>
+                </div>
+            </div>
+            <div class="text-left">
+                @if (ViewData["ERRMSG"].ToString().Length > 0)
+                {
+                    <label class="text-danger"><small><i class="fa fa-exclamation" aria-hidden="true"></i>&nbsp;&nbsp; @ViewData["ERRMSG"].ToString()</small></label> <br />
+                }
+            </div>
+            <div class="card-footer text-right bg-white">
+                    <a asp-controller="Home" asp-action="Index" type="submit" class="btn btn-md btn-success text-white fa-pull-left" id="btnp4back">
+                        <i class="fa fa-arrow-left" aria-hidden="true"></i>
+                        Back
+                   </a>
+            </div>
+        </div>*@
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Batch Number: <strong>@ViewData["UPBATCHNO"]</strong></h3>
+
+
+            @if ((int)ViewData["TOTALUPERRORS"] == 0 && ViewData["ERRMSG"].ToString().Length == 0)
+            {
+                <a asp-controller="Home" asp-action="Index" type="submit" class="btn btn-sm btn-success text-white pull-right" id="btnp4back">
+                    <i class="fa fa-arrow-left" aria-hidden="true"></i> Back
+                </a>
+            }
+            else
+            {
+                <button type="submit" class="btn btn-sm btn-danger text-white pull-right" id="savep4" disabled>
+                    <i class="fa fa-upload" aria-hidden="true"></i>
+                    Upload
+                </button>
+            }
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body p-0">
+            <table class="table" style="width:100%">
+                <thead>
+                    <tr>
+
+                        <th>Submitted Records </th>
+                        <th>Success Count</th>
+                        <th>Failure Count</th>
+                        <th>Success Graph</th>
+                        <th style="width: 50px">Percentage</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+
+                        <td>@ViewData["TOTALUPREC"]</td>
+                        <td>@ViewData["TOTALUPSUCCESS"]</td>
+                        <td>@ViewData["TOTALUPERRORS"]</td>
+                        <td>
+
+                            @if ((int)ViewData["TOTALUPERRORS"] == 0)
+                            {
+                                <div class="progress progress-xs">
+                                    <div class="progress-bar bg-success" style="width: @ViewData["sPercentage"]"></div>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="progress progress-xs">
+                                    <div class="progress-bar bg-danger" style="width: @ViewData["sPercentage"]"></div>
+                                </div>
+                            }
+
+                        </td>
+                        <td>
+                            @if ((int)ViewData["TOTALUPERRORS"] == 0)
+                            {
+                                <span class="badge bg-success">@ViewData["sPercentage"]</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">@ViewData["sPercentage"]</span>
+                            }
+
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <!-- /.card-body -->
+    </div>
+    <!-- /.card -->
+
+    <div class="text-left">
+        @if (ViewData["ERRMSG"].ToString().Length > 0)
+        {
+            <label class="text-danger"><small><i class="fa fa-exclamation" aria-hidden="true"></i>&nbsp;&nbsp; @ViewData["ERRMSG"].ToString()</small></label> <br />
+        }
+    </div>
+
+    <br />
+
+    <table id="datatableP4Results" class="display table-hover table-sm table-striped" style="width:100%; font-size:13px">
+        <thead>
+            <tr>
+                <th class="text-center" hidden><b>SSR Number</b></th>
+                <th class="text-center"><b>Works Number</b></th>
+                <th class="text-center"><b>SSN Number</b></th>
+                <th class="text-center" width="10%"><b>ID Number</b></th>
+                <th class="text-center"><b>Period</b></th>
+                <th class="text-center"><b>D.O.B</b></th>
+                <th class="text-center"><b>Surname</b></th>
+                <th class="text-center"><b>First Name</b></th>
+                <th class="text-center"><b>Start Date</b></th>
+                <th class="text-center"><b>End Date</b></th>
+                <th class="text-center"><b>NPS Insurable Earnings</b></th>
+                <th class="text-center"><b>NPS Contributions</b></th>
+                <th class="text-center"><b>Basic WCIF</b></th>
+                <th class="text-center"><b>Actual Insurable Earnings</b></th>
+                <th class="text-center"><b>Uploaded</b></th>
+                <th class="text-center" hidden><b>Errors</b></th>
+                <th class="text-center" hidden><b>Batch Number</b></th>
+                <th class="text-center" hidden><b>Source Document</b></th>
+
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                if (item.IsOK.Equals("True"))
+                {
+                    <tr class="text-success">
+
+                        <td hidden>
+                            @item.SSRNumber
+                        </td>
+                        <td>
+                            @item.WorksNumber
+                        </td>
+                        <td>
+                            @item.SSNNumber
+                        </td>
+                        <td>
+                            @item.NationalIDNumber
+                        </td>
+                        <td>
+                            @item.Period
+                        </td>
+                        <td>
+                            @item.BirthDate
+                        </td>
+                        <td>
+                            @item.Surname
+                        </td>
+                        <td>
+                            @item.FirstName
+                        </td>
+                        <td>
+                            @item.StartDate
+                        </td>
+                        <td>
+                            @item.EndDate
+                        </td>
+                        <td>
+                            @item.NPSInsurableEarnings
+                        </td>
+                        <td>
+                            @item.NPSContributions
+                        </td>
+                        <td>
+                            @item.BasicWCIF
+                        </td>
+                        <td>
+                            @item.ActualInsurableEarnings
+                        </td>
+                        <td>
+                            @item.IsOK
+                        </td>
+                        <td hidden>
+                            @item.ErrMsg
+
+                        </td>
+                        <td hidden>
+                            @item.BatchNo
+
+                        </td>
+                        <td hidden>
+                            @item.SourceDoc
+
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    <tr class="text-danger">
+
+                        <td hidden>
+                            @item.SSRNumber
+                        </td>
+                        <td>
+                            @item.WorksNumber
+                        </td>
+                        <td>
+                            @item.SSNNumber
+                        </td>
+                        <td>
+                            @item.NationalIDNumber
+                        </td>
+                        <td>
+                            @item.Period
+                        </td>
+                        <td>
+                            @item.BirthDate
+                        </td>
+                        <td>
+                            @item.Surname
+                        </td>
+                        <td>
+                            @item.FirstName
+                        </td>
+                        <td>
+                            @item.StartDate
+                        </td>
+                        <td>
+                            @item.EndDate
+                        </td>
+                        <td>
+                            @item.NPSInsurableEarnings
+                        </td>
+                        <td>
+                            @item.NPSContributions
+                        </td>
+                        <td>
+                            @item.BasicWCIF
+                        </td>
+                        <td>
+                            @item.ActualInsurableEarnings
+                        </td>
+                        <td data-toggle="tooltip" data-html="true" title="Error: @item.ErrMsg">
+                            @item.IsOK
+                        </td>
+                        <td hidden>
+                            @item.ErrMsg
+                        </td>
+                        <td hidden>
+                            @item.BatchNo
+
+                        </td>
+                        <td hidden>
+                            @item.SourceDoc
+
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+}
+<script type="text/javascript">
+    var table = $('#datatableP4Results').DataTable({
+        dom: 'lBfrtip',
+        buttons: [
+            {
+                extend: 'print',
+                text: '<i class="fa fa-print fa-lg"></i>',
+                titleAttr: 'Print'
+            },
+            {
+                extend: 'copyHtml5',
+                text: '<i class="fa fa-clone fa-lg"></i>',
+                titleAttr: 'Copy'
+            },
+            {
+                extend: 'excelHtml5',
+                text: '<i class="fa fa-file-excel fa-lg"></i>',
+                titleAttr: 'Excel'
+            },
+            {
+                extend: 'csvHtml5',
+                text: '<i class="fa fa-list-alt fa-lg"></i>',
+                titleAttr: 'CSV'
+            },
+            {
+                extend: 'pdfHtml5',
+                title: "P4 Post Upload Report",
+                text: '<i class="fa fa-file-pdf fa-lg"></i>',
+                titleAttr: 'Pdf',
+                orientation: 'landscape',
+                pageSize: 'LEGAL',
+                footer: true,
+                download: 'open',
+                messageTop: 'A life long promise!',
+                exportOptions: {
+                    columns: [0, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15],
+                    stripNewlines: false
+                },
+                customize: function (doc) {
+                    doc.content.splice(1, 0, {
+                        margin: [0, 0, 0, 5],
+                        alignment: 'left',
+                        image: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/4QAiRXhpZgAATU0AKgAAAAgAAQESAAMAAAABAAEAAAAAAAD/2wBDAAIBAQIBAQICAgICAgICAwUDAwMDAwYEBAMFBwYHBwcGBwcICQsJCAgKCAcHCg0KCgsMDAwMBwkODw0MDgsMDAz/2wBDAQICAgMDAwYDAwYMCAcIDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAz/wAARCAA8ARgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD9/KKKKAG7sjpXJeLfinpvhTTdQuJJUkt9LiknvbgyBLWyRAWd5Zm+VVTHzAbnVedtefftSftB/wDCrvDF7DYieS6a1umhaOGV1kmhhaVg7J86Qp8hlePL7WOz5ldk8jsv2e9e/aF8b2Oo6/ca1p9hosEkem2MUcFldILm2t4rlXVfNihsnaHHlZdnZZ2XfE6qvHVxDUuSCuzx8VmTjP2NBXkewfHD9plvgXf6ausxx28epWt1ch4IFnhh8hFOwzSzwb5JGYKiIjMWP8I+asfwl+2OviG0gu7ix1LT7Nhbi4e50nC21xcS7Le1kMNzMySy7kZdqOq+aisVdgldPp/7LOg3eg6PY6xHb6x/YKutjLqMQ1S4gDhd48+885iDsX7mxflHyjACw6x+x14NvLIR2+labayRxxQRyRafDZyW6RzLcJ5ctqIZYysyK4KOuGGaUlXvdGc6eYObmnp2/rzOl8LfHHRfEazD7ZY5tuJZ7a6Fxbx/My/M3DIu5GXdIqK2PlLV3gfjivj3WP2LdQ+EXjObV/Bd/faTqd3bNZ2Sm/drfzH2QRjzD8ohijjtHaF4y8i6dCivLvnDem/s7fGQ30WqafJNdahp/h26NhPqqaTcWmn3WwKrXNu7KYfKEvmxukUrqnlb/kRtquliJ3tUVjTB46rzezxEbM93oozRXYewFFGaM0AFFGaM5oAKKKKACiiigAoozRQAUUUUAFFGaKACiiigAooooAKKM0ZoAKKM0ZoAKKM0ZoAKKM4ooAAMCsXxVqkmjeHbiaHb9pYrFb7gSvmu4RN3+zvZfwrYZuK80/ab1/8A4Rr4Z3V40dzNHClw0kVvNcwyy/6LNjY9tFLOrZwVaJGkVgGX7tRUlyxuY4ip7Om5s8QuPhX4H+O3xjXUNG8VN4si057eTVPDGrWQurbz5IJ7eATJIEaJlIuLmWKUO4be6rE0rGT8yLL/AIOnviR8OtY/ak8Jan4a+F8Pij4YPcP4EnewvVj1t7bWYrO5jvh9r3SytayecvkeQq/ZpPl27UX9H/2YfiovwE+B0PijxfDfLpNraa74o1e/1bV/tWo6fZ2r26+bcTShBI6RTydPK2x/wM+7d+QP/BSX/g3M8SJ8AfjR8dvhr4k0X42R+JPGNv4u8Mv4The8vLnSbuW9a/i8qLesrRSTWbq8TvuSCZtqfdrmwcY8vtbbnm5PTjKl7e1nPX+rn0F+0V/wc+fG7w94T+B2j/C/4T+F/HPxE8UeAbfx945t4NM1G6tbO3kSWV4bSCKbzYljgiaV5ZXlVVdODhq9E/ae/wCDgX9oCH/gohZ/A34G/BHwv4o1TwvYaZN42sNUubie9jurhLZ7mG0aKSLEds10kby+RK2Udyiotfl38adM8A/EHxB+zb4f0nVviL8M/jn4b+G/h6yTVNOXyrfUGa3vJQ6vuiltp4N9uhdWZXTev7tovnwf+ChtjcftV/tyeD9F8EeD/idH+1RqkXhe01vUodRU2et6tFo9ol3fwxLbpLbyreI26dZWiKwPN8u7g+vYf619S5v3lua3le1/v37Hv/V5+y9tbS9vmfrP/wAFG/8Ag4j8Q/sm/wDBYzQ/2f4dB8D3nwjtbzRNK8aanf2lw+o2Ml/tlleKZJ1iRY4JoXw0TNujk5/u/bP7VHifxd8MPiF4Rvl8W3UPhu0uza3+nXNza2dlqJMbS2jTXDQtIkb+VPFLtaVnZEVIF83cn4e/Ev8A4ImftSft2af8fvjB411Tw/8ACTS/GHjaLW4NP+IsSaPLqkcT3EVvcNM6GSyjgt7uVdjBfM6FW2qw/Rz9iz/grjF+1zrGpfChrzTdV1f4UfD4r4m8ZaDrlxPZeJNTs5tOhuJ7Ka2iMv2R900iyqvmMsrfKm0s29ei6lNyh01PCziyoc3Nyv8Apn6SfCvxAniHwlGyNNJHBsWJpEdZGiZFli3K4DqwjdFbeA25TmurMq79u4bh1FeDfsG3Qv8A4O6fcrBdW/2yxW8ME9xNcyRtPd3s5QzTfvJQrSFN7bt23O5vvV8w/H3V77Rv+CkuoQiPzNN1nxl4YiZ1P+ruIIrR0z/2zllrir4/2VGNS17nPPNvY4WlXkr89l+DP0Yb5s85pC3I+YfXPSvin9ljWRrX7dvxDmvLiO6sfGsWqW5gMgb/AI8btLZFPoGi3t9K4TU/hJ4d8C/ss/tB3Gl6XDZ3Fj47TRoXRm3R2cV/p7xw8n7qs7H1+brWazFuHOo9+vbXt1K/thun7VR097r2V+3VfcfokXBbk/rSRyhuh69MHrXwl8XdYvI/26rrVFvLxbzSPG3hrQrSUSviCxutNmluIFUHbskcBjkferif2Gdfu9J/aX8HabqG4WcL+I9ctJCekMx+zlf+/lhK3y8fN9an+1v3ns3Hrb8bGTz2Kqxp8u7tv5pXP0jEqjkkfL79Kduxya/MHwvrs8n7JPx4iuLpJ5PENvpXilFVwxR7u7PmKf8AaVlQV+jvjmyuNW+HusWtrf8A9l3lzp80UN7nb9jdkIWTPbafm/4DXRhccq8W7dL/AIv/ACOzA5n9Zi3GNtL/AItfobzPjv2p4YYzkV+fWlRx/Dj9hb4pafZ3WuaL4osZNH07X9Ke9EkUMsk0MUl3A4P+rvYnLs27Dc4/vNMtip+HS+A/MuP+EU/4Xl/wjh077VJ5P9m+V5v2XO7d5fmfNtz96sI5le3u9P1a7eRzLOr2XLur79btW28te3Y+/Synv9KUPld2fl/SvhWz1K3+Efj1rrT/ABMviy38PfBTUGtNWRl23ojvv3ePmbpgJ949K5jwvCfDv/BM/wCJHhiS8jum8NeJbGKKSNgytHLd2E4bK/7cj05Zmk/h6N79v6YSzpJtSjsm9+yv+Ov3H6J5x1PFN8xeuVx9a4L9oG316++B3iiHw1cQ2euSaXOtjcSyeWsUhQ878jY2M7W6K2GPFfBFqvhq+/Zm0G0isfEF3cQ+PdFsvE3hSSQzEXSRyRT/AGZWIO652szBn+/uXI21tisd7GVrX0udGOzL6vNQ5b6X3P00LLv6/rQpAP8AOviP4g/Cjwz4/wDi1o/hS8t7zwd4R0f4Y3Wt6dbXrtC3hi7a6VftbhZf9ZEpJYM5X5etc/4w+T9o7Vl/tL+1x/wlvw9H2/8A5/P3M373/gfXqfvVlLMHF6x8t/K5nLNnG149bb+TfbyPv0urUu8Adfxr8+/2YUhH7fF4LNb7Tb2fxd4s/tG6k3x22swKqeTbISdsskUhaUqMbQN38S1n6N8I/Dvjr9kb9nC61TS4by4vPF0WjTM7t+8s5Z715IeD91mRTn73y9aUcyc9o9+va3l5mdPOnO9od+vbl8v734H6JGZWk2hvm9KDKExuIXNfHWh/DS40j9vn/hCILaOLwna3i/EiJFPCzfZvsW3/AMCN0n/Afaq3/BVHxBNbat4IW1uo4ZfDguPFIjdxG0z201qiIvq22WXp/drSpmHLSlUlHZ2NZ5s4UJ1pR+F2Ps4OD/XNAk5b2618K/Fq6W5/a28VSRtmObxx4AdDn7yss1aCfBbwx4b+MX7T1zY6Tb29xovhqGSzkVnJt2u9PuXuMfN/Gygmo/tJ3so9Wt+1/LyF/azb92PVrftzeX90+291NDbRmvzB8QfEnULrwDfXVlY674duNL+DOlaUsl0qwyXaf2hCjTQ7XbMLo7hS21m+b5a6Xx3Y6fp3wg/4R+807UtY8MeHvje2l2ukwCS5kFkLV2+zQoG3t998KDnc1R/bC6R/H/gHP/byd7R6d/8AgeR+jW9S3+eaGdfb86+GPgRYv4ln/ZcttUvP7XW+0rxRHIzTGRhC0aqsLN6xxlYmHZk9qyvCPwD0fRf2fPjTrnh3S7e01vwX45vbzTZVdmMUWl3KTxRDLdFRZF9fmqv7RbjzRj+Pkn28zWOcTnG8af4/3VLt5n34cOPX3Borx39iLSJoPgPaa/exLFqHje7uPFF0FbdzeSmWMf8AAYDEv/AaK9KjL2kFO257OHl7WmqnLueyDoK83/aV8KHxf8J9Qsv9I/0iKW2xbyeVKxnie3UKdj7fmmHVH4z8rfdPpQGKo6rpUWs6ZdWky5huomicA87WG006keeLROIp+0puHc/Pu5/ZJ8P/ALcn7IGrfDGfxLJ4d0bxkr297NpGlvBFDp97PZ3UbWfm21pFsZ9PWNZEt2iYztlXctu/DP8A4KR/8Ey/2kP+CA3xIsdW8JfETxgPh7rF1nR/GHhi/utJjNx82Le8ijk/cz7V3YZmSRc7Wba6p/Qfc+AfFHwm/a405dD0vX9as/GCtD4kYS7ooIbdGW3MQ2RQ2cUTSJLETI7N+/RF3xnd9D/EjwB4Z+Pfw91f4c/ErQ9L8RaN4gtntbywv4fMtdWhxncn91xw2BteNl3L91XPNg5acsuh5OT1WqTpVVZxdv6/re5/Ovp3/BVLxr+35+yvoOofGT9n3W/FnxF0lo9J8HfGvwr4dSeSGX7Sqva3wWPy0ZtzsyxOm7zPliXezN6joHxY/as/4I5RfGDw34e+EeoazrMemafFB8SPFqx2Hh3w3bLFPcS+TcSzG2u5T9oTaiz/ACyQlDHL9yvqvxP/AMGmPw58A+Lr7xB8CfjX8U/gvrF4P3Vxb3X25tN5Py28sb286rz/AByux/vUz4I/8GqnhbU/iGusftIfGDxF+0VZ2sDx29pff2ppkwlYr+8e4/tOZiu0H5I1j+bb83y4bmqZTh542OYP4krfn8+r6n00cdJUHh09H/X6H43/ALBf7F/7QH/Bwp+17fL4i8aeJNY060mW/wDFnjDWpZLq20SGQnakMeQnmvtZYrePau1T9yNGYft74K/4IxfCb/glL8P/ABRq3wpXxZrXiTU/DcOiXk+vXBurWW4N3Fdpcy+SkX2dt1qu5jIkSYg3L8zM33b8CPgB8Of2KPhfZeAvhX4P0bwvpUbGW10fTE2ec54a4uJDudvujdNKzNwq/M21Txfx5+HWueJvFun6LdaVDfaXqdtNcr4l03UbnSNX0m83QxPFG8Yff5yumxC6J5du6uWVFY92IlL2bjHqfP5taphpUorf+v6/E3/2JtGl0z4XLdTRxpNqCC5neOcTfaZZpZrrzsoXQebHcxPtRmVS7KGbG42PGP7F/hnxr8RZvFF5ea4upTeINN8SkRzxCNbixhEMaKPL3eUygF16lujL0r1DwboH/CN6BDbNtab78xUfLvPJ2/7PZR/CoUdq2DwetL6vBwUJq9jajgYLDwo1FflPGPh3+xN4P+GPi/w5r+li+j1jQG1BpLwCFZtX+2MWf7W6xhpdmfk5G33qXWf2PfDet+APGvhqa+1uOw8ea6fEF/Is0XmxXBlgl2xny9oj3QJwyscM3zensWMA0DoBU/VaVuS2n9I2jgaEY8ijp/wLfkeR67+yD4V8T/Gq18dXB1ZdSjngvJrNbnbY3V3bxtFBcSR4OZYkdlUqwHs1ZGg/sI+E/D1xo09vfa7HdaHp+p6ZFcCWHzJYr+SSWTefK5ZHmkKYwq7uQ1e59OnWvNv2tfjBqnwJ+AOveKtHh06bUdLEHkpfq7W/7yeOMlwrK2AHJ4Ycj8Kzr06FKDrTWiM6mDw8U6ko7Xf6/ocDd/8ABObwDcaDe6ZYtqmkWupaBb+HrxbBreFrpYJkmW5f9z810xQBpD95f4ehHp/hD4Ow+Hvhxd+GdT1nXvFdnfRzQ3FxrNwk1xNHKu1kLoifLtJ/hrwP4k/tneP/AINfCePxNqGpfCXxUkmvWenN/wAIy1zcrBA8czzb8zcSYRdvOPvZB4rd8a/tx6pZ/H3xp4X0O00e60nwv4NuNejuZopGkmvEhSZUJVwPL2yJlcBs5+YVxfXMHSba3W66/A5/dyp/PQ4aOIwMJLljyt8tl35pOK/FO/ZHV6F+w/4P0f4Y6/4XuLjXNWtfEdvbWlxd3t2Huo4bb/j1jjZUVVWA/Mny5zy26nN+xB4Tb4Vf8Iz/AGj4lE39tf8ACRf259uH9q/2lu/4+fM2bd+35PubdvbPzV594X/bE+IujWUi+LNN8FS3OseBbnxjosukLcqkPlR7xDcpK5LZyOUYdMd8j0j4g/tK33w9/Y6s/iRJptrfatdaTZXK2iMYrc3Fz5ajqSwRWkzjJJAxnvWyqYRxlPlfu76a6ylG1u94tf8ADhRqYGquZRtZN6raKUZP8Jp/MyNV/YF8F3mlJYx3WvWNrD4XHhMJb3EQ/wBF+0pcs+WjP71nT5j93DN8o4NT63+wj4J1Twt420WzbUtB0nxzLYz3NppX2e1isXtSjI1sqxbULsil927cc4xXDan+2P8AEz4Z3Wvab4w0XwYdU8Jvpuq6lLpC3MltNpNzKIpTGHcMk0TEHLblI3fLwCc/xH+3H491HxTpi6HJ8NdH8P8AiTW9VsNH1PxB56W8ltZKg855UmA/eSGRVwAOB9Tg8Vgf5XfXp2ai/wDyZ8vqn2MXWy9bw100trqn/l+Me59CeHfg5bab8Lbzwrq2r674qsdQimtrm41m4WW4nilBV0Z0RBt2kj7teXWv/BOfwbpng9tKt9Y8XW88mr22tf2rHexf2gJrZCkCiRo9oVFY7fl3f7Vcl8Tf2wviR4J8Q6fpMetfBNZ/+EWk8Q3F/czXS6ffMtxLGsVo/nAsSipgHOWDc4wBW1L9vr4gyaFY6hH4V0HRdP8AEw0eDR9T1pLmDTIJ7uKR52mnBxJGhjwAm0qGBJOMEqY3BTdpJ3i+Xbq3Jfi4ta9S6mKwDdqsXeKvt0sm9vKS+89O8efsPaD8RrHSV1LxN42a/wBP06bR7rUotSSO81mzlfe9vdMse10LdlVauX/7F3g3UPinpfigf2tayaYbNzp8F3tsLyWzRktJZUxuLwhvl+YL6hq0dP8AiV468Nfs4eJ/EXivTPDVv4k0Kyvbu2OmzvcadqCRRGSKYAneqPj7pbdgZyucDy3wV+2j468MGOTx7pHhO8h1XwXN4x0w6AbiFlSJA5gmExYZYH7ykgEdDnjatWwlKXLUTWnNez0VpPXqnaMtLdLbm83hIuDlBrmfbazUdfnJK/nfY9E8Kfsd+G/C3xD0/wASW9/rcmoadr2reIY1kmiaI3GoR+VOhCx/6tV+4M7h3Zqdon7HXhzQPht4D8Lw6hrTaf8AD3WI9b06R5ovOmmRpWCzHy8Mn75/uhW4X5q8z8N/tm/EbR7SRvF2h+DYW8QeDbzxb4cfS3uGWMQxeaILpXbLEqVJKFRxgE5+Wn8I/wBsL4pfFLxNZeHLOf4Q6hrXiDw+uuWM1hJdyW+lkOm+G8QSMwcoxACkYYDORWf1rCRmqfK+bXS2t1dNev7t+Wnmc8cXgNGovV2278lvvUoW9fU+g0+DemL8cG8e/aL7+15NEXQTFvX7P5C3DTh8bd2/cxGd2Mfw1zPxm/ZH8J/HvxJdap4iimvLm60OXQ4Q6ROtgruXNxDvjOy4Ut8r/wAO3p1rgPhR+1X8Qbr9mnxN8S/GFr4JGm2VncnS7XSYbpZ5LqKZ4AkokdgUeRVA2kHB5x22rb9rfVNY+CHwo8UWljp0d5418QWeh6rBNFJttWdpY7gRjeCrLJEQu4tgdQa6FiMNUSg1vyu3W05csfx+5NPqbyxOEnB86dmpSs10ja//AAO9n2Nab9inwnL8RdG8TSXeuSXejrYmSD7YFtdSmskZLW4uEVPnljDHbt2rn+Gt66/Zx0a88Q/EPUZLrVFn+JVjBpuoqHjxbxRQyQKYfk4bZKzfPv5x9K9LpsTl/rXV9VprZHfHB0FtHz/T9TxTUP2FfBWs2Mdrey61dWqeELbwZ5Uk8YVrW3kEscvyoG89XAO77nH3Kn0n9irwvpXh7RNPW+8Q3EmkeJk8XPez3SSXWo34Vl33DlNrKyttKoF+6vSvZ8YHHNGOOeKPqtHflJ+o0N+VHkHgD9j7w58NrnwDJY32tSt8Pf7T/s7zpoj5/wBvfdN5u2MbtrH5du333VreHv2bdF8NeBvG2gw3WqNa+Pb/AFDUdQkeVPNhe9G2QR/JhVUfd3Bsf7Vekk5NGcGnHD04/Cv62Lp4OjDSMf6sl+SRzvw48EW/wz8A6L4dsZZprPQrGDTrd5yGlZIY1RS5UBS21R/CtFdJ1FFbRVlY6IpRVkI33apa19s/su4+wG3F1s/c+eGMW7/a29quv92qGtWEeraabebzVjul2OYpnhcD2dCGX8CKYpbH5q/te/8ABYT4h/sofGObwz4i+G/hL+2rGMSRXemeJjcpPCx6OnlbwrYzsdUfuv8Aeb5Z8d3fxE+OHiTxF42m8D/HyS38W339rafJ4fN22lRxXCq6oh8lldUdiFZfvf3V2/N+rWp/8EuPgFquoTXV18NNDurm4l8yWWZ5pHld2yzMS/zMc9TzXdfB39lbwD8A9LurHwj4dt9F0+/djcWcU0rWspxjcYmYpu2oo3bc4GM183WyzFV6lqtTT+vJH5tiOF80x1drFYn92/hS3X/kqufi7/wgnjbzLNf+EM/aqaONdt18t0rTN8vzJ+6+RfvfK27b8v3qW18E+NlVVk8DftUM0c7/ADo91tmRpW2tt8n5GWIou3cysyt/e+X9zH8AaXHIqxxXVvHjAjt7yeGNB/sojhV/ACnN8P8ATSQWOoPtOdrahOysPQgvhh9c1H9gf3yP+Idy/wCf7+4/CG++HfxGutA1SLSPBX7Tg1xUzCzx3rwRFnXa8yiPdt8tXX5du5vm/hZa+t/ht/wWi8Sa38dbP4faT8MtJ1nVtNu30PT7m/8AFyWFu/lM0TTEvBjzJFTd95m2/Kq/M279GPFXwq8O+NfBVx4f1LSbabRL1JFuLJN0MM65+ZXCFdytnlTkHuK8vP8AwTC/Z/Vc/wDCqfCP/gJ/9erp5TiaEk6FTfe//DM0o8JZjg5qWBxNua17rt8n95694EvtcvvC9rN4htdMstWkQNNb2Fy9zBC2OiyuiM/12LW+cYrD8FeDNN8C6DbaTpNu1np9qu2GESu6xD+6u4nC+3T2rcbha+jjsfo1G/IubcWiiimaBXlP7bHw41r4s/szeJNA8Paeuq6vffZjBaGaOETbLmJ2G6QhB8qt1NerUVjiKCrU3Slon2t+t1+BFSCnBwezTX3nyrqHwW174meHvDmkj4KaT8OdNsPFthqGo29nqGnSR3tqIp45pWWDaMqGQYOWIfgHBrD0j9hbxR8LpLmx01f+EjWfwPremTamZY4Wur64cC3iKySbh+6WNNx+UbOSK+xqK4J5PQnzOTd5Xu9L2cFC21rWV1pv5aHnLKaN4yk23G1norcsubZJLV6PTbz1PnTwH+xVovwy/Zl1i30TwtFa+P8AXvB76XeM9608kly9sQ0SvJI0camXrsKpwOwFczq/w++Knxi/ZOm+GuofDuPwndaTo9klnqF1r9rdQ6hPavCfK2QktHvCMQzHaDgE85r6xorepl9OTfK3FNJWVktHJprTSzk3vZ9UxxymjGnGnC8Uk4u1veUkk76buyu1Z+Z8z+BPg948+JXiP4m+LfGnhOy8M3Xibwuvhyw0NdTiv2m2xuTI8qYQBnYADIxznoCeW8S/s2eK9B8AfAiKP4Y6f43XwTpt3DrmhXN9YxwiaaGMDJmYxufM3NlQ3IzkZBr7BorOWV03Gyb6a6PXmlJvVNaynJvS3ZKwv7KpNWlJt666X1cH2tpyRS0ta90z49+Kf7IWt/tC6pdXV98PdP8ACNuvgF9N0qxS7tJo9I1OO9eWCOMxEBQyAZZVChZGUnqK9e8ZW3jjVf2aPD8L/Dzw34l1zyLaPXfDGp3MCQyqq4kWF/mgDbgGXcSoHqQBXslFVHLacYzjFv3t9t+aUr2aa15mndaxSXQ0p5bCE3UTfM1ZvTtFLZJacunS7em1vmv4Kfs+eKvCX7KnxM0G40KHQbrxUdSm0Tw1FqS3a6Sk1vsSATFtnL5PBCjdnjJxc+HX7Cvh/wAG/s46lpul6Ha6J448TeFP7I1C8uLqW6Mc7wYddxdwieZyRFhTgYBwK+iKKJZbQlFxkr3goX6qKTWj3Tak799B08tow5G1fk5rXtvJpt7aNNaWtZaI+NdD/Z7+Knj+xi/4SHwjY+Hf+EL8AX3hXTEj1iG7fXrmaDyVkG0hYUIUHEhBBI5Izt7L9lr9mrXf2evi/Z3Vr4bs7PQfEng+xg1uSGSANp+rW6hWAAbLLIMligZS/JPevpiiiGW041PbXblrd6a3573suvO3ZWV1Gy0MKeT0YOLu24tNPTpyJdP5YKPezfV3PkeX9mL4iaz+yh4K+HcVquh3U3iWe81u6dra7j0+1W6nuImaPzQJtzGE7FJ6YbHNZd3+zl8WfAXhqTTItJ/4TptB+Itr4usblLi00xdUieN3uQqNKRDiY42nu5IBGcfZlFZ/2TST54ykn7ut1py8ltGmt6cW9NXe+lknUyejPdva2/Rqa22+23tdO1tLp8t8JPFviTxn4akuvFHhGTwZqCztGli+pw6gXjAUiTzIvlGSSNvUbfeupoor04qySep6VOLjHlbb83a/4JL8AoooplhRRRQAUUUUAf/Z'
+                    });
+                    var now = new Date();
+                    var jsDate = now.getDate() + '/' + (now.getMonth() + 1) + '/' + now.getFullYear() + '  and Time:' + now.getHours() + ':' + now.getMinutes() + ':' + now.getSeconds();
+                    doc.footer = (function (page, pages) {
+                        return {
+                            columns: [
+                                'Generated on: ' + jsDate.toString(),
+                                {
+                                    // This is the right column
+                                    alignment: 'center',
+                                    text: ['page ', { text: page.toString() }, ' of ', { text: pages.toString() }]
+                                }
+                            ],
+                            margin: [10, 0]
+                        }
+                    });
+                }
+            },
+        ]
+    });
+</script>

@@ -1,0 +1,192 @@
+﻿@model List<Portal.ManageEmployments.Dto.MassTerminationEmployeeDto>
+
+@{
+    ViewData["Title"] = "Mass Employee Termination";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@if (Model != null && Model.Count() != 0)
+{
+    <section class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h4><i class="fas fa-users"></i> @ViewData["Title"]</h4>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                        <li class="breadcrumb-item active">@ViewData["Title"]</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="dzinhi">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Batch Number: <strong>@ViewData["BATCHNO"]</strong></h3>
+
+
+                @if ((int)ViewData["TOTALERRORS"] == 0)
+                {
+                    <button type="submit" class="btn btn-sm btn-info text-white pull-right" id="btnTerminateEmployees" name="btnTerminateEmployees">
+                        <i class="fa fa-paper-plane" aria-hidden="true"></i>
+                        Submit
+                    </button>
+                }
+                else
+                {
+                    <button type="submit" class="btn btn-sm btn-danger text-white pull-right" id="btnTerminateEmployees" name="btnTerminateEmployees" disabled>
+                        <i class="fa fa-paper-plane" aria-hidden="true"></i>
+                        Submit
+                    </button>
+                }
+            </div>
+            <!-- /.card-header -->
+            <div class="card-body p-0">
+                <table class="table" style="width:100%">
+                    <thead>
+                        <tr>
+
+                            <th>Submitted Records </th>
+                            <th>Success Count</th>
+                            <th>Failure Count</th>
+                            <th>Success Graph</th>
+                            <th style="width: 50px">Percentage</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+
+                            <td>@ViewData["TOTALREC"]</td>
+                            <td>@ViewData["TOTALSUCCESS"]</td>
+                            <td>@ViewData["TOTALERRORS"]</td>
+                            <td>
+
+                                @if ((int)ViewData["TOTALERRORS"] == 0)
+                                {
+                                    <div class="progress progress-xs">
+                                        <div class="progress-bar bg-info" style="width: @ViewData["Percentage"]"></div>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="progress progress-xs">
+                                        <div class="progress-bar bg-danger" style="width: @ViewData["Percentage"]"></div>
+                                    </div>
+                                }
+
+                            </td>
+                            <td>
+                                @if ((int)ViewData["TOTALERRORS"] == 0)
+                                {
+                                    <span class="badge bg-success">@ViewData["Percentage"]</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">@ViewData["Percentage"]</span>
+                                }
+
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <!-- /.card-body -->
+        </div>
+        <!-- /.card -->
+
+        <div class="text-left">
+            @if (ViewData["ERROR"].ToString().Length > 0)
+            {
+                <span class="text-danger text-sm"><i class="fa fa-exclamation" aria-hidden="true"></i>&nbsp;&nbsp; @ViewData["ERROR"].ToString()</span> <br />
+            }
+        </div>
+
+        <br />
+
+        <table id="massTerminationdatatable" class="display table-hover table-sm table-striped" style="width:100%; font-size:13px">
+            <thead>
+                <tr>
+                    <th class="text-center"><small><b>ID Number</b></small></th>
+                    <th class="text-center"><small><b>SsrNumber</b></small></th>
+                    <th class="text-center"><small><b>SSNumber</b></small></th>
+                    <th class="text-center"><small><b>Termination Date</b></small></th>
+                    <th class="text-center"><small><b>Nationality</b></small></th>
+                    <th class="text-center" hidden><small><b>Errors</b></small></th>
+                    <th class="text-center"><small><b>IsOK</b></small></th>
+                    <th class="text-center" hidden><small><b>BatchNo</b></small></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+
+                    if (item.IsOK.ToLower().Equals("true"))
+                    {
+                        <tr class="text-sm-center text-success">
+                            <td class="text-center">
+                                @item.NationalIdNumber
+                            </td>
+                            <td class="text-center">
+                                @item.SSRNumber
+                            </td>
+                            <td class="text-center">
+                                @item.SSNNumber
+                            </td>
+                            <td class="text-center">
+                                @item.TerminationDate
+                            </td>
+                            <td class="text-center">
+                                @item.Nationality
+                            </td>
+                            <td class="text-center" hidden>
+                                @item.ErrMsg
+                            </td>
+                            <td class="text-center">
+                                @item.IsOK
+                            </td>
+                            <td class="text-center" hidden>
+                                @item.BatchNo
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        <tr class="text-sm-center text-danger">
+                            <td class="text-center">
+                                @item.NationalIdNumber
+                            </td>
+                            <td class="text-center">
+                                @item.SSRNumber
+                            </td>
+                            <td class="text-center">
+                                @item.SSNNumber
+                            </td>
+                            <td class="text-center">
+                                @item.TerminationDate
+                            </td>
+                            <td class="text-center">
+                                @item.Nationality
+                            </td>
+                            <td class="text-center" hidden>
+                                <small>@item.ErrMsg</small>
+                            </td>
+                            <td class="text-center" data-toggle="tooltip" data-html="true" title="Error: @item.ErrMsg">
+                                <small>@item.IsOK</small>
+                            </td>
+                            <td class="text-center" hidden>
+                                <small>@item.BatchNo</small>
+                                @item.BatchNo
+                            </td>
+                        </tr>
+                    }
+
+                }
+            </tbody>
+        </table>
+
+    </div>
+}

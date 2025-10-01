@@ -1,0 +1,19 @@
+﻿namespace Portal.Accidents.Dtos
+{
+    public class APWCSAccidentDescriptionDto
+    {
+        public string CauseOfClaim { get; set; }
+        public string BodyPartInjured { get; set; }
+        public string TypeOfAccident { get; set; }
+        public string AccidentDetails { get; set; }
+        public string NormalWorkingHoursFrom { get; set; }
+        public string NormalWorkingHoursTo { get; set; }
+        public string OvertimeHoursFrom { get; set; }
+        public string OvertimeHoursTo { get; set; }
+        public string PlaceOfOccurrence { get; set; }
+        public string AgencyOfAccident { get; set; }
+        public string UnsafeFactor { get; set; }
+        public string NatureOfInjury { get; set; }
+        public bool WasActionInlineWithOrders { get; set; }
+    }
+}

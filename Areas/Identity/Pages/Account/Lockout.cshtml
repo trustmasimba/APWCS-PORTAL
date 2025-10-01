@@ -1,0 +1,42 @@
+﻿@page
+@model LockoutModel
+@{
+    ViewData["Title"] = "Locked out";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+}
+
+<br />
+<br />
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-11 ">
+            <div class="col-md-11 my-auto col-md-offset-0 login-form" id="employer-login">
+                <div class="card card-info" style="padding: 15px;">
+                    <div class="card-header">
+                        <h3 class="card-title">&nbsp;Locked out</h3>
+                    </div>
+
+                    <form method="post" style="box-shadow: 0px 0px 6px #bbb; padding: 10px;  background: #f7f7f7;">
+                        <div class="panel-body ">
+                            <div class="card-body align-items-center " id="PersonDet">
+
+                                <p class="center text-danger text-md">
+                                    <i class="fa fa-lock fa-3x fa-3x"></i>   This account has been locked out, please try again later.
+                                </p>
+
+                                <br />
+
+                                <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-sm btn-warning">Back</a>
+                                @*<button type="submit" class="btn btn-sm btn-info float-right">Reset Password</button>*@
+                            </div>
+                        </div>
+                    </form>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>

@@ -1,0 +1,284 @@
+﻿@{
+    ViewData["Title"] = "Verify OTP";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+}
+
+<div class="d-flex justify-content-center align-items-start pt-5">
+    <div class="card shadow-lg border-0" style="max-width: 450px; width: 90%; border-radius: 20px;">
+        <!-- Close button -->
+        <button type="button" class="btn-close position-absolute" style="top: 15px; right: 15px; z-index: 10;" aria-label="Close"></button>
+
+        <div class="card-body text-center p-5">
+            <!-- Phone Icon -->
+            <div class="mb-4">
+                <div class="icon-container mx-auto">
+                    <i class="fas fa-mobile-alt"></i>
+                    <div class="stars">***</div>
+                </div>
+            </div>
+
+            <!-- Title -->
+            <h3 class="fw-bold mb-3">Verify its you.</h3>
+
+            <!-- Description -->
+            <p class="text-muted mb-4">
+                We sent a verification code to your phone. Please check your phone and enter the code below.
+            </p>
+
+            <!-- Form -->
+            <form id="verifyOtpForm" method="post" asp-action="VerifyOtp">
+                <!-- OTP Input Label -->
+                <label class="form-label text-start d-block mb-3">
+                    <small class="text-muted">6-digits code *</small>
+                </label>
+
+                <!-- OTP Input Boxes -->
+                <div class="otp-inputs mb-4">
+                    <input type="text" class="otp-input" maxlength="1" data-index="0" />
+                    <input type="text" class="otp-input" maxlength="1" data-index="1" />
+                    <input type="text" class="otp-input" maxlength="1" data-index="2" />
+                    <input type="text" class="otp-input" maxlength="1" data-index="3" />
+                    <input type="text" class="otp-input" maxlength="1" data-index="4" />
+                    <input type="text" class="otp-input" maxlength="1" data-index="5" />
+                </div>
+
+                <!-- Hidden input for form submission -->
+                <input type="hidden" name="otp" id="otpValue" />
+
+                <!-- Verify Button -->
+                <button type="submit" class="btn btn-info btn-lg w-100 mb-3" style="border-radius: 10px; padding: 12px;">
+                    Verify Code
+                </button>
+
+                <!-- Resend Link -->
+                <a href="#" id="resendOtpBtn" class="text-info text-decoration-none">
+                    Resend Code
+                </a>
+
+                <!-- Error Message -->
+                <div id="errorMessage" class="mt-3">
+                    @if (ViewBag.Error != null)
+                    {
+                        <p class="text-danger">@ViewBag.Error</p>
+                    }
+                </div>
+
+                <div id="resendMessage" class="mt-2"></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .min-vh-100 {
+        min-height: 100vh;
+    }
+
+    .icon-container {
+        position: relative;
+        width: 80px;
+        height: 80px;
+        background: #f8f9fa;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid #e9ecef;
+    }
+
+        .icon-container i {
+            font-size: 2.5rem;
+            color: #333;
+        }
+
+    .stars {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        background: #333;
+        color: white;
+        padding: 2px 6px;
+        border-radius: 8px;
+        font-size: 0.7rem;
+        font-weight: bold;
+    }
+
+    .otp-inputs {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .otp-input {
+        width: 50px;
+        height: 50px;
+        text-align: center;
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        font-size: 1.5rem;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        background: #f8f9fa;
+    }
+
+        .otp-input:focus {
+            outline: none;
+            border-color: #17a2b8;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+        }
+
+        .otp-input.filled {
+            border-color: #17a2b8;
+            background: #f8fff9;
+        }
+
+        .otp-input:disabled {
+            background: #f8f9fa;
+            border-color: #dee2e6;
+            color: #6c757d;
+            cursor: not-allowed;
+        }
+
+    .btn-close {
+        background: none;
+        border: none;
+        font-size: 1.2rem;
+        opacity: 0.5;
+    }
+
+        .btn-close:hover {
+            opacity: 1;
+        }
+
+    .card {
+        position: relative;
+    }
+</style>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            // OTP Input Handling
+            $('.otp-input').on('input', function() {
+                const $this = $(this);
+                const index = parseInt($this.data('index'));
+                const value = $this.val();
+
+                // Only allow numbers
+                if (!/^\d*$/.test(value)) {
+                    $this.val('');
+                    return;
+                }
+
+                // Add filled class
+                if (value) {
+                    $this.addClass('filled');
+                    // Move to next input
+                    if (index < 5) {
+                        $('.otp-input[data-index="' + (index + 1) + '"]').focus();
+                    }
+                } else {
+                    $this.removeClass('filled');
+                }
+
+                updateOtpValue();
+            });
+
+            // Handle backspace
+            $('.otp-input').on('keydown', function(e) {
+                const $this = $(this);
+                const index = parseInt($this.data('index'));
+
+                if (e.key === 'Backspace' && !$this.val() && index > 0) {
+                    $('.otp-input[data-index="' + (index - 1) + '"]').focus();
+                }
+            });
+
+            // Handle paste
+            $('.otp-input').on('paste', function(e) {
+                e.preventDefault();
+                const paste = (e.originalEvent.clipboardData || window.clipboardData).getData('text');
+                const digits = paste.replace(/\D/g, '').slice(0, 6);
+
+                for (let i = 0; i < digits.length && i < 6; i++) {
+                    $('.otp-input[data-index="' + i + '"]').val(digits[i]).addClass('filled');
+                }
+
+                updateOtpValue();
+            });
+
+            function updateOtpValue() {
+                let otp = '';
+                $('.otp-input').each(function() {
+                    otp += $(this).val();
+                });
+                $('#otpValue').val(otp);
+
+                // Auto-verify when all 6 digits are entered
+                if (otp.length === 6) {
+                    verifyOtp(otp);
+                }
+            }
+
+            function verifyOtp(otp) {
+                $.ajax({
+                    type: "POST",
+                    url: "/StaffAuthentication/VerifyOtp",
+                    data: { otp: otp },
+                    beforeSend: function () {
+                        $("button[type='submit']").prop("disabled", true).html("Verifying...");
+                        // Disable all OTP inputs during verification
+                        $('.otp-input').prop('disabled', true);
+                    },
+                    success: function () {
+                        $("button[type='submit']").html("Verified ✓").removeClass('btn-primary').addClass('btn-success');
+                        // Brief delay to show success state
+                        setTimeout(function() {
+                            window.location.href = "/StaffDashboard/Index";
+                        }, 500);
+                    },
+                    error: function (xhr) {
+                        $("button[type='submit']").prop("disabled", false).html("Verify Code").removeClass('btn-success').addClass('btn-primary');
+                        $('.otp-input').prop('disabled', false);
+                        $("#errorMessage").html('<p class="text-danger">' + xhr.responseText + '</p>');
+
+                        // Clear the inputs and focus first one for retry
+                        $('.otp-input').val('').removeClass('filled');
+                        $('.otp-input[data-index="0"]').focus();
+                        $('#otpValue').val('');
+                    }
+                });
+            }
+
+            // Form submission (fallback if user clicks button)
+            $("#verifyOtpForm").on('submit', function (event) {
+                event.preventDefault();
+                updateOtpValue();
+                var otp = $("#otpValue").val();
+
+                if (otp.length !== 6) {
+                    $("#errorMessage").html('<p class="text-danger">Please enter all 6 digits</p>');
+                    return;
+                }
+
+                // Only verify if not already verifying
+                if (!$("button[type='submit']").prop('disabled')) {
+                    verifyOtp(otp);
+                }
+            });
+
+            // Resend OTP functionality (if needed)
+            $("#resendOtpBtn").on('click', function(e) {
+                e.preventDefault();
+                // Add your resend OTP logic here
+                $("#resendMessage").html('<p class="text-success">New code sent!</p>');
+            });
+
+            // Focus first input on load
+            $('.otp-input[data-index="0"]').focus();
+        });
+    </script>
+}

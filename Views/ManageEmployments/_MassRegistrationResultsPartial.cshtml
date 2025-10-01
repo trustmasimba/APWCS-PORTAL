@@ -1,0 +1,377 @@
+﻿@using Portal.Models
+@model List<Portal.ManageEmployments.Dto.MassRegistrationEmployeeDto>
+
+
+@if (Model != null && Model.Count() != 0)
+{
+    <div class="text-center">
+        <label class="text-info"><i class="fa fa-info-circle fa-1x" aria-hidden="true"></i> File processing complete!!</label> <br />
+    </div>
+   
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Batch Number: <strong>@ViewData["UPBATCHNO"]</strong></h3>
+
+            @if ((int)ViewData["TOTALUPERRORS"] == 0 && ViewData["ERRMSG"].ToString().Length == 0)
+            {
+                <button asp-controller="Home" asp-action="Index" type="submit" class="btn btn-sm btn-success text-white pull-right" id="btnp4back">
+                    <i class="fa fa-arrow-left" aria-hidden="true"></i> Back
+                </button>
+            }
+            else
+            {
+                <button type="submit" class="btn btn-sm btn-danger text-white pull-right" id="savep4" disabled>
+                    <i class="fa fa-upload" aria-hidden="true"></i>
+                    Upload
+                </button>
+            }
+        </div>
+        <!-- /.card-header -->
+        <div class="card-body p-0">
+            <table class="table" style="width:100%">
+                <thead>
+                    <tr>
+
+                        <th>Submitted Records </th>
+                        <th>Success Count</th>
+                        <th>Failure Count</th>
+                        <th>Success Graph</th>
+                        <th style="width: 50px">Percentage</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>@ViewData["TOTALUPREC"]</td>
+                        <td>@ViewData["TOTALUPSUCCESS"]</td>
+                        <td>@ViewData["TOTALUPERRORS"]</td>
+                        <td>
+
+                            @if ((int)ViewData["TOTALUPERRORS"] == 0)
+                            {
+                                <div class="progress progress-xs">
+                                    <div class="progress-bar bg-success" style="width: @ViewData["sPercentage"]"></div>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="progress progress-xs">
+                                    <div class="progress-bar bg-danger" style="width: @ViewData["sPercentage"]"></div>
+                                </div>
+                            }
+                        </td>
+                        <td>
+                            @if ((int)ViewData["TOTALUPERRORS"] == 0)
+                            {
+                                <span class="badge bg-success">@ViewData["sPercentage"]</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">@ViewData["sPercentage"]</span>
+                            }
+
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <!-- /.card-body -->
+    </div>
+    <!-- /.card -->
+
+    <div class="text-left">
+        @if (ViewData["ERRMSG"].ToString().Length > 0)
+        {
+            <label class="text-danger"><small><i class="fa fa-exclamation" aria-hidden="true"></i>&nbsp;&nbsp; @ViewData["ERRMSG"].ToString()</small></label> <br />
+        }
+    </div>
+
+    <br />
+
+    <table id="massEmployeerResultsDatatable" class="display table-hover table-sm table-striped" style="width:100%; font-size:13px">
+        <thead>
+            <tr>
+
+                <th class="text-center"><b><small>ID Number</small></b></th>
+                <th class="text-center"><b><small>SsrNumber</small></b></th>
+                <th class="text-center"><b><small>Title</small></b></th>
+                <th class="text-center" width="10%"><b><small>FirstName</small></b></th>
+                <th class="text-center"><b><small>Other Name</small></b></th>
+                <th class="text-center"><b><small>Surname</small></b></th>
+                <th class="text-center"><b><small>Marital Status</small></b></th>
+                <th class="text-center"><b><small>Nationality</small></b></th>
+                <th class="text-center"><b><small>Citizenship</small></b></th>
+                <th class="text-center"><b><small>Birth Date</small></b></th>
+                <th class="text-center"><b><small>Street Number</small></b></th>
+                <th class="text-center"><b><small>Street Name</small></b></th>
+                <th class="text-center"><b><small>Surburb</small></b></th>
+                <th class="text-center"><b><small>Town</small></b></th>
+                <th class="text-center"><b><small>Region</small></b></th>
+                <th class="text-center"><b><small>Country</small></b></th>
+                <th class="text-center"><b><small>Postal Code</small></b></th>
+                <th class="text-center"><b><small>Telephone Number</small></b></th>
+                <th class="text-center"><b><small>Email Address</small></b></th>
+                <th class="text-center"><b><small>Birth Certificate #</small></b></th>
+                <th class="text-center"><b><small>DriversLicence #</small></b></th>
+                <th class="text-center"><b><small>Passport #</small></b></th>
+                <th class="text-center"><b><small>Nature of Employment</small></b></th>
+                <th class="text-center"><b><small>Workers #</small></b></th>
+                <th class="text-center"><b><small>Employee Type</small></b></th>
+                <th class="text-center"><b><small>Date of Employment</small></b></th>
+                <th class="text-center"><b><small>Station</small></b></th>
+                <th class="text-center"><b><small>Salary</small></b></th>
+                <th class="text-center"><b><small>Ministry</small></b></th>
+                <th class="text-center"><b><small>Occupation</small></b></th>
+                <td hidden><small><b>ErrorMsg</b></small></td>
+                <td><small><b>IsOK</b></small></td>
+                <td hidden><small><b>BatchNo</b></small></td>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                if (item.IsOK.ToLower().Equals("true"))
+                {
+                    <tr class="text-success">
+                        <td>
+                            <small>@item.NationalIdNumber</small>
+                        </td>
+                        <td>
+                            <small>@item.SSRNumber</small>
+                        </td>
+                        <td>
+                            <small>@item.Title</small>
+                        </td>
+                        <td>
+                            <small>@item.Firstname</small>
+                        </td>
+                        <td>
+                            <small>@item.OtherName</small>
+                        </td>
+                        <td>
+                            <small>@item.Surname</small>
+                        </td>
+                        <td>
+                            <small>@item.MaritalStatus</small>
+                        </td>
+                        <td>
+                            <small>@item.Nationality</small>
+                        </td>
+                        <td>
+                            <small>@item.Citizenship</small> 
+                        </td>
+                        <td>
+                            <small>@item.BirthDate</small>
+                        </td>
+                        <td>
+                            <small>@item.Streetnumber</small>
+                        </td>
+                        <td>
+                            <small>@item.StreetName</small>
+                        </td>
+                        <td>
+                            <small>@item.Surburb</small>
+                        </td>
+                        <td>
+                            <small>@item.Town</small>
+                        </td>
+                        <td>
+                            <small>@item.Region</small>
+                        </td>
+                        <td>
+                            <small>@item.Country</small>
+                        </td>
+                        <td>
+                            <small>@item.PostalCode</small>
+                        </td>
+                        <td>
+                            <small>@item.TelePhoneNumber</small>
+                        </td>
+                        <td>
+                            <small>@item.EmailAddress</small>
+                        </td>
+                        <td>
+                            <small>@item.BirthCertificatenumber</small>
+                        </td>
+                        <td>
+                            <small>@item.DriversLicenceNumber</small>
+                        </td>
+                        <td>
+                            <small>@item.PassportNumber</small>
+                        </td>
+                        <td>
+                            <small>@item.NatureofEmployment</small>
+                        </td>
+                        <td>
+                            <small>@item.CurrentWorksNumber</small>
+                        </td>
+                        <td>
+                            <small>@item.EmployeeType</small>
+                        </td>
+                        <td>
+                            <small>@item.DateofEmployment</small>
+                        </td>
+                        <td>
+                            <small>@item.Station</small>
+                        </td>
+                        <td>
+                            <small>@item.Salary</small>                        
+                        </td>
+                        <td>
+                            <small>@item.Ministry</small>
+                        </td>
+                        <td>
+                            <small>@item.Occupation</small>
+                            
+                        </td>
+                        <td hidden>
+
+                            <small>@item.ErrMsg</small>
+                        </td>
+                        <td data-toggle="tooltip" data-html="true" title="Error: @item.ErrMsg">
+                            <small>@item.IsOK</small>
+                        </td>
+                        <td hidden>
+                            <small>@item.BatchNo</small>
+                            @item.BatchNo
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    <tr class="text-danger">
+                        <td>
+                            <small>@item.NationalIdNumber</small>
+                        </td>
+                        <td>
+                            <small>@item.SSRNumber</small>
+                        </td>
+                        <td>
+                            <small>@item.Title</small>
+                        </td>
+                        <td>
+                            <small>@item.Firstname</small>
+                        </td>
+                        <td>
+                            <small>@item.OtherName</small>
+                        </td>
+                        <td>
+                            <small>@item.Surname</small>
+                        </td>
+                        <td>
+                            <small>@item.MaritalStatus</small>
+                        </td>
+                        <td>
+                            <small>@item.Nationality</small>
+                        </td>
+                        <td>
+                            <small>@item.Citizenship</small>
+                        </td>
+                        <td>
+                            <small>@item.BirthDate</small>
+                        </td>
+                        <td>
+                            <small>@item.Streetnumber</small>
+                        </td>
+                        <td>
+                            <small>@item.StreetName</small>
+                        </td>
+                        <td>
+                            <small>@item.Surburb</small>
+                        </td>
+                        <td>
+                            <small>@item.Town</small>
+                        </td>
+                        <td>
+                            <small>@item.Region</small>
+                        </td>
+                        <td>
+                            <small>@item.Country</small>
+                        </td>
+                        <td>
+                            <small>@item.PostalCode</small>
+                        </td>
+                        <td>
+                            <small>@item.TelePhoneNumber</small>
+                        </td>
+                        <td>
+                            <small>@item.EmailAddress</small>
+                        </td>
+                        <td>
+                            <small>@item.BirthCertificatenumber</small>
+                        </td>
+                        <td>
+                            <small>@item.DriversLicenceNumber</small>
+                        </td>
+                        <td>
+                            <small>@item.PassportNumber</small>
+                        </td>
+                        <td>
+                            <small>@item.NatureofEmployment</small>
+                        </td>
+                        <td>
+                            <small>@item.CurrentWorksNumber</small>
+                        </td>
+                        <td>
+                            <small>@item.EmployeeType</small>
+                        </td>
+                        <td>
+                            <small>@item.DateofEmployment</small>
+                        </td>
+                        <td>
+                            <small>@item.Station</small>
+                        </td>
+                        <td>
+                            <small>@item.Salary</small>
+                        </td>
+                        <td>
+                            <small>@item.Ministry</small>
+                        </td>
+                        <td>
+                            <small>@item.Occupation</small>
+
+                        </td>
+                        <td hidden>
+
+                            <small>@item.ErrMsg</small>
+                        </td>
+                        <td data-toggle="tooltip" data-html="true" title="Error: @item.ErrMsg">
+                            <small>@item.IsOK</small>
+                        </td>
+                        <td hidden>
+                            <small>@item.BatchNo</small>
+                            @item.BatchNo
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+}
+<script type="text/javascript">
+    var table = $('#massEmployeerResultsDatatable').DataTable({
+        "scrollX": true,
+        dom: 'lBfrtip',
+        buttons: [
+            {
+                extend: 'print',
+                text: '<i class="fa fa-print fa-lg"></i>',
+                titleAttr: 'Copy'
+            },
+            {
+                extend: 'copyHtml5',
+                text: '<i class="fa fa-clone fa-lg"></i>',
+                titleAttr: 'Copy'
+            },
+            {
+                extend: 'excelHtml5',
+                text: '<i class="fa fa-file-excel fa-lg"></i>',
+                titleAttr: 'Excel'
+            },
+            {
+                extend: 'csvHtml5',
+                text: '<i class="fa fa-list-alt fa-lg"></i>',
+                titleAttr: 'CSV'
+            },
+        ]
+    });
+</script>

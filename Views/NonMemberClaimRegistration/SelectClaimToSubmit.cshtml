@@ -1,0 +1,114 @@
+﻿@{
+    ViewBag.Title = "Select Claim To Submit";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+}
+<style>
+    .bg-info a.text-light:hover {
+        color: #03787C !important;
+    }
+
+    .bg-warning a.text-light:hover {
+        color: #ffc107 !important;
+    }
+
+    .info-box {
+        transition: all 0.3s ease;
+    }
+
+        .info-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+</style>
+<br />
+<br />
+<br />
+<br />
+<div class="container">
+    <div class="row justify-content-md-center">
+        <div class="card card-info col-md-10" style="padding: 15px;">
+            <div class="panel-body">
+                <div style="margin: 20px 0 0 0;">
+                    <div class="row">
+                        <div class="col-md-6 col-sm-6 col-12">
+                            <div class="info-box bg-info" style="min-height: 270px !important;">
+                                <div class="info-box-content">
+                                    <span class="info-box-number">POBS Claim</span>
+
+                                    <div class="progress">
+                                        <div class="progress-bar" style="width: 0"></div>
+                                    </div>
+                                    <span class="progress-description">
+
+                                        <div>
+                                            <p>The Pension and Other Benefits Scheme offers four main<br /> types of benefits which are as follows:</p>
+                                            <ol>
+                                                <li>
+                                                    <a href="/nssaorgzw/retirementbenefits/">
+                                                        <span style="color: #fff;">Retirement Benefit (Pension or Grant)</span>
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <a href="https://www.nssa.org.zw/schemes/pension-other-benefits/benefits/invalidity-benefit/">
+                                                        <span style="color: #fff;">Invalidity Benefit (Pension or Grant)</span>
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <a href="/survivorbenefits/">
+                                                        <span style="color: #fff;">Survivor's Benefit (Pension or Grant)</span>
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <a href="/funeralbenefits/">
+                                                        <span style="color: #fff;">Funeral Grant</span>
+                                                    </a>
+                                                </li>
+                                            </ol>
+                                        </div>
+                                        <br />
+                                        <a type="button" class="btn btn-outline-light text-light btn-block"
+                                           asp-controller="NonMemberClaimRegistration" asp-action="ClaimReason">
+                                            Register Claim
+                                        </a>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- /.col -->
+                        <div class="col-md-6 col-sm-6 col-12">
+                            <div class="info-box bg-warning" style="min-height: 270px !important;">
+                                <div class="info-box-content">
+                                    <span class="info-box-number">APWCS Claim</span>
+
+                                    <div class="progress">
+                                        <div class="progress-bar" style="width: 0"></div>
+                                    </div>
+                                    <span class="progress-description">
+                                        Every working Zimbabwean who has attained the age of<br />
+                                        16 years and is under the age of 65 years, who is in permanent, <br />
+                                        seasonal, contract or temporary employment is obligated in <br />
+                                        terms of Statutory Instrument 393 of 1993 to be a member of <br />
+                                        the Pension and Other Benefits Scheme. However, domestic <br />
+                                        employees and those in the informal sector are currently not<br />
+                                        covered by the scheme.
+                                        <br />
+                                        <br />
+                                        <br />
+                                        <!-- Changed to direct link to the APWCS view -->
+                                        <a type="button" class="btn btn-outline-light text-light btn-block"
+                                           asp-controller="APWCSNonMemberClaimRegistration"
+                                           asp-action="APWCSNonMemberClaim">
+                                            Report Accident
+                                        </a>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Remove the modal section since we're not using it anymore -->

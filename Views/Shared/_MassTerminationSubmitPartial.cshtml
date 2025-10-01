@@ -1,0 +1,148 @@
+﻿<div id="massTerminationModal" class="modal fade">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content" style="border: none !important;">
+            <form method="post" asp-controller="ManageEmployments" id="submitMassTerminationModal" asp-action="MassTerminationValidations" enctype="multipart/form-data">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="myModalLabel">
+                        <i class="fa fa-user-minus"></i> Mass Termination
+                    </h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <a href="~/theme/dist/MassTerminationTemplate.xls" class="btn-link text-sm" download><i class="far fa-fw fa-file-excel"></i> Mass Employeee Termination Template</a>
+
+                    <div class="form-group-sm row">
+                        <div class="col-sm-12">
+                            <label class="col-sm-4 col-form-label "> Employees File<font class="text-danger">*</font></label>
+                            <div class="col-sm-12">
+                                <div class="custom-file ">
+                                    <input class="form-control custom-file-input " type="file" id="massTerminationFile" name="massTerminationFile">
+                                    <label class="custom-file-label">Choose File ....</label>
+                                </div>
+                            </div>
+                            <span id="spMTFile" name="spMTFile" class="text-danger text-xs"></span>
+                        </div>
+
+                        <div class="col-sm-12">
+                            &nbsp;
+                            @*<div class="custom-control custom-checkbox">
+                    <input class="custom-control-input" type="checkbox" id="hasHeaderT"  name="hasHeaderT" checked="checked">
+                    <label for="customCheckbox2" class="custom-control-label">First row contains <u>column names</u></label>
+                </div>*@
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="autoSizingCheck" name="hasHeaderT" checked>
+                                <label class="form-check-label" for="autoSizingCheck">
+                                    First row contains <u>column names</u>
+                                </label>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <input type="button" class="btn btn-default btn-sm" data-dismiss="modal" value="Cancel">
+                    <input id="massTerminationSubmit" type="submit" style="background-color: #17a2b8 !important; border-color: #17a2b8 !important;" class="btn btn-sm btn-success" value="Submit">
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        $('.custom-file-input').on("change", function () {
+            var fileLabel = $(this).next('.custom-file-label');
+            var files = $(this)[0].files;
+            if (files.length > 1) {
+                fileLabel.html(files.length + ' files selected');
+            } else if (files.length == 1) {
+                fileLabel.html(files[0].name);
+            }
+        });
+
+        document.getElementById("massTerminationFile").addEventListener("change", validateFile2)
+        function validateFile2() {
+            const allowedExtensions = ['xls', 'xlsx', 'xlsb', 'csv'],
+                sizeLimit = 2000000;
+
+            const { name: fileName, size: fileSize } = this.files[0];
+
+            const fileExtension = fileName.split(".").pop();
+            $("#spMTFile").empty();
+            if (!allowedExtensions.includes(fileExtension)) {
+                $("#spMTFile").empty();
+                $("#spMTFile").append('Please upload excel or csv files only.');
+                $('#massTerminationFile').focus();
+                $('#massTerminationFile').value = null;
+            } else if (fileSize > sizeLimit) {
+                $("#spMTFile").empty();
+                $("#spMTFile").append('File size too large.');
+                $('#massTerminationFile').focus();
+            }
+        }
+
+        $('#submitMassTerminationModal').submit(function (event) {
+
+            var filepdetils = $("#massTerminationFile").val();
+            var errmsg = $("#spMTFile").text();
+
+            if (errmsg.length > 0) {
+                return false;
+            }
+            if (filepdetils.length < 4 || filepdetils == "undefined") {
+                $("#spMTFile").empty();
+                $("#spMTFile").append('<p>Please please select a file. File name must be csv, xls or xlsx and file name must be 4 characters long.</p>');
+                $('#massTerminationFile').focus();
+                return false;
+            }
+
+            if (idNumberTextValue) {
+                event.preventDefault();
+            }
+        });
+
+
+        //$("#massRegistrationSubmit").click(function (event) {
+        //    var formData = new FormData();
+
+        //    var filepdetils = $("#massRegistrationFile").val();
+        //    var hasHrds = "";
+        //    if ($('#customCheckbox2').is(":checked")) {
+        //        hasHrds = "true"
+        //    } else {
+        //        hasHrds = "false"
+        //    }
+        //    var errmsg = $("#spMRFile").text();
+
+        //    if (errmsg.length > 0) {
+        //        return false;
+        //    }
+        //    if (filepdetils.length < 4 || filepdetils == "undefined") {
+        //        $("#spMRFile").empty();
+        //        $("#spMRFile").append('<p>Please please select a file. File name must be csv, xls or xlsx and file name must be 4 characters long.</p>');
+        //        $('#massRegistrationFile').focus();
+        //        return false;
+        //    }
+
+        //    formData.append('hasHdr', hasHrds);
+        //    formData.append("file", document.getElementById('massRegistrationFile').files[0]);
+        //    $('#massRegistrationModal').modal('hide');
+        //    event.preventDefault();
+        //    //$.ajax({
+        //    //    url: "/ManageEmployments/MassRegistrationValidations",
+        //    //    type: 'POST',
+        //    //    cache: false,
+        //    //    contentType: false,
+        //    //    processData: false,
+        //    //    data: formData
+        //    //    //,
+        //    //    //success: function (response) {
+        //    //    //    //alert(response);
+        //    //    //}
+        //    //});
+        //});
+
+    });
+</script>

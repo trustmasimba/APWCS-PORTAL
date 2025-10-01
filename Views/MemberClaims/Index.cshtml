@@ -1,0 +1,78 @@
+﻿@model Portal.Services.Documents.PrepareViewDocumentsService.Models.FindClaimsResponseDto
+
+
+@{
+    ViewData["Title"] = "Member Claims";
+    Layout = "~/Views/Shared/_LayoutEmployee.cshtml";
+}
+
+
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="fas fa-user-edit" aria-hidden="true"></i> Claims</h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item"><a asp-controller="MemberClaims" asp-action="Index">Member Claims</a></li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+@if (Model.ClaimResponseDtos != null)
+{
+    <table id="Employmenttables" class="display table-hover table-sm table-striped" style="width:100%; font-size:12px">
+        <thead>
+            <tr>
+               
+                <th class="text-center"><b>First Name</b></th>
+                <th class="text-center"><b>Surname</b></th>
+                <th class="text-center"><b>Claim Type</th>
+                <th class="text-center"><b>Status Description</b></th>
+                <th class="text-center"><b>Scheme Type</b></th>
+                <th class="text-center"><b>Date Received</b></th>
+                <th class="text-center"><b>Start Date</b></th>
+                <th class="text-center"><b>Effective Date</b></th>
+                <th class="text-center"><b> Payee Amount</b></th>
+                <th scope="col">Action</th>
+
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.ClaimResponseDtos)
+            {
+
+            <tr class="text-sm-center">
+               <td class="text-center">@item.PayeeFirstName</td>
+                <td class="text-center">@item.PayeeSurname</td>
+                <td class="text-center">@item.ClaimType</td>
+                <td class="text-center">@item.StatusDescription</td>
+                <td class="text-center">@item.SchemeType</td>
+                <td class="text-center">@item.DateReceived.ToString("dd/MM/yyyy")</td>
+                <td class="text-center">@item.StartDate.ToString("dd/MM/yyyy")</td>
+                <td class="text-center">@item.EffectiveDate.ToString("dd/MM/yyyy")</td>
+               <td class="text-center">@item.PayeeAmount.ToString("F2")</td>
+                <td class="text-center"><a class="btn btn-sm btn-warning">View</a></td>
+            </tr>
+            }
+        </tbody>
+    </table>
+
+}
+else
+{
+    @*<br />*@
+    <hr />
+    <div class="text-center">
+        <h4><i class="fas fa-exclamation-triangle text-warning"></i> Ooops! No claims records found!.</h4>
+    </div>
+
+
+}
+
+

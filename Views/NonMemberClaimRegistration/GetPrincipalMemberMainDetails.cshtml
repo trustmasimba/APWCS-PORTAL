@@ -1,0 +1,327 @@
+﻿@using Portal.Services.PrincipalMember.Dtos
+@model Portal.Controllers.MemberClaims.ViewModels.DisplayPrincipalMemberDetailsViewModel;
+@using Microsoft.AspNetCore.Http
+@using Portal.Claims.Enums
+@inject IHttpContextAccessor HttpContextAccessor
+
+@{
+    ViewBag.Title = "Principal Member Main Details";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+    ISession session = HttpContextAccessor.HttpContext?.Session;
+
+    string eventName = session?.GetString(ClaimSessionVariables.ClaimReason);
+    string dateOfBirth = session?.GetString(ClaimSessionVariables.DateOfBirth);
+    string dateOfEvent = session?.GetString(ClaimSessionVariables.DateOfEvent);
+    bool isDeathClaimReason = eventName.Equals(nameof(ClaimReasonType.Death));
+
+    string eventNamePlaceHolder = "Date of " + eventName;
+            
+    PrincipalMemberDetailsDto principalMemberDetailsDto = Model.FindPrincipalMemberResponseDto.PrincipalMemberDetails;
+}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+<script src="http://code.jquery.com/ui/1.10.2/jquery-ui.js"></script>
+<div class="content-wrapper p-sm-5">
+    <h3>
+        <i class="fa fa-edit"></i> @ViewData["Title"]
+    </h3>
+    <div class="row">
+        <div class="col-md-3">
+            <ul class="nav nav-pills flex-column">
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active text-dark" style="background-color: #ffc107;" id="profile" href="#">
+                        1. Principal Member Main Details
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active" style="background-color: #b5b6b7;" id="email">
+                        2. Principal Member Employment Details
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active" style="background-color: #b5b6b7;" id="change-password">
+                        3. Supporting Documents
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link mb-1 active" style="background-color: #b5b6b7;" id="change-password">
+                        4. Beneficiaries Details
+                    </a>
+                </li>
+                @* <li class="nav-item"> *@
+                @*     <a class="nav-link mb-1 active" style="background-color: #b5b6b7;" id="two-factor"> *@
+                @*         5. Beneficiary's Contact Details *@
+                @*     </a> *@
+                @* </li> *@
+                @* <li class="nav-item" id="lastBornChildDetails"> *@
+                @*     <a class="nav-link mb-1 active" style="background-color: #b5b6b7;" id="two-factor"> *@
+                @*         6. Last Born Child's Details *@
+                @*     </a> *@
+                @* </li> *@
+                @* <li class="nav-item"> *@
+                @*     <a class="nav-link mb-1 active" style="background-color: #b5b6b7;" id="zwg-personal-data"> *@
+                @*         @(isDeathClaimReason ? 7 : 6). Beneficiary ZWG Bank Details *@
+                @*     </a> *@
+                @* </li> *@
+                @* <li class="nav-item"> *@
+                @*     <a class="nav-link mb-1 active" style="background-color: #b5b6b7;" id="personal-data"> *@
+                @*         @(isDeathClaimReason ? 8 : 7). Beneficiary USD Bank Details *@
+                @*     </a> *@
+                @* </li> *@
+            </ul>
+        </div>
+        <div class="col-md-9">
+            <form method="post" asp-controller="NonMemberClaimRegistration" asp-action="DisplayPrincipalMemberEmploymentDetails">
+                <div class="row">
+                    <div class="col-md-9">
+                        <div class="card card-light">
+                            <div class="card-header">
+                                <h3 class="card-title">Main Details</h3>
+                            </div>
+                            <input hidden name="ssnNumber" value="@principalMemberDetailsDto.SsnNumber"></input>
+                            <input hidden name="birthdate" value="@dateOfBirth" id ="birthdate"></input>
+                            <div class="form-horizontal">
+                                <div class="card-body">
+                                    <div class="form-group row">
+                                        <label asp-for="@principalMemberDetailsDto.SsnNumber" class="col-sm-2 col-sm-4 col-form-label">Social Security Number </label>
+                                        <div class="col-sm-8">
+                                            <input value="@principalMemberDetailsDto.SsnNumber" type="text" class="form-control form-control-sm" id="ssnNumber" disabled="true">
+                                            <span asp-validation-for="@principalMemberDetailsDto.SsnNumber" class="text-danger text-xs"></span>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label asp-for="@principalMemberDetailsDto.BpNumber" class="col-sm-2 col-sm-4 col-form-label">Business Partner Number </label>
+                                        <div class="col-sm-8">
+                                            <input asp-for="@principalMemberDetailsDto.BpNumber" type="text" class="form-control form-control-sm" id="BpNumber" disabled="true" maxlength="50">
+                                            <span asp-validation-for="@principalMemberDetailsDto.BpNumber" class="text-danger text-xs"></span>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label asp-for="@principalMemberDetailsDto.FirstName" class="col-sm-2 col-sm-4 col-form-label">Full Name </label>
+                                        <div class="col-sm-8">
+                                            <input value="@(principalMemberDetailsDto.FirstName + " " + principalMemberDetailsDto.Surname)" type="text" class="form-control form-control-sm" id="FirstName" disabled="true">
+                                            <span asp-validation-for="@principalMemberDetailsDto.FirstName" class="text-danger text-xs"></span>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label asp-for="@principalMemberDetailsDto.IdNumber" class="col-sm-2 col-sm-4 col-form-label">ID Number </label>
+                                        <div class="col-sm-8">
+                                            <input asp-for="@principalMemberDetailsDto.IdNumber" type="text" class="form-control form-control-sm" id="IdNumber" disabled="true" maxlength="50">
+                                            <span asp-validation-for="@principalMemberDetailsDto.IdNumber" class="text-danger text-xs"></span>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row">
+                                        <label asp-for="@principalMemberDetailsDto.BirthDate" class="col-sm-2 col-sm-4 col-form-label">Date of Birth </label>
+                                        <div class="col-sm-8">
+                                            <input type="text" class="form-control form-control-sm" value="@principalMemberDetailsDto.BirthDate.ToString("dd-MM-yyyy")" id="txtDateOfBirth" placeholder="Birth Date" readonly>
+                                            @*<input asp-for="@principalMemberDetailsDto.BirthDate" type="text" class="form-control form-control-sm" id="txtDateOfBirth" disabled="true"/>*@
+                                            <span asp-validation-for="@principalMemberDetailsDto.BirthDate" class="text-danger text-xs"></span>
+                                            <span id="spStartDate" name="spStartDate" class="text-danger text-xs"></span>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row">
+                                        <label asp-for="@principalMemberDetailsDto.Age" class="col-sm-2 col-sm-4 col-form-label">Age </label>
+                                        <div class="col-sm-8">
+                                            <input asp-for="@principalMemberDetailsDto.Age" type="text" class="form-control form-control-sm" id="textAge" disabled="true"/>
+                                            <span asp-validation-for="@principalMemberDetailsDto.Age" class="text-danger text-xs"></span>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-sm-4 col-form-label">Cause of Claim </label>
+                                        <div class="col-sm-8">
+                                            <input value="@eventName.ToUpper()" class="form-control form-control-sm" id="causeOfClaim" disabled="true"/>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-sm-4 col-form-label">Date of @eventName <font class="text-danger">*</font></label>
+                                        <div class="col-sm-8">
+                                            <input type="text" value="@dateOfEvent" name="DateOfEvent" class="form-control form-control-sm datepicker" id="DateOfEvent" placeholder="@eventNamePlaceHolder" >
+                                            <span id="dateOfEventErrorMessage" class="text-danger text-sm col-sm-8">
+                                                Date of @eventName cannot be greater than today's date. (mm/dd/yyyy)
+                                            </span>
+                                            <span id="dateOfEventAndBirthErrorMessage" class="text-danger text-sm col-sm-8">
+                                                Date of @eventName cannot be less than date of birth.
+                                            </span>
+                                            <span id="spEndDate" name="spEndDate" class="text-danger text-xs"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="">
+                    <a asp-controller="RegisterEmployer" asp-action="Close" class="btn btn-warning btn-md">Cancel</a>
+                    <button type="submit" class="btn btn-info btn-md" disabled="true" id="btnMainDetailsNext">
+                        Next <i class="fas fa-step-forward"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+    
+    let $lastBornChildDetails = $('#lastBornChildDetails');
+    
+    @isDeathClaimReason.ToString().ToLower() ? $lastBornChildDetails.show() : $lastBornChildDetails.hide();
+    
+    $("#dateOfEventErrorMessage").hide();
+    $("#dateOfEventAndBirthErrorMessage").hide();
+    
+    let dateOfEventElement = $('#DateOfEvent');
+
+    dateOfEventElement.datepicker({
+        dateFormat: 'dd/mm/yy',
+        onSelect: function(date) {
+            dateOfEventBirthFieldStatus(date);
+        }, maxDate:0,
+    });
+    
+    dateOfEventElement.on('keyup paste keydown',function() {  
+        dateOfEventBirthFieldStatus($('#DateOfEvent').val());
+    });
+
+    function dateOfEventBirthFieldStatus(dateOfEvent) { // dd/mm/yy
+
+        let dateOfEventArrayParts = dateOfEvent.split("/");
+        let formattedDateOfEvent = dateOfEventArrayParts[2] + "-" + dateOfEventArrayParts[1] + "-" + dateOfEventArrayParts[0];
+
+        let dateOfBirth = "@dateOfBirth";
+        dateOfBirth = dateOfBirth.split(" ")[0];
+          
+        let dateOfBirthArrayParts = dateOfBirth.split("/"); 
+        let formattedDateOfBirth = dateOfBirthArrayParts[2] + "-" + dateOfBirthArrayParts[1] + "-" + dateOfBirthArrayParts[0];
+        
+        let numberOfDateCharacters = dateOfEvent.length === 10;
+        let numberOfDateParts = dateOfEvent.split("/").length === 3; 
+        let todayValidDateOfEvent = new Date() > new Date(formattedDateOfEvent);
+        let birthValidDateOfEvent = new Date(formattedDateOfBirth) < new Date(formattedDateOfEvent);
+    
+        if (numberOfDateParts && numberOfDateCharacters && birthValidDateOfEvent && todayValidDateOfEvent) {
+           
+            $("#dateOfEventErrorMessage").hide();
+            $("#dateOfEventAndBirthErrorMessage").hide(); 
+            $(':input[type="submit"]').prop('disabled', false);
+        } else if (new Date(formattedDateOfBirth) >= new Date(formattedDateOfEvent) && todayValidDateOfEvent) {
+            
+            $("#dateOfEventErrorMessage").hide();
+            $("#dateOfEventAndBirthErrorMessage").show();
+            $(':input[type="submit"]').prop('disabled', true);
+        } else if (numberOfDateParts && numberOfDateCharacters && todayValidDateOfEvent) {
+            
+            $(':input[type="submit"]').prop('disabled', false);
+            $("#dateOfEventErrorMessage").hide();
+            $("#dateOfEventAndBirthErrorMessage").hide();
+        } else if (new Date() < new Date(formattedDateOfEvent)) {
+            
+            $("#dateOfEventErrorMessage").show();
+            $("#dateOfEventAndBirthErrorMessage").hide();
+            $(':input[type="submit"]').prop('disabled', true);
+        }   
+    }
+
+    $("#ssnNumber, #BpNumber, #FirstName, #IdNumber, #txtDateOfBirth, #textAge").each(function() {
+        
+        let textBoxValue = $(this).val().trim();
+        let textBoxValueLength = textBoxValue.length;
+        
+        if ($(this)[0].id === 'textAge') {
+            
+            let ageLastDigit = textBoxValue.slice(-1);
+            $(this).val("*" + ageLastDigit);
+        } if ($(this)[0].id === 'txtDateOfBirth') {
+            
+            textBoxValue = textBoxValue.split(" ")[0];
+            
+             const lastOneChar = textBoxValue.slice(-1);
+            const firstTwoChars = textBoxValue.slice(0, 2);
+            
+            $(this).val(firstTwoChars + "*".repeat(textBoxValue.length - 4) + lastOneChar);
+        } else if ($(this)[0].id === 'causeOfClaim') {
+            
+        } else if (textBoxValueLength !== 0 && textBoxValueLength !== 2) {
+            
+            const firstTwoChars = textBoxValue.slice(0, 2);
+            const lastTwoChars = textBoxValue.slice(-2);
+            
+            textBoxValue = firstTwoChars + "*".repeat(textBoxValueLength - 4) + lastTwoChars;
+            $(this).val(textBoxValue);
+        }
+    });
+</script>
+
+@* <script> *@
+@*     $("#dateOfEventErrorPMessage").hide(); *@
+@*     *@
+@*     let dateOfEventsElement = $('#DateOfEvent'); *@
+@* *@
+@*     dateOfEventsElement.datepicker({ *@
+@*         onSelect: function (date) { *@
+@*             dateOfEventsFieldStatus(date); *@
+@*         }, maxDate: 0, *@
+@*     }); *@
+@* *@
+@*     dateOfEventsElement.on('keyup paste keydown', function () { *@
+@*         dateOfEventsFieldStatus($('#DateOfEvent').val()); *@
+@*     }); *@
+@* *@
+@* *@
+@*     function dateOfEventsFieldStatus(dateOfEvent) { *@
+@* *@
+@*         let dateOfEventArrayParts = dateOfEvent.split("/"); *@
+@*         let formattedDateOfEvent = dateOfEventArrayParts[2] + "-" + dateOfEventArrayParts[0] + "-" + dateOfEventArrayParts[1]; *@
+@* *@
+@* *@
+@*             if (dateOfEvent.split("/").length === 3 && dateOfEvent.length === 10 && new Date() >= new Date(formattedDateOfEvent)) { *@
+@*                 console.log('1'); *@
+@*                 $(':input[type="submit"]').prop('disabled', false); *@
+@*                 $("#dateOfEventErrorMessage").hide(); *@
+@*             } else { *@
+@* *@
+@*             console.log('2'); *@
+@*                 $(':input[type="submit"]').prop('disabled', true); *@
+@*                 if (dateOfEvent.length === 10) { *@
+@*                     $("#dateOfEventErrorMessage").show(); *@
+@*                 } *@
+@*             } *@
+@*         } *@
+@*          *@
+@* *@
+@*     *@
+@* </script> *@
+
+           @* <script>
+    $("#btnMainDetailsNext").click(function () {
+        var ebirthDate = $("#birthdate").val();
+        var eeventDate = $("#DateOfEvent").val();
+        $("#spEndDate").empty();
+        $("#spStartDate").empty();
+
+        datebirth = ebirthDate.split(" ")[0];
+        //dateOfBirth = dateOfBirth.split(" ")[0];
+
+        let dateBirthArrayParts = datebirth.split("/");
+        let formattedDateBirth = dateBirthArrayParts[2] + "-" + dateBirthArrayParts[1] + "-" + dateBirthArrayParts[0];
+        
+
+        dateevent = eeventDate.split(" ")[0];
+        let dateeventArrayParts = datebirth.split("/");
+        let formattedDateevent = dateeventArrayParts[2] + "-" + dateeventArrayParts[1] + "-" + dateeventArrayParts[0];
+
+        if (formattedDateevent > formattedDateBirth) {
+            $("#spEndDate").empty();
+            $("#spEndDate").append(' Date of @eventName cannot be less than date of birth.');
+            $('#dateOfEventErrorMessage').focus();
+            hasError = true;
+        }
+
+
+        //console.log(formattedDateBirth);
+        //console.log(formattedDateevent);
+   });
+
+            </script>*@

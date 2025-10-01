@@ -1,0 +1,73 @@
+﻿
+@model Portal.Services.Documents.PrepareViewDocumentsService.Models.LifeCertificateStatusResponse
+
+@{
+    ViewData["Title"] = "Member Claims";
+    Layout = "~/Views/Shared/_LayoutEmployee.cshtml";
+}
+
+
+<!-- Content Header (Page header) -->
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="fa fa-fw fa-certificate"></i>Life Certificate Status Record</h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item active">Life Certificate Status Record</li>
+                </ol>
+            </div>
+        </div>
+    </div><!-- /.container-fluid -->
+</section>
+@if (Model.lifeCertificateStatus != null)
+{
+    <table id="contribtable" class="display table-hover table-sm table-striped" style="width:100%; font-size:12px">
+        <thead>
+            <tr>
+                <th class="text-center"><b>Year</b></th>
+                <th class="text-center"><b>Date Received</b></th>
+                <th class="text-center"><b>Expiry Date</b></th>
+                <th class="text-center"><b>Number of Months before  Expiration</b></th>
+                <th class="text-center"><b>Scheme Type</b></th>
+                <th class="text-center"><b>ID Number</b></th>
+                @*<th class="text-center"><b>Serial Number</b></th*@>
+                @*<th class="text-center"><b>Box Number</b></th>*@
+
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.lifeCertificateStatus)
+            {
+
+                <tr class="text-sm-center">
+                    <td class="text-center">@item.Year</td>
+                    <td class="text-center">@item.DateReceived.ToString("dd/MM/yyyy")</td>
+                    <td class="text-center">@item.ExpiryDate.ToString("dd/MM/yyyy")</td>
+                    <td class="text-center">@item.NumberOfMonthsBeforeExpiration</td>
+                    <td class="text-center">@item.SchemeType</td>
+                    <td class="text-center">@item.IdNumber</td>
+                    @*<td class="text-center">@item.SerialNumber</td>
+                        <td class="text-center">@item.BoxNumber</td>*@
+
+
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <div class="col-sm-4 col-sm-6 mx-auto text-center">
+        <img class="col-sm-4 col-sm-6 col-sm-8" src="~/img/no_data.svg" />
+        @*<br />*@
+        <h3 class="center"><strong>Ooops!... no results found.</strong></h3>
+        @*<h5 class="center text-black-50"><strong>Please try another search.</strong></h5>*@
+    </div>
+    <br />
+}
+
+

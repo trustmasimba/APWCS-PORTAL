@@ -1,0 +1,71 @@
+﻿@model Portal.Services.Documents.PrepareViewDocumentsService.Models.CardEmail
+
+
+
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h4><i class="nav-icon fas fa-user-check"></i>Send Mail</h4>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item active">Send mail</li>
+                </ol>
+            </div>
+        </div>
+    </div><!-- /.container-fluid -->
+</section>
+
+
+<!-- /.col -->
+<form enctype="multipart/form-data" asp-controller="Mail" asp-action="SendEmail" method="post" class="mt-3" id="frmUpdateEER">
+    <div class="col-md-12">
+        <div class="card card-primary card-outline">
+            <div class="card-header">
+                <h3 class="card-title">Compose New Message</h3>
+            </div>
+            <!-- /.card-header -->
+            <div class="card-body">
+                <div class="form-group">
+                    <input asp-for="receiver" class="form-control" placeholder="To:">
+                </div>
+                <div class="form-group">
+                    <input asp-for="subject" class="form-control" placeholder="Subject:">
+                </div>
+                <div class="form-group">
+                    <textarea asp-for="message" id="compose-textarea" class="form-control" style="height: 300px">
+                </textarea>
+                </div>
+            </div>
+            <!-- /.card-body -->
+            <div class="card-footer">
+                <div class="float-right">
+                    @*<button type="button" class="btn btn-default"><i class="fas fa-pencil-alt"></i> Draft</button>*@
+                    <button type="submit" class="btn btn-primary"><i class="far fa-envelope"></i> Send</button>
+                </div>
+                <button type="reset" class="btn btn-default"><i class="fas fa-times"></i> Discard</button>
+            </div>
+            <!-- /.card-footer -->
+        </div>
+        <!-- /.card -->
+    </div>
+
+    <!-- /.col -->
+
+
+
+
+    <br />
+    <br />
+
+    <div class="form-group">
+        <input asp-for="sender" class="form-control"  placeholder="Email Address:">
+    </div>
+    <div class="form-group">
+        <input asp-for="password" class="form-control" type="password" placeholder="Password">
+    </div>
+</form>
+
+<br />

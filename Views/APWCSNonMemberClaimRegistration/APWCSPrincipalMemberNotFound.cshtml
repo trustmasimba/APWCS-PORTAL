@@ -1,0 +1,39 @@
+﻿@model Portal.Accidents.Dtos.APWCSDisplayPrincipalMemberDetailsViewModel
+@{
+    ViewBag.Title = "Principal Member Not Found";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="alert alert-warning">
+                <h4>Principal Member Not Found</h4>
+                <p>The principal member with the provided ID number was not found in our system.</p>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5>Search Details</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model?.FindPrincipalMemberResponseDto?.PrincipalMemberDetails != null)
+                    {
+                        <p><strong>ID Number:</strong> @Model.FindPrincipalMemberResponseDto.PrincipalMemberDetails.IdNumber</p>
+                    }
+
+                    <p>Please check the ID number and try again, or contact support if you believe this is an error.</p>
+
+                    <div class="mt-3">
+                        <a href="@Url.Action("APWCSNonMemberClaim", "APWCSNonMemberClaimRegistration")" class="btn btn-primary">
+                            Try Again
+                        </a>
+                        <a href="@Url.Action("Index", "APWCSNonMemberClaimRegistration")" class="btn btn-outline-secondary">
+                            Back to Claim Selection
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

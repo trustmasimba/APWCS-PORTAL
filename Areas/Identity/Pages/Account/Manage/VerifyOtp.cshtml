@@ -1,0 +1,100 @@
+﻿@page
+@model VerifyOtpModel
+@{
+    ViewData["Title"] = "Enter Verification Code";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+}
+
+<br />
+<div class="content-wrapper d-flex justify-content-center">
+    <div class="login-box center col-sm-4">
+        <div class="card col-sm-10" style="padding: 15px;">
+            <div class="card-header bg-success">
+                <i class="fas fa-key"></i> Enter Verification Code
+            </div>
+            <div class="card-body login-card-body">
+                <div class="alert alert-info">
+                    <i class="fas fa-envelope"></i>
+                    We've sent a 6-digit verification code to:<br>
+                    <strong>@Model.Email</strong>
+                </div>
+
+                @if (!string.IsNullOrEmpty(Model.StatusMessage))
+                {
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle"></i> @Model.StatusMessage
+                    </div>
+                }
+
+                <form id="verify-otp-form" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div asp-validation-summary="All" class="text-danger text-sm"></div>
+
+                    <div class="form-group row">
+                        <label class="col-md-4 control-label text-sm">
+                            <i class="fas fa-shield-alt"></i> Verification Code
+                        </label>
+                        <div class="col-md-6 col-md-10">
+                            <input asp-for="Input.Code" class="form-control form-control-sm text-center"
+                                   placeholder="000000" maxlength="6"
+                                   style="font-size: 18px; letter-spacing: 3px; font-weight: bold;"
+                                   autocomplete="off" />
+                            <span asp-validation-for="Input.Code" class="text-danger text-xs"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="col-md-10 col-md-offset-2">
+                            <button type="submit" class="btn btn-success btn-sm" style="margin-right: 15px;">
+                                <i class="fas fa-check"></i> Verify Code
+                            </button>
+
+                            <button type="submit" asp-page-handler="Resend" class="btn btn-outline-info btn-sm"
+                                    style="margin-right: 15px;">
+                                <i class="fas fa-redo"></i> Resend Code
+                            </button>
+
+                            <a asp-page="./RequestOtp" class="btn btn-secondary btn-sm">
+                                <i class="fas fa-arrow-left"></i> Back
+                            </a>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="text-center mt-3">
+                    <small class="text-muted">
+                        <i class="fas fa-clock"></i> Code expires in 10 minutes<br>
+                        <i class="fas fa-info-circle"></i> Check your spam folder if you don't see the email
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        // Auto-focus on the code input
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('Input_Code').focus();
+        });
+
+        // Auto-format the code input (numbers only)
+        document.getElementById('Input_Code').addEventListener('input', function(e) {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+
+        // Auto-submit when 6 digits are entered
+        document.getElementById('Input_Code').addEventListener('input', function(e) {
+            if (this.value.length === 6) {
+                // Small delay to allow user to see the complete code
+                setTimeout(() => {
+                    document.getElementById('verify-otp-form').submit();
+                }, 500);
+            }
+        });
+    </script>
+}

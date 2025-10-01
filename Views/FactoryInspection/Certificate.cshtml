@@ -1,0 +1,162 @@
+﻿@using Portal.Staff.FactoryInspection.Dtos
+@model FactoryCertificateViewModel
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Provisional Factory Certificate - @Model.CertificateNumber</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            line-height: 1.6;
+        }
+
+        .certificate-container {
+            border: 2px solid #000;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            background-color: #fff;
+            background-image: url('@Url.Content("~/images/watermark.png")');
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: 60%;
+            background-opacity: 0.1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .title {
+            font-size: 24px;
+            font-weight: bold;
+            text-decoration: underline;
+            margin-bottom: 30px;
+        }
+
+        .section {
+            margin-bottom: 15px;
+        }
+
+        .signature-section {
+            margin-top: 50px;
+            text-align: right;
+        }
+
+        .security-features {
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .qr-code {
+            width: 100px;
+            height: 100px;
+            border: 1px solid #ddd;
+            padding: 5px;
+            background: white;
+        }
+
+        .digital-stamp {
+            width: 150px;
+            height: auto;
+            border: 1px solid #ddd;
+        }
+
+        .security-border {
+            border-top: 2px dashed #ccc;
+            margin-top: 20px;
+            padding-top: 10px;
+            font-size: 0.8em;
+            color: #666;
+        }
+
+        .signature-line {
+            border-top: 1px solid #000;
+            width: 200px;
+            display: inline-block;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+<body>
+    <div class="certificate-container">
+        <div class="header">
+            <h3>ZIMBABWE</h3>
+            <h4>L.A. 35.</h4>
+            <h4>F.4.</h4>
+            <h4>FACTORIES AND WORKS ACT [CHAPTER 14:08]</h4>
+            <p><em>(Section 10)</em></p>
+            <div class="title">PROVISIONAL FACTORY CERTIFICATE</div>
+        </div>
+
+        <div class="section">
+            <p><strong>Certificate number:</strong> @Model.CertificateNumber</p>
+            <p><strong>Name of factory:</strong> @Model.FactoryName</p>
+            <p><strong>Address of factory:</strong> @Model.FactoryAddress</p>
+            <p><strong>Business Partner Number:</strong> @Model.BusinessPartnerNumber</p>
+            <p><strong>SSR Number:</strong> @Model.SSRNumber</p>
+            <p><strong>Main Business Activity:</strong> @Model.MainBusinessActivity</p>
+            <p><strong>Maximum number of employees:</strong></p>
+            <p>(Management): Male: @Model.MaleManagement Female: @Model.FemaleManagement</p>
+            <p>(Factory Staff): Male: @Model.MaleStaff Female: @Model.FemaleStaff</p>
+        </div>
+
+        <div class="section">
+            <p>This is to certify that</p>
+            <p><strong>@Model.FactoryName</strong></p>
+            <p>is permitted to occupy the above premises as a factory for</p>
+            <p>from <strong>@Model.ValidFrom.ToString("dd MMMM yyyy")</strong> to <strong>@Model.ValidTo.ToString("dd MMMM yyyy")</strong></p>
+            <p>subject to the following conditions:</p>
+            <p>@Model.Conditions</p>
+        </div>
+
+        <div class="signature-section">
+            <p>HARARE</p>
+            <div class="signature-line"></div>
+            <p>@Model.InspectorName</p>
+            <p>INSPECTOR</p>
+            <p>@DateTime.Now.ToString("dd MMMM yyyy")</p>
+        </div>
+
+        <div class="security-features">
+            <div>
+                <img src="@Url.Action("GenerateQRCode", new { url = Model.VerificationUrl })" alt="QR Code" class="qr-code" />
+                <p>Scan to verify authenticity</p>
+            </div>
+            <div>
+                <img src="@Model.DigitalStampUrl" alt="NSSA Digital Stamp" class="digital-stamp" />
+                <p>Official Stamp</p>
+                <p>@DateTime.Now.ToString("dd MMMM yyyy")</p>
+            </div>
+        </div>
+
+        <div class="security-border">
+            <p>Digital Signature: @Model.DigitalSignature.Substring(0, 20)...</p>
+            <p>Verification URL: @Model.VerificationUrl</p>
+            <p>This document is electronically generated and valid without signature</p>
+        </div>
+
+        <div class="section">
+            <h4>VARIATION</h4>
+            <p>This is to certify that the above certificate has been varied as follows:</p>
+            <p>.......................................................................................</p>
+            <p>.......................................................................................</p>
+            <p>.......................................................................................</p>
+            <div class="signature-line"></div>
+            <p>INSPECTOR</p>
+            <div class="signature-line"></div>
+            <p>DATE</p>
+        </div>
+    </div>
+</body>
+</html>

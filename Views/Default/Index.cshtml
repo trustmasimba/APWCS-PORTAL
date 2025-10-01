@@ -1,0 +1,118 @@
+﻿
+@{
+    ViewData["Title"] = "Landing Page";
+    Layout = "~/Views/Shared/_LayoutBlank.cshtml";
+}
+<style>
+    .demo-section {
+        margin-bottom: 40px;
+    }
+
+    .section-title {
+        color: #495057;
+        margin-bottom: 20px;
+        font-weight: 300;
+    }
+
+    /* Custom style for 1px spacing between buttons */
+    .btn-group-spaced .btn {
+        margin-right: 1px;
+    }
+
+    .btn-group-spaced .btn:last-child {
+        margin-right: 0;
+    }
+
+    /* Alternative method using CSS for consistent spacing */
+    .btn-group-custom {
+        display: inline-flex;
+    }
+
+    .btn-group-custom .btn {
+        margin-right: 1px;
+        border-radius: 0 !important;
+    }
+
+    .btn-group-custom .btn:last-child {
+        margin-right: 0;
+    }
+
+    .code-block {
+        background-color: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 0.25rem;
+        padding: 15px;
+        margin-top: 15px;
+        font-family: 'Courier New', monospace;
+        font-size: 14px;
+    }
+</style>
+<br />
+<br />
+<br />
+
+<div class="container">
+    <div class="row">
+        <div class="col-sm-4 col-sm-6">
+            <p class="text text-lg"><strong>Our Self Self Service Portal</strong></p>
+            <br />
+            <br />
+            <p class="text text-lg">
+                Reach us anytime, anywhere using any device. Access your accounts, manage payments, check your statements and much more, anytime and anywhere.
+            </p>
+            <p class="text text-lg">
+                We provide the perfect way to do most of your business from your home, the office or when travelling because the service is available 24 hours a day, 7 days a week.
+                The portal gives you the freedom to choose your own business hours giving you greater control of your time.
+            </p>
+            <p class="text text-lg">
+                It's secure, fast and easy to use.
+            </p>
+            <br />
+            <br />
+            @* <div class="row">
+                <div class="col-sm-4">
+                    <a class="btn text-white btn-info"  asp-controller="Claims" asp-action="Index">Submit Claim</a>
+                </div>
+                <div class="col-sm-4">
+                    <a class="btn text-white btn-info" asp-controller="FindAllAccidents" asp-action="FindAllAccidents">Report Accident</a>
+                </div>
+                <div class="col-sm-4">
+                    <a class="btn text-white btn-info" asp-controller="Contributions" asp-action="Calculators"><i class="fas fa-calculator"></i> Calculator</a>
+                </div>
+            </div>*@
+            <div class="btn-group-custom" id="interactiveGroup">
+                <a class="btn btn-info btn-sm" asp-controller="NonMemberClaimRegistration" asp-action="SelectClaimToSubmit">
+                    <i class="fa fa-paper-plane"></i> Submit Claim
+                </a>
+                <button type="button" class="btn btn-info btn-sm" asp-controller="EmployeeSignup" asp-action="Index">
+                    <i class="fa fa-user" aria-hidden="true"></i> Register Member
+                </button>
+                <a type="button" class="btn btn-info btn-sm" href="/Identity/Account/RegisterSelection">
+                    <i class="fa fa-industry" aria-hidden="true"></i> Register Employer
+                </a>
+                <button type="button" class="btn btn-info btn-sm" asp-controller="Contributions" asp-action="Calculators">
+                    <i class="fas fa-calculator"></i> Calculator
+                </button>
+            </div>
+
+            @* <div class="btn-group" role="group" aria-label="Basic example"> *@
+            @*      <a class="btn btn-sm btn-outline-info" asp-controller="NonMemberClaimRegistration" asp-action="ClaimReason"><i class="fa fa-paper-plane"></i>Submit Claim</a> *@
+            @*      <button type="button" class="btn btn-sm btn-outline-info" asp-controller="FindAllAccidents" asp-action="FindAllAccidents"> *@
+            @*          <i class="fa fa-ambulance"></i> Register Member *@
+            @*      </button> *@
+            @*      <button type="button" class="btn btn-sm btn-outline-info" asp-controller="FindAllAccidents" asp-action="FindAllAccidents"> *@
+            @*          <i class="fa fa-ambulance"></i> Register Employer *@
+            @*      </button> *@
+            @*      <button type="button" class="btn btn-sm btn-outline-info" asp-controller="Contributions" asp-action="Calculators"> *@
+            @*          <i class="fas fa-calculator"></i> Calculator *@
+            @*      </button> *@
+            @* </div> *@
+
+
+        </div>
+        <div class="col-sm-4 col-sm-6">
+            <img class="col-sm-4 col-sm-12" src="~/img/Pension.svg" />
+        </div>
+    </div>
+
+</div>
